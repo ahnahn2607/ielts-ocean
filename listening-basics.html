@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Listening căn bản</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ole&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap">
+<style>
+/* VOICE: thầy cô nói chuyện nhẹ nhàng, rõ ràng; handout để học và in ra.
+   IDEA: một tờ handout in trên giấy kem của Mossy English, có chỗ để em viết vào.
+   PICTURE: "đường nghe" 4 part, độ khó tăng dần, kèm điểm của em từng part.
+   COLOUR and TYPE: xanh rêu #456d4d trên giấy #f8f8ef, vàng nắng làm điểm nhấn; Source Serif 4, logo Ole.
+   LAYOUT: một cột đọc, hàng mục lục ngang, bảng gọn, in ra A4 không vỡ. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#e9ecdf,#111a14);--paper:light-dark(#f8f8ef,#17231b);--card:light-dark(#fffef9,#1d2b21);
+ --ink:light-dark(#294032,#e3eadc);--mute:light-dark(#6b7b6b,#9fb09c);--line:light-dark(#dfe5d8,#2f4235);
+ --green:light-dark(#456d4d,#8fbf8f);--deep:light-dark(#173b2b,#cfe3c8);--sage:light-dark(#dce8d4,#24382a);
+ --gold:light-dark(#f4d879,#c9a84a);--bad:light-dark(#a2412f,#e38b78);--good:light-dark(#3f6e3c,#8fcf8a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 'Source Serif 4',Georgia,serif;overflow-x:clip}
+.sheet{max-width:960px;margin:24px auto;background:var(--paper);border:1px solid var(--line);border-radius:24px;overflow:clip}
+.band{padding:clamp(24px,4vw,48px) max(4vw,18px);border-top:1px solid var(--line)}
+.band:first-child{border-top:0}
+.brand{font:400 30px 'Ole',cursive;color:var(--green);text-decoration:none}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:10px 0 12px;color:var(--deep);text-wrap:balance}
+h2{font-size:28px;line-height:1.15;margin:0 0 14px;color:var(--deep);text-wrap:balance}
+h3{font-size:19px;margin:22px 0 8px;color:var(--deep)}
+p{margin:0 0 12px;max-width:68ch}
+.lead{font-size:19px;color:var(--ink)}
+.mute{color:var(--mute);font-size:15px}
+.scroll{display:flex;gap:8px;overflow-x:auto;padding:10px max(4vw,18px);background:var(--card);border-bottom:1px solid var(--line)}
+.scroll a{flex:none;color:var(--green);text-decoration:none;font-size:15px;padding:8px 12px;border-radius:999px;border:1px solid var(--line)}
+.scroll a:hover{background:var(--sage)}
+@media(min-width:900px){.scroll{position:sticky;top:0;z-index:5}}
+/* đường nghe */
+.road{display:grid;gap:10px;margin-top:22px}
+.lane{display:grid;grid-template-columns:96px minmax(0,1fr) 72px;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.lane b{display:block;font-size:18px;color:var(--deep)}
+.lane small{display:block;color:var(--mute);font-size:13px;line-height:1.3}
+.track{height:14px;background:var(--sage);border-radius:999px;position:relative;overflow:hidden}
+.track i{position:absolute;inset:0 auto 0 0;background:var(--green);border-radius:999px;transition:width .8s ease}
+.track em{position:absolute;inset:0 0 0 auto;border-left:2px dashed var(--gold)}
+.score{text-align:right;font-size:22px;font-weight:700;color:var(--deep);white-space:nowrap}
+.score span{font-size:14px;color:var(--mute);font-weight:400}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:22px;height:8px;border-radius:9px;background:var(--green);vertical-align:middle;margin-right:6px}
+.legend i.t{background:none;border-top:2px dashed var(--gold);height:0}
+/* bảng */
+table{width:100%;border-collapse:collapse;font-size:16px;margin:8px 0 6px;background:var(--card);border-radius:14px;overflow:hidden}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--sage);color:var(--deep);font-weight:600;font-size:15px}
+td.n,th.n{text-align:right;white-space:nowrap}
+tr.me td{background:light-dark(#fbf1cc,#3a3420);font-weight:600}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.box h3{margin-top:0}
+.box ul{margin:6px 0 0;padding-left:20px}.box li{margin:4px 0}
+.err{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:12px 0}
+.err h3{margin:0 0 6px}
+.qa{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:15px;margin:6px 0 8px}
+.qa span{white-space:nowrap}
+.x{color:var(--bad);text-decoration:line-through}
+.ok{color:var(--good);font-weight:700}
+q{font-style:italic}
+.tip{border-left:3px solid var(--gold);padding:6px 0 6px 12px;margin:8px 0 0}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.steps li{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px 14px 60px;position:relative}
+.steps li::before{content:counter(s);position:absolute;left:16px;top:12px;width:30px;height:30px;border-radius:50%;background:var(--green);color:var(--paper);display:grid;place-items:center;font-weight:700}
+select{font:inherit;font-size:16px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:4px 8px;max-width:100%}
+button{font:inherit;font-size:16px;min-height:44px;padding:8px 18px;border-radius:999px;border:1px solid var(--green);background:var(--green);color:var(--paper);cursor:pointer}
+button.ghost{background:none;color:var(--green)}
+button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.key{display:none;color:var(--good);font-weight:600}
+.show .key{display:inline}
+.res{font-size:16px;margin-left:10px;color:var(--deep)}
+.chk{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.chk label{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer}
+.chk input{width:20px;height:20px;margin-top:3px;accent-color:var(--green);flex:none}
+.pairs{display:flex;flex-wrap:wrap;gap:8px}
+.pairs span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:15px;white-space:nowrap}
+.foot{font-size:14px;color:var(--mute)}
+.me-card{background:light-dark(#fbf1cc,#3a3420);border-radius:16px;padding:14px 18px;margin-top:18px;font-size:16px}
+.qa.mine{background:light-dark(#fbf1cc,#3a3420);border-radius:10px;padding:6px 10px}
+[hidden]{display:none!important}
+a{color:var(--green)}
+@media(max-width:600px){
+ .sheet{margin:0;border-radius:0;border:0}
+ .lane{grid-template-columns:72px minmax(0,1fr) 58px;padding:10px}
+ table{font-size:14px}
+ .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
+ .stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8em;text-align:start}
+ .stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute);font-size:13px}
+ .stack td:empty{display:none}}
+@media print{
+ body{background:#fff;font-size:12pt}.sheet{margin:0;border:0;border-radius:0}
+ .scroll,button,.noprint{display:none!important}.band{break-inside:auto;padding:14px 0}
+ .err,.box,.lane,tr{break-inside:avoid}.show .key{display:inline}}
+@media(prefers-reduced-motion:reduce){.track i{transition:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<main class="sheet">
+<section class="band">
+ <a class="brand" href="https://ahnahn2607.github.io/ielts-ocean/#dictation">Mossy English</a>
+ <h1>Listening căn bản: bài thi gồm những gì và vì sao band 4 hay mất điểm</h1>
+ <p class="lead">Dành cho học sinh đang ở band 4.0–4.5 (đúng khoảng 10–15/40 câu). Các ví dụ lấy từ đề <b>YouPass Collect Test 1</b>. Mục tiêu gần nhất là <b>16/40 (band 5.0)</b>, và phần lớn số câu tăng thêm sẽ đến từ Part 1 và Part 2.</p>
+ <div class="mine" hidden>
+  <div class="me-card"><b>Kết quả của em</b> <span id="meWho"></span><br>YouPass Collect Test 1: <b>10/40 câu</b>, khoảng band 4.0. Ở mục 3, dòng nền vàng là đáp án em đã điền trong bài.</div>
+  <div class="road" id="road" aria-label="Điểm của em ở từng part"></div>
+  <div class="legend"><span><i></i>Số câu em làm đúng</span><span><i class="t"></i>Mục tiêu 16/40</span></div>
+ </div>
+ <p class="guest mute" hidden>Em có bài đã được giáo viên chữa? <a href="./">Đăng nhập trên IELTS Ocean</a> rồi mở lại trang này để xem kết quả và lỗi riêng của mình.</p>
+</section>
+
+<nav class="scroll" aria-label="Mục lục">
+ <a href="#cau-truc">1. Cấu trúc bài thi</a><a href="#dang-cau-hoi">2. Dạng câu hỏi</a><a href="#loi">3. Lỗi hay gặp</a><a href="#quy-trinh">4. Cách nghe 1 part</a><a href="#luyen">5. Luyện đoán từ</a><a href="#tu-vung">6. Từ vựng Part 1</a><a href="#ban-do">7. Bản đồ & âm dễ nhầm</a><a href="#ve-nha">8. Bài về nhà</a>
+</nav>
+
+<section class="band" id="cau-truc">
+ <h2>1. Bài thi Listening gồm những gì</h2>
+ <p>Bài thi có <b>4 part, mỗi part 10 câu, tổng 40 câu</b>. Phần audio dài khoảng 30 phút và <b>chỉ được nghe một lần</b>. Thi trên giấy thì có thêm 10 phút để chép đáp án sang phiếu trả lời; thi trên máy thì chỉ có 2 phút để kiểm tra lại. Mỗi câu đúng được 1 điểm, sai không bị trừ, nên <b>không bao giờ được bỏ trống</b>.</p>
+ <table class="stack">
+  <thead><tr><th>Part</th><th>Bối cảnh</th><th>Số người nói</th><th>Trong đề ví dụ</th></tr></thead>
+  <tbody>
+   <tr><td>Part 1</td><td>Đời sống hằng ngày: đặt chỗ, đăng ký, hỏi thông tin</td><td>2 người (hội thoại)</td><td>Gọi điện thuê người trông nhà, điền form</td></tr>
+   <tr><td>Part 2</td><td>Đời sống hằng ngày: giới thiệu một địa điểm, dịch vụ</td><td>1 người (độc thoại)</td><td>Giới thiệu phòng gym, chọn 2 đáp án và ghi chú bản đồ</td></tr>
+   <tr><td>Part 3</td><td>Học thuật: sinh viên trao đổi về bài tập</td><td>2–4 người</td><td>Hai sinh viên bàn về tượng tiki của người Maori</td></tr>
+   <tr><td>Part 4</td><td>Học thuật: một bài giảng</td><td>1 người</td><td>Bài giảng về nhà soạn nhạc Sciarrino, điền ghi chú</td></tr>
+  </tbody>
+ </table>
+ <p class="mute">Độ khó tăng dần từ Part 1 đến Part 4. Vì vậy, với người đang ở band 4, Part 1 là phần "dễ ăn điểm" nhất.</p>
+
+ <h3>Bảng quy đổi số câu đúng ra band (tham khảo)</h3>
+ <table>
+  <thead><tr><th class="n">Số câu đúng</th><th class="n">Band</th><th>Ghi chú</th></tr></thead>
+  <tbody>
+   <tr class="me"><td class="n">10–12</td><td class="n">4.0</td><td>Điểm xuất phát của trang này</td></tr>
+   <tr><td class="n">13–15</td><td class="n">4.5</td><td></td></tr>
+   <tr><td class="n">16–17</td><td class="n">5.0</td><td>Mục tiêu gần nhất</td></tr>
+   <tr><td class="n">18–22</td><td class="n">5.5</td><td></td></tr>
+   <tr><td class="n">23–25</td><td class="n">6.0</td><td></td></tr>
+   <tr><td class="n">26–29</td><td class="n">6.5</td><td></td></tr>
+   <tr><td class="n">30–31</td><td class="n">7.0</td><td></td></tr>
+  </tbody>
+ </table>
+</section>
+
+<section class="band" id="dang-cau-hoi">
+ <h2>2. Các dạng câu hỏi gặp trong đề này</h2>
+ <div class="grid2">
+  <div class="box"><h3>Điền form, điền ghi chú</h3><p>Part 1 (câu 1–10) và Part 4 (câu 31–40). Đọc kỹ giới hạn từ: <b>ONE WORD AND/OR A NUMBER</b> nghĩa là tối đa 1 từ và/hoặc 1 con số. Viết thừa một từ là sai cả câu.</p></div>
+  <div class="box"><h3>Chọn 2 đáp án</h3><p>Part 2 (câu 11–14). Một câu hỏi, 5 lựa chọn, chọn đúng 2. Thứ tự hai đáp án không quan trọng.</p></div>
+  <div class="box"><h3>Ghi chú bản đồ</h3><p>Part 2 (câu 15–20). Nghe chỉ đường rồi chọn chữ cái A–J trên bản đồ. Cần thuộc từ chỉ vị trí và hướng (xem mục 7).</p></div>
+  <div class="box"><h3>Trắc nghiệm A, B, C</h3><p>Part 3 (câu 21–25). Thường cả 3 đáp án đều được nhắc tới, nhưng chỉ một cái đúng ý người nói.</p></div>
+  <div class="box"><h3>Nối thông tin (matching)</h3><p>Part 3 (câu 26–30). Chọn đáp án từ một danh sách cho sẵn. Đáp án là các chữ cái, nghe kỹ để không chọn nhầm từ nhiễu.</p></div>
+ </div>
+</section>
+
+<section class="band" id="loi">
+ <h2>3. Năm lỗi khiến band 4 mất điểm</h2>
+ <p>Học sinh ở band 4 thường không mất điểm vì "nghe không ra", mà vì 5 lỗi dưới đây. Tin vui là cả 5 đều sửa được bằng kỹ thuật, chưa cần đến việc nghe giỏi hơn.</p>
+ <p class="mine" hidden><b>Bài của em:</b> mình đã xem lại từng câu sai, và cả 5 lỗi này đều có trong bài. Dòng nền vàng dưới mỗi lỗi là đáp án em đã điền.</p>
+
+ <div class="err"><h3>Lỗi 1: Chính tả và đánh vần</h3>
+  <div class="qa mine" hidden><span>Câu 1: <span class="x">14 greai</span> → <span class="ok">Gray</span></span><span>Câu 6: <span class="x">Gara</span> (garage)</span><span>Câu 35: <span class="x">Vocano</span> (volcano)</span></div>
+  <p>Ở câu 1, người nói đã đánh vần rõ: <q>Is that G R E Y or G R A Y?</q>, và người kia trả lời "A Y", nên đáp án là <b>Gray</b>. Nhiều bạn nghe được tên nhưng viết sai, hoặc chép lại cả số 14 đã in sẵn trong đề. Ở IELTS, sai một chữ cái là mất trọn câu.</p>
+  <p class="tip">Cách sửa: thuộc bảng chữ cái tiếng Anh, nhất là các cặp dễ lẫn <b>A/E/I</b>, <b>G/J</b>, <b>B/V</b>, <b>M/N</b>. Chỉ điền phần còn thiếu, không chép lại chữ đã có trong đề.</p></div>
+
+ <div class="err"><h3>Lỗi 2: Mắc bẫy số và đổi ý</h3>
+  <div class="qa mine" hidden><span>Câu 3: <span class="x">28</span> → <span class="ok">29th September</span></span><span>Câu 4: <span class="x">2</span> → <span class="ok">3</span></span></div>
+  <p>Câu 3: người nói nhắc ngày 25 (ngày bay), rồi ngày 28 (anh trai ở lại tới hôm đó), sau cùng mới chốt <b>ngày 29</b>. Câu 4: chị ấy đi học 2 tuần, cộng thêm vài ngày thăm cháu, nên người kia đề xuất 3 tuần và chị đồng ý, còn 4 tuần thì "quá dài". Con số nghe thấy <b>đầu tiên</b> thường là bẫy.</p>
+  <p class="tip">Cách sửa: thấy chỗ trống cần số hoặc ngày tháng thì ghi tạm tất cả các số nghe được ra lề, nghe đến hết câu rồi mới chọn. Chú ý các từ báo đổi ý: <i>but, actually, sorry, so, instead</i>.</p></div>
+
+ <div class="err"><h3>Lỗi 3: Chờ nghe đúng từ trong đề</h3>
+  <div class="qa mine" hidden><span>Câu 6: <span class="x">Gara</span> → <span class="ok">transport</span></span><span>Câu 32–34: <span class="x">Important, Low, Strange</span></span></div>
+  <p>Đề viết "room for the housesitter's ___", nhưng audio lại hỏi người trông nhà có <b>phương tiện riêng</b> (own transport) thì có <b>chỗ đỗ xe</b> không, nên đáp án là <b>transport</b>. "Room" trong đề đã được đổi thành "space" trong bài nói. Còn "garage" là nhà để xe của chủ nhà, đó là từ nhiễu.</p>
+  <p>Ở Part 4, nhiều bạn điền <b>tính từ</b> (important, low, strange...) vào những chỗ cần <b>danh từ</b>. Ví dụ "for ___ in music" hay "found in ___" đều phải là danh từ. Đáp án đúng lần lượt là originality, silence, nature.</p>
+  <p class="tip">Cách sửa: trước khi nghe, đoán <b>loại từ</b> cho từng chỗ trống (danh từ, số, tên, động từ...). Khi nghe, chờ <b>ý</b> chứ đừng chờ đúng từ, vì đề gần như luôn diễn đạt lại (paraphrase).</p></div>
+
+ <div class="err"><h3>Lỗi 4: Lạc vị trí, điền lệch sang câu sau</h3>
+  <div class="qa mine" hidden><span>Câu 8: <span class="x">One</span> → <span class="ok">couple</span></span><span>Câu 9: <span class="x">Couple</span> → <span class="ok">smoking</span></span><span>Câu 35: <span class="x">Vocano</span> → <span class="ok">pioneer</span> (volcano là đáp án câu 36)</span></div>
+  <p>Ví dụ: nghe được "couple" (đáp án câu 8) nhưng lại điền vào câu 9; ở Part 4, điền "volcano" (đáp án câu 36) vào câu 35. Một khi đã lệch thì các câu sau cũng lệch theo.</p>
+  <p class="tip">Cách sửa: mắt luôn nhìn <b>2 câu cùng lúc</b>, là câu đang chờ và câu kế tiếp. Nghe thấy keyword của câu sau mà chưa có đáp án câu trước thì bỏ qua câu trước, chuyển sang câu sau ngay.</p></div>
+
+ <div class="err"><h3>Lỗi 5: Bỏ trống</h3>
+  <div class="qa mine" hidden><span>Em bỏ trống 4 câu: 10, 31, 36, 38</span></div>
+  <p>Câu bỏ trống chắc chắn được 0 điểm. Nếu điền một từ đoán hợp lý thì vẫn có cơ hội đúng, nhất là khi em đã đoán đúng loại từ.</p>
+  <p class="tip">Cách sửa: hết giờ mà còn câu trống thì điền một từ đúng loại và hợp nghĩa. Ví dụ câu 10, "a check carried out by the ___", là một cơ quan hoặc một người: <i>police</i>.</p></div>
+</section>
+
+<section class="band" id="quy-trinh">
+ <h2>4. Cách nghe một part theo 3 bước</h2>
+ <ol class="steps">
+  <li><b>Trước khi nghe (khoảng 30 giây):</b> đọc tiêu đề để biết bối cảnh. Gạch chân keyword quanh mỗi chỗ trống. Đoán loại từ: số, ngày tháng, tên riêng, danh từ số ít hay số nhiều. Đọc giới hạn số từ.</li>
+  <li><b>Trong khi nghe:</b> nhìn 2 câu cùng lúc. Ghi nhanh, viết tắt cũng được (ví dụ "sep" cho September). Gặp từ báo đổi ý như <i>but, actually</i> thì chờ thông tin sau đó. Lỡ một câu thì bỏ qua luôn, đừng tiếc.</li>
+  <li><b>Sau khi nghe:</b> kiểm tra chính tả và số nhiều (-s), xem đã đúng giới hạn từ chưa, không chép lại chữ có sẵn trong đề. Câu nào trống thì đoán.</li>
+ </ol>
+ <h3>Số và chữ cái hay gặp ở Part 1</h3>
+ <div class="grid2">
+  <div class="box"><ul>
+   <li><b>double 7</b> = 77, <b>triple 0</b> = 000</li>
+   <li><b>oh</b> thường dùng để đọc số 0 trong số điện thoại</li>
+   <li>Phân biệt <b>13 / 30</b>, <b>14 / 40</b>, <b>15 / 50</b>: số "-teen" nhấn vào âm cuối, số "-ty" nhấn vào âm đầu</li>
+  </ul></div>
+  <div class="box"><ul>
+   <li>Ngày tháng: <b>29th September</b> hay <b>September 29</b> đều được</li>
+   <li>Viết hoa tên riêng: tên người, tên đường, tên thành phố</li>
+   <li>Cặp chữ cái dễ nhầm: A/E/I, G/J, B/V, M/N, S/X</li>
+  </ul></div>
+ </div>
+</section>
+
+<section class="band" id="luyen">
+ <h2>5. Luyện trên lớp: đoán loại từ cho Part 1</h2>
+ <p>Mở lại form Part 1 của đề này. <b>Chưa nghe vội</b>: với mỗi câu, em chọn loại từ cần điền. Làm xong thì bấm kiểm tra, rồi nghe lại Part 1 một lần nữa.</p>
+ <table class="stack" id="pred">
+  <thead><tr><th class="n">Câu</th><th>Ngữ cảnh trong đề</th><th>Em đoán</th><th>Gợi ý</th></tr></thead>
+  <tbody></tbody>
+ </table>
+ <p class="noprint" style="margin-top:14px"><button id="checkBtn" type="button">Kiểm tra</button> <button id="keyBtn" class="ghost" type="button">Hiện đáp án đề</button><span class="res" id="res" aria-live="polite"></span></p>
+</section>
+
+<section class="band" id="tu-vung">
+ <h2>6. Từ vựng hay gặp ở Part 1</h2>
+ <p class="mute">Chọn lọc từ tài liệu Section 1 Vocab. Mỗi ngày học một nhóm, đọc to và tự viết lại chính tả.</p>
+ <div class="grid2" id="vocab"></div>
+</section>
+
+<section class="band" id="ban-do">
+ <h2>7. Từ chỉ vị trí cho bài bản đồ và những âm dễ nghe nhầm</h2>
+ <div class="grid2">
+  <div class="box"><h3>Vị trí và hướng</h3><ul>
+   <li><b>in front of</b>: ngay phía trước, cùng phía; khác với <b>opposite</b>: đối diện, ở bên kia đường hoặc hành lang</li>
+   <li><b>next to / beside</b>: sát bên; khác với <b>near / close to</b>: gần nhưng không sát</li>
+   <li><b>at the end of</b>: cuối lối đi; khác với <b>at the corner of</b>: ở chỗ rẽ</li>
+   <li><b>between</b>: ở giữa hai địa điểm; <b>along</b>: dọc theo</li>
+   <li><b>adjacent to / adjoining</b>: liền kề, cách nói khác của "next to"</li>
+  </ul></div>
+  <div class="box"><h3>Bẫy khi chỉ đường</h3><ul>
+   <li><b>go past / walk past</b>: đi ngang qua, không dừng lại ở đó</li>
+   <li><b>head towards</b>: đi về phía đó, chưa chắc đã tới</li>
+   <li><b>used to / no longer</b>: trước đây ở đó, giờ đã chuyển chỗ khác</li>
+   <li>Người nói hay sửa lại: "on the left, sorry, on the right", nên phải nghe đến hết câu</li>
+   <li>Tên địa điểm bị đổi: car park = parking lot, canteen = cafeteria, toilets = restrooms, sports centre = gym</li>
+  </ul></div>
+ </div>
+ <h3>Âm dễ nghe nhầm, chữ dễ viết sai</h3>
+ <div class="pairs"><span>rubber /ˈrʌbə/ ≠ robber /ˈrɒbə/</span><span>accept ≠ except</span><span>wool ≠ wood</span><span>weather ≠ whether</span><span>desert ≠ dessert</span><span>towel, không phải towl</span><span>live /lɪv/ ≠ leave /liːv/</span><span>ship ≠ sheep</span></div>
+</section>
+
+<section class="band" id="ve-nha">
+ <h2>8. Bài về nhà trước buổi sau</h2>
+ <ul class="chk" id="hw"></ul>
+ <p class="foot" style="margin-top:16px">Mỗi ngày khoảng 20–30 phút là đủ. Em làm xong mục nào thì tick mục đó; dấu tick được lưu trên máy em đang dùng.</p>
+</section>
+</main>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* điểm từng part: [part, mô tả, đúng, mục tiêu] */
+const PARTS=[['Part 1','Form · hội thoại',3,7],['Part 2','Gym · độc thoại',2,4],['Part 3','Thảo luận học thuật',4,4],['Part 4','Bài giảng',1,1]];
+document.getElementById('road').innerHTML=PARTS.map(([p,d,s,t])=>`<div class="lane"><div><b>${esc(p)}</b><small>${esc(d)}</small></div><div class="track" role="img" aria-label="${esc(p)}: ${s} trên 10 câu, mục tiêu ${t}"><i style="width:0" data-w="${s*10}%"></i><em style="width:${100-t*10}%"></em></div><div class="score">${s}<span>/10</span></div></div>`).join('');
+requestAnimationFrame(()=>document.querySelectorAll('.track i').forEach(i=>i.style.width=i.dataset.w));
+
+/* đoán loại từ Part 1 */
+const TYPES=['Tên riêng (đánh vần)','Số điện thoại','Ngày tháng','Con số','Danh từ chỉ vật','Danh từ chỉ người','Danh từ hoặc V-ing (việc bị cấm)'];
+const PRED=[
+ [1,'Address: 14 ___ St Greenfield',0,'Tên đường, sẽ có đánh vần','Gray'],
+ [2,'Mobile no: ___',1,'Nghe "double", "oh"','0491577248'],
+ [3,'Date required from: ___',2,'Có nhiều ngày gây nhiễu','29th September'],
+ [4,'Length of time required: ___ weeks',3,'Chỉ điền số, chữ "weeks" có sẵn rồi','3'],
+ [5,'it has a new ___',4,'Thứ mới làm trong nhà','pool'],
+ [6,'there is room for the housesitter\'s ___',4,'"room" sẽ thành "space"','transport'],
+ [7,'water the ___ tree',4,'Tên một loại cây','lemon'],
+ [8,'the house is large so a ___ is preferred',5,'Có "a" phía trước: danh từ số ít','couple'],
+ [9,'no ___ allowed',6,'Pets? children? smoking?','smoking'],
+ [10,'a check carried out by the ___',5,'Ai đi kiểm tra lý lịch?','police']];
+const tb=document.querySelector('#pred tbody');
+tb.innerHTML=PRED.map(([n,c,a,h,k])=>`<tr data-a="${a}"><td class="n">${n}</td><td>${esc(c)}</td><td><select aria-label="Loại từ câu ${n}"><option value="">Chọn…</option>${TYPES.map((t,i)=>`<option value="${i}">${esc(t)}</option>`).join('')}</select> <span class="ok-mark" aria-live="polite"></span></td><td>${esc(h)} <span class="key">→ ${esc(k)}</span></td></tr>`).join('');
+document.getElementById('checkBtn').addEventListener('click',()=>{
+ let ok=0;tb.querySelectorAll('tr').forEach(r=>{const v=r.querySelector('select').value,m=r.querySelector('.ok-mark');const good=v!==''&&+v===+r.dataset.a;if(good)ok++;m.textContent=v===''?'':good?'✓':'✗ '+TYPES[r.dataset.a];m.style.color=good?'var(--good)':'var(--bad)'});
+ document.getElementById('res').textContent=`Đúng ${ok}/10 câu đoán loại từ`;
+});
+document.getElementById('keyBtn').addEventListener('click',e=>{const on=document.getElementById('pred').classList.toggle('show');e.target.textContent=on?'Ẩn đáp án đề':'Hiện đáp án đề'});
+
+/* từ vựng, chọn lọc từ tài liệu Section 1 Vocab */
+const VOC=[
+ ['Thông tin cá nhân, điền form',[['surname','họ'],['first name','tên'],['date of birth','ngày sinh'],['postcode','mã bưu điện'],['mobile','điện thoại di động'],['email address','địa chỉ email'],['credit card','thẻ tín dụng'],['cash','tiền mặt'],['expiry date','ngày hết hạn']]],
+ ['Đặt phòng, đặt vé',[['single / double room','phòng đơn / phòng đôi'],['reservation','sự đặt chỗ'],['deposit','tiền đặt cọc'],['vacancy','phòng trống'],['return ticket','vé khứ hồi'],['timetable','lịch trình'],['departure','sự khởi hành'],['fare','tiền vé'],['guided tour','tour có hướng dẫn viên']]],
+ ['Thuê, mượn đồ',[['landlord','chủ nhà'],['tenant','người thuê nhà'],['lease / contract','hợp đồng thuê'],['insurance','bảo hiểm'],['borrow','mượn'],['renew','gia hạn'],['overdue','quá hạn'],['fine','tiền phạt'],['library card','thẻ thư viện']]],
+ ['Hỏi thông tin, khiếu nại',[['course','khóa học'],['enrol','đăng ký học'],['opening hours','giờ mở cửa'],['discount','giảm giá'],['admission fee','phí vào cửa'],['refund','hoàn tiền'],['receipt','hóa đơn'],['faulty','bị lỗi'],['guarantee','bảo hành']]],
+ ['Việc hằng ngày',[['appointment','cuộc hẹn'],['prescription','đơn thuốc'],['pharmacy','hiệu thuốc'],['dentist','nha sĩ'],['repair','sửa chữa'],['maintenance','bảo trì'],['delivery','giao hàng'],['laundry','đồ giặt, tiệm giặt'],['catering','dịch vụ ăn uống']]]];
+document.getElementById('vocab').innerHTML=VOC.map(([t,L])=>`<div class="box"><h3>${esc(t)}</h3><ul>${L.map(([w,m])=>`<li><b>${esc(w)}</b>: ${esc(m)}</li>`).join('')}</ul></div>`).join('');
+
+/* bài về nhà */
+const HW=[
+ 'Làm lại Part 1 của đề này trên YouPass, có áp dụng 3 bước. Mục tiêu: từ 7/10 trở lên.',
+ 'Nghe chép chính tả (Dictation) đoạn Part 1 từ đầu đến câu 4, mỗi ngày 5–10 câu, rồi nghe và nói đuổi theo (shadowing).',
+ 'Mỗi ngày học một nhóm từ ở mục 6. Đọc to và tự viết lại, không nhìn đáp án.',
+ 'Luyện đánh vần: nhờ người đọc 10 tên riêng hoặc 10 số điện thoại, em chép lại.',
+ 'Nghe lại Part 2 phần bản đồ, vừa nghe vừa nhìn transcript, gạch chân các từ chỉ vị trí ở mục 7.',
+ 'Ghi 3 lỗi em mắc nhiều nhất trong tuần vào sổ lỗi để buổi sau cùng xem lại.'];
+const KEY='mossy-lis-basics-hw';let done={};try{done=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const hw=document.getElementById('hw');
+hw.innerHTML=HW.map((t,i)=>`<li><label><input type="checkbox" data-i="${i}" ${done[i]?'checked':''}><span>${esc(t)}</span></label></li>`).join('');
+hw.addEventListener('change',e=>{const c=e.target;if(!c.dataset)return;done[c.dataset.i]=c.checked;try{localStorage.setItem(KEY,JSON.stringify(done))}catch(err){}});
+}
+</script>
+<script type="module">
+/* Mục riêng: chỉ hiện với học sinh và giáo viên có trong danh sách (so bằng SHA-256 của email, không lưu email trong mã). */
+const ALLOW=new Set(['34d35075bb09b87c77a5e2f4a2fd6ac0612003214a32fb2574c230fa481ba7ae','c706f8ae636a313f22773e9fe2efe89fce36d4d420b4cc0034d7c87e80927c0c']);
+const CFG={apiKey:"AIzaSyCrUQBQ9dtM8T7iy56qH9FzBKdpqmQtf7A",authDomain:"ielts-ocean.firebaseapp.com",projectId:"ielts-ocean",storageBucket:"ielts-ocean.firebasestorage.app",messagingSenderId:"830064496932",appId:"1:830064496932:web:e78765efd093d62024a3b1"};
+const show=(me,u)=>{document.querySelectorAll('.mine').forEach(e=>e.hidden=!me);document.querySelectorAll('.guest').forEach(e=>e.hidden=me);if(me&&u){const w=document.getElementById('meWho');if(w)w.textContent='('+u.email+')'}};
+const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+try{
+  const FB='https://www.gstatic.com/firebasejs/10.12.2/';
+  const [A,U]=await Promise.all([import(FB+'firebase-app.js'),import(FB+'firebase-auth.js')]);
+  const auth=U.getAuth(A.initializeApp(CFG));
+  U.onAuthStateChanged(auth,async u=>{show(!!u&&!!u.email&&ALLOW.has(await sha(u.email.trim().toLowerCase())),u)});
+}catch(e){show(false)}
+</script>
+</body>
+</html>
