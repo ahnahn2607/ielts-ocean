@@ -315,6 +315,7 @@ hw.addEventListener('change',e=>{const c=e.target;if(!c.dataset)return;done[c.da
 <script type="module">
 /* Mục riêng: chỉ hiện với học sinh và giáo viên có trong danh sách (so bằng SHA-256 của email, không lưu email trong mã). */
 const ALLOW=new Set(['34d35075bb09b87c77a5e2f4a2fd6ac0612003214a32fb2574c230fa481ba7ae','c706f8ae636a313f22773e9fe2efe89fce36d4d420b4cc0034d7c87e80927c0c']);
+const TEACHER='c706f8ae636a313f22773e9fe2efe89fce36d4d420b4cc0034d7c87e80927c0c';
 const CFG={apiKey:"AIzaSyCrUQBQ9dtM8T7iy56qH9FzBKdpqmQtf7A",authDomain:"ielts-ocean.firebaseapp.com",projectId:"ielts-ocean",storageBucket:"ielts-ocean.firebasestorage.app",messagingSenderId:"830064496932",appId:"1:830064496932:web:e78765efd093d62024a3b1"};
 const show=(me,u)=>{document.querySelectorAll('.mine').forEach(e=>e.hidden=!me);document.querySelectorAll('.guest').forEach(e=>e.hidden=me);if(me&&u){const w=document.getElementById('meWho');if(w)w.textContent='('+u.email+')'}};
 const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
@@ -322,7 +323,7 @@ try{
   const FB='https://www.gstatic.com/firebasejs/10.12.2/';
   const [A,U]=await Promise.all([import(FB+'firebase-app.js'),import(FB+'firebase-auth.js')]);
   const auth=U.getAuth(A.initializeApp(CFG));
-  U.onAuthStateChanged(auth,async u=>{show(!!u&&!!u.email&&ALLOW.has(await sha(u.email.trim().toLowerCase())),u)});
+  U.onAuthStateChanged(auth,async u=>{const h=u&&u.email?await sha(u.email.trim().toLowerCase()):'';show(ALLOW.has(h),u);if(h===TEACHER){const c=document.querySelector('.me-card b');if(c)c.textContent='Đang xem với vai trò giáo viên';const w=document.getElementById('meWho');if(w)w.textContent='· bài làm của học sinh';}});
 }catch(e){show(false)}
 </script>
 </body>
