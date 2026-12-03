@@ -766,7 +766,7 @@ $('io').addEventListener('input',()=>{$('ioErr').textContent=''});
 $('resetBtn').onclick=()=>{const old=items;items=clone(SAMPLE);save();render();toast('Đã khôi phục dữ liệu mẫu',()=>{items=old;save();render()})};
 
 /* ---------- Chuyển mục ---------- */
-const SUBS={'Speaking':[['sources','Nguồn luyện đề'],['speak','Chấm Speaking']],'Writing':[['sources','Nguồn luyện đề'],['wtest','Bài test Writing']],'Listening':[['dictation','Dictation'],['sources','Nguồn luyện đề']],'Từ vựng':[['vocab','Học từ vựng'],['sources','Nguồn & bộ thẻ']]};
+const SUBS={'Speaking':[['sources','Nguồn luyện đề'],['speak','Chấm Speaking']],'Writing':[['sources','Nguồn luyện đề'],['wtest','Bài test Writing']],'Listening':[['basics','Listening căn bản'],['dictation','Dictation'],['sources','Nguồn luyện đề']],'Từ vựng':[['vocab','Học từ vựng'],['sources','Nguồn & bộ thẻ']]};
 function setView(v){
   view=v;if(v==='dictation')filter='Listening';if(v==='vocab')filter='Từ vựng';if(v==='wtest')filter='Writing';if(v==='speak')filter='Speaking';
   const subs=SUBS[filter];$('subtabs').hidden=!subs;
@@ -780,7 +780,7 @@ function setView(v){
   if(v==='sources')render();
   chips();setHash();
 }
-$('subtabs').addEventListener('click',e=>{const b=e.target.closest('.sub');if(b)setView(b.dataset.v)});
+$('subtabs').addEventListener('click',e=>{const b=e.target.closest('.sub');if(!b)return;if(b.dataset.v==='basics'){location.href='listening-basics.html';return}setView(b.dataset.v)});
 function routeFromHash(){
   const h=location.hash.slice(1);
   if(h==='dictation'){setView('dictation');return}
