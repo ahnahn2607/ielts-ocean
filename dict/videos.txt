@@ -1,4 +1,4 @@
-# Mỗi dòng một link hoặc ID YouTube. Chạy tools/fetch_transcripts.py để lấy phụ đề tiếng Anh.
+# Mỗi dòng một link hoặc ID YouTube. Robot GitHub Actions tự lấy phụ đề khi file này thay đổi và mỗi đêm.
 zsnqCgBXgtc
 A6lvojNUTyA
 KD56KSD4qfo
