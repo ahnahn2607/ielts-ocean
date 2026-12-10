@@ -70,6 +70,17 @@ function css(){
 .gb-it{padding:10px;border:1px solid var(--line);border-radius:14px;display:grid;grid-template-columns:84px 120px minmax(160px,2fr) 150px minmax(110px,1fr) 38px;gap:8px;align-items:center}
 .gb-it .x{height:38px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--mute);cursor:pointer}
 .gb-it .x:hover{color:var(--warn);border-color:var(--warn)}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.wk>div{display:grid;gap:6px;align-content:start;padding:8px;border-radius:12px;background:var(--inset);border:1px solid var(--line);min-width:0}
+.wk>div.td{border-color:var(--glow)}
+.wk h4{margin:0;font:600 13px Inter,sans-serif;color:var(--glow)}
+.wk .c{display:block;font-size:12px;line-height:1.35;padding:6px;border-radius:8px;background:var(--tint-2);border-left:3px solid var(--line);color:var(--ink);text-decoration:none;overflow-wrap:anywhere}
+.wk .c.ok{border-left-color:var(--glow);opacity:.7}
+.wk .c.ok .k::after{content:' ✓';color:var(--glow)}
+.wk .c .k{display:block;color:var(--mute);font-size:11px}
+.wk .e{font-size:12px;color:var(--mute)}
+.gb textarea{min-height:120px;border-radius:12px;border:1px solid var(--line);background:var(--inset);color:var(--ink);padding:10px;font:13px/1.5 ui-monospace,monospace;width:100%;box-sizing:border-box}
+@media(max-width:760px){.wk{grid-template-columns:1fr}}
 .gb-wk{display:flex;gap:4px;align-items:center;grid-column:1/-1;font-size:12px;color:var(--mute)}
 .gb-wk i{width:14px;height:14px;border-radius:4px;background:var(--tint);border:1px solid var(--line);display:block}
 .gb-wk i.on{background:var(--glow);border-color:transparent}
@@ -241,7 +252,7 @@ function renderTest(){
 
 /* ---------- Giao bài theo từng học sinh (Firestore: assignments/{email}) ---------- */
 const DAYS=['T2','T3','T4','T5','T6','T7','CN'];
-const FEAT=[['','Không gắn link'],['#dictation','Dictation'],['#nguon-listening','Nguồn Listening'],['listening-basics.html','Listening cơ bản'],['#reading','Reading'],['#writing','Writing'],['#writing-test','Làm bài Writing'],['#speaking','Speaking'],['#cham-speaking','Chấm Speaking'],['#hoc-tu-vung','Học từ vựng'],['#tu-vung','Sổ từ vựng'],['#nguon-tu-vung','Nguồn từ vựng'],['#cong-cu','Công cụ']];
+const FEAT=[['','Không gắn link'],['#dictation','Dictation'],['#nguon-listening','Nguồn Listening'],['listening-basics.html','Listening cơ bản'],['#reading','Reading'],['#writing','Writing'],['#writing-test','Làm bài Writing'],['#speaking','Speaking'],['#cham-speaking','Chấm Speaking'],['#hoc-tu-vung','Học từ vựng'],['#tu-vung','Sổ từ vựng'],['#nguon-tu-vung','Nguồn từ vựng'],['#cong-cu','Công cụ'],['#lrT','Luật rừng (Tổng quan)']];
 const FL=Object.fromEntries(FEAT);
 const okLink=a=>a===''||Object.prototype.hasOwnProperty.call(FL,a);
 const TEACH=()=>(window.IOWTest&&window.IOWTest.TEACHERS)||['lethucanh2607@gmail.com'];
@@ -265,7 +276,15 @@ function itemLi(x,d,showDay){
   const k=akey(d,x.id),on=!!(ASG.doc.done||{})[k],a=okLink(x.link||'')?x.link:'';
   return `<li class="${on?'dn':''}"><input type="checkbox" class="ck" data-ak="${esc(k)}" ${on?'checked':''} aria-label="Đánh dấu đã xong: ${esc(x.task)}">
     <div><b>${esc(x.task)}</b><p>${showDay?DAYS[x.day]+' · ':''}${x.time?esc(x.time):''}${x.note?(x.time||showDay?' · ':'')+esc(x.note):''}</p></div>
-    ${a?`<a href="${esc(a)}">${esc(FL[a])} →</a>`:'<span></span>'}</li>`;
+    ${a?`<a href="${esc(a)}"${a==='#lrT'?' data-jump':''}>${esc(FL[a])} →</a>`:'<span></span>'}</li>`;
+}
+function weekGrid(items,done,teacher){
+  const t=new Date(),w=wd(t),mon=new Date(t);mon.setDate(t.getDate()-w);
+  return `<div class="wk">${DAYS.map((d,i)=>{const day=new Date(mon);day.setDate(mon.getDate()+i);
+    const L=sortIt(items.filter(x=>x.day===i));
+    return `<div class="${i===w?'td':''}"><h4>${d} · ${day.getDate()}/${day.getMonth()+1}</h4>${L.map(x=>{const ok=!!(done||{})[akey(day,x.id)],a=okLink(x.link||'')?x.link:'';
+      const inner=`<span class="k">${x.time?esc(x.time):'Cả ngày'}${a?' · '+esc(FL[a]):''}</span>${esc(x.task)}`;
+      return !teacher&&a?`<a class="c${ok?' ok':''}" href="${esc(a)}"${a==='#lrT'?' data-jump':''}>${inner}</a>`:`<span class="c${ok?' ok':''}" title="${esc(x.note||'')}">${inner}</span>`}).join('')||'<span class="e">Nghỉ</span>'}</div>`}).join('')}</div>`;
 }
 function asgHTML(){
   loadAsg();
@@ -273,10 +292,9 @@ function asgHTML(){
   const t=new Date(),w=wd(t),L=sortIt(D.items.filter(x=>x.day===w));
   const mon=new Date(t);mon.setDate(t.getDate()-w);
   const done=L.filter(x=>(D.done||{})[akey(t,x.id)]).length;
-  const week=sortIt(D.items).map(x=>{const d=new Date(mon);d.setDate(mon.getDate()+x.day);return itemLi(x,d,true)}).join('');
   return `<div class="asg"><h3>Bài cô giao hôm nay${L.length?` · ${done}/${L.length} xong`:''}</h3>
     ${L.length?`<ul class="todo">${L.map(x=>itemLi(x,t,false)).join('')}</ul>`:'<p class="small" style="margin:0">Hôm nay cô không giao bài. Nghỉ ngơi hoặc làm gợi ý bên dưới nhé.</p>'}
-    <details><summary class="small" style="cursor:pointer">Xem lịch cả tuần (${D.items.length} bài)</summary><ul class="todo" style="margin-top:10px">${week}</ul></details></div>`;
+    <details><summary class="small" style="cursor:pointer">Xem lịch cả tuần (${D.items.length} bài)</summary><div style="margin-top:10px">${weekGrid(D.items,D.done,false)}</div></details></div>`;
 }
 function tickAsg(k,on){
   const f=F(),m=mail();if(!f||!m||!ASG.doc)return;
@@ -299,6 +317,17 @@ function gbOpen(email){
   f.getDoc(f.doc(f.db,'assignments',email)).then(s=>{const d=s.exists()?s.data():{};GB.email=email;GB.name=d.name||'';GB.items=Array.isArray(d.items)?d.items:[];GB.done=d.done||{};GB.msg=s.exists()?'':'Học sinh này chưa có lịch. Thêm bài rồi bấm Lưu.';renderGiao()})
    .catch(e=>{console.warn(e);GB.msg='Không mở được. Kiểm tra Firestore Rules đã dán chưa.';renderGiao()});
 }
+const DMAP={'t2':0,'t3':1,'t4':2,'t5':3,'t6':4,'t7':5,'cn':6};
+function parseLines(txt){
+  const out=[],bad=[];
+  txt.split(/\r?\n/).forEach((ln,n)=>{ln=ln.trim();if(!ln||ln.startsWith('#'))return;
+    const c=ln.split('|').map(x=>x.trim());const ds=(c[0]||'').toLowerCase().split(/[,\s]+/).filter(Boolean).map(x=>DMAP[x]);
+    let link=(c[3]||'').trim();if(link&&!okLink(link)){const f=FEAT.find(([v,nm])=>nm.toLowerCase()===link.toLowerCase());link=f?f[0]:''}
+    if(!ds.length||ds.some(x=>x==null)||!c[2]){bad.push(n+1);return}
+    const tm=/^\d{1,2}:\d{2}$/.test(c[1]||'')?(c[1].length===4?'0'+c[1]:c[1]):'';
+    ds.forEach(d=>out.push({id:uid(),day:d,time:tm,task:c[2].slice(0,200),link,note:(c[4]||'').slice(0,200)}))});
+  return{out,bad};
+}
 function weekDots(x){
   const t=new Date(),mon=new Date(t);mon.setDate(t.getDate()-wd(t));let h='';
   for(let i=0;i<4;i++){const d=new Date(mon);d.setDate(mon.getDate()+x.day-7*(3-i));const fut=d>t;h+=`<i class="${GB.done[akey(d,x.id)]?'on':''}${fut?' na':''}" title="${d.toLocaleDateString('vi-VN')}"></i>`}
@@ -314,6 +343,7 @@ function renderGiao(){
    <div class="gb-row"><input type="email" id="gbE" placeholder="Email học sinh" value="${esc(GB.email)}" style="flex:1 1 220px"><button class="btn" type="button" data-gload style="height:38px">Mở lịch</button></div>
    ${GB.msg?`<p class="small" style="margin:0">${esc(GB.msg)}</p>`:''}
    ${GB.email?`<div class="gb-row"><input id="gbN" placeholder="Tên hiển thị (VD: Khả Âu)" value="${esc(GB.name)}" style="flex:1 1 220px"></div>
+   ${it.length?`<h3>Lịch cả tuần này</h3>${weekGrid(it,GB.done,true)}<h3>Sửa từng bài</h3>`:''}
    <div class="gb">${it.map(x=>`<div class="gb-it" data-id="${esc(x.id)}">
       <select data-f="day" aria-label="Thứ">${DAYS.map((d,i)=>`<option value="${i}"${x.day===i?' selected':''}>${d}</option>`).join('')}</select>
       <input data-f="time" type="time" value="${esc(x.time||'')}" aria-label="Giờ">
@@ -322,7 +352,11 @@ function renderGiao(){
       <input class="n" data-f="note" value="${esc(x.note||'')}" placeholder="Ghi chú (tuỳ chọn)" aria-label="Ghi chú">
       <button type="button" class="x" data-del aria-label="Xoá bài">✕</button>
       ${weekDots(x)}</div>`).join('')||'<p class="small" style="margin:0">Chưa có bài nào.</p>'}</div>
-   <div class="gb-row"><button class="btn" type="button" data-add style="height:38px">+ Thêm bài</button><button class="btn" type="button" data-save style="height:38px;background:var(--glow);color:var(--accent-ink)">Lưu lịch</button></div>`:''}
+   <div class="gb-row"><button class="btn" type="button" data-add style="height:38px">+ Thêm bài</button><button class="btn" type="button" data-save style="height:38px;background:var(--glow);color:var(--accent-ink)">Lưu lịch</button></div>
+   <details><summary class="small" style="cursor:pointer">Dán nhiều bài một lúc</summary>
+     <p class="small">Mỗi dòng một bài: <code>Thứ | giờ | việc | chức năng | ghi chú</code>. Thứ viết T2…T7, CN, nhiều thứ thì cách nhau bằng dấu phẩy. Chức năng là mã như <code>#dictation</code> hoặc tên trong danh sách, để trống nếu không cần link.</p>
+     <textarea id="gbP" placeholder="T2 | 09:00 | Nghe số và tên riêng | listening-basics.html | 9:00–10:00"></textarea>
+     <div class="gb-row" style="margin-top:8px"><button class="btn" type="button" data-imp="add" style="height:38px">Thêm vào lịch</button><button class="btn" type="button" data-imp="rep" style="height:38px">Thay cả lịch</button></div></details>`:''}
   </div>`;
   const sync=()=>{b.querySelectorAll('.gb-it').forEach(r=>{const x=GB.items.find(i=>i.id===r.dataset.id);if(!x)return;r.querySelectorAll('[data-f]').forEach(i=>{x[i.dataset.f]=i.dataset.f==='day'?+i.value:i.value.trim()})});const n=b.querySelector('#gbN');if(n)GB.name=n.value.trim()};
   b.onclick=e=>{
@@ -330,6 +364,10 @@ function renderGiao(){
     if(e.target.closest('[data-gload]')){gbOpen(b.querySelector('#gbE').value);return}
     if(e.target.closest('[data-add]')){sync();const last=GB.items[GB.items.length-1];GB.items.push({id:uid(),day:last?last.day:wd(new Date()),time:last?last.time:'',task:'',link:'',note:''});GB.msg='';renderGiao();const r=b.querySelectorAll('.gb-it .t');r.length&&r[r.length-1].focus();return}
     const d=e.target.closest('[data-del]');if(d){sync();const id=d.closest('.gb-it').dataset.id;GB.items=GB.items.filter(i=>i.id!==id);renderGiao();return}
+    const im=e.target.closest('[data-imp]');if(im){sync();const r=parseLines(b.querySelector('#gbP').value);
+      if(!r.out.length){GB.msg='Không đọc được dòng nào. Kiểm tra lại định dạng.';renderGiao();return}
+      GB.items=im.dataset.imp==='rep'?r.out:GB.items.concat(r.out);
+      GB.msg=`Đã thêm ${r.out.length} bài${r.bad.length?', bỏ qua dòng '+r.bad.join(', '):''}. Kiểm tra rồi bấm Lưu lịch.`;renderGiao();return}
     if(e.target.closest('[data-save]')){sync();const f=F();const items=GB.items.filter(x=>x.task).map(x=>({id:x.id,day:x.day,time:x.time||'',task:x.task.slice(0,200),link:okLink(x.link)?x.link:'',note:(x.note||'').slice(0,200)}));
       GB.msg='Đang lưu…';renderGiao();
       f.setDoc(f.doc(f.db,'assignments',GB.email),{email:GB.email,name:GB.name,teacher:mail(),items,done:GB.done,updatedAt:f.serverTimestamp()})
