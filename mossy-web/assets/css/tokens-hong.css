@@ -1,0 +1,22 @@
+/* mossy English · bảng màu hồng và xanh rêu
+   Bản dự phòng. Muốn dùng thì đổi đường dẫn tokens.css thành tokens-hong.css trong thẻ <head> của từng trang.
+   Mỗi biến là một vai trò. Muốn đổi màu cả web thì chỉ sửa file này. */
+:root {
+  --nen-trang: #F8F0EE;  /* Nền trang */
+  --nen-the: #FFFBF7;  /* Nền thẻ, nền giấy */
+  --vien: #EBDADA;  /* Đường kẻ, viền nhạt */
+  --chu: #1E2A1C;  /* Chữ thường */
+  --chu-phu: #5E6658;  /* Chữ phụ, chú thích */
+  --chinh: #1F3A1A;  /* Tiêu đề, nút chính, tab đang mở, dải chữ chạy */
+  --nhan: #D98695;  /* Việc hôm nay, điểm nhấn, chữ viết tay */
+  --nhan-nhat: #F9E1E6;  /* Nền nhạt của màu nhấn */
+  --chua-gap: #B03F63;  /* Chỉ dùng cho lỗi cần chữa gấp */
+  --tien-bo-dam: #1F3A1A;  /* Tiến bộ: chữ trên nền rêu */
+  --tien-bo: #4E7A26;  /* Tiến bộ: nhãn kỹ năng, cột chuỗi ngày học */
+  --tien-bo-sang: #A9C06A;  /* Tiến bộ: tiêu chí đã đạt */
+  --tien-bo-nhat: #E8F0D6;  /* Tiến bộ: nền nhạt */
+  --khich-le: #F6E3A0;  /* Khích lệ: tiêu chí gần tới, ngày học hôm nay */
+  --khich-le-nhat: #FBF1CF;  /* Khích lệ: nền nhạt */
+  --chu-tay-tren-nen-toi: #FFD3DD;  /* Chữ viết tay trên nền tối */
+  --dai-chu-chay-chu: #F9E1E6;  /* Chữ trên dải chữ chạy */
+}

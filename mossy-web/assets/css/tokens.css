@@ -1,0 +1,22 @@
+/* mossy English · bảng màu tím nho và rêu chartreuse
+   Bản đang dùng.
+   Mỗi biến là một vai trò. Muốn đổi màu cả web thì chỉ sửa file này. */
+:root {
+  --nen-trang: #F6F0EC;  /* Nền trang */
+  --nen-the: #FFFBF6;  /* Nền thẻ, nền giấy */
+  --vien: #E6DAE2;  /* Đường kẻ, viền nhạt */
+  --chu: #2E1F28;  /* Chữ thường */
+  --chu-phu: #6E5C66;  /* Chữ phụ, chú thích */
+  --chinh: #5A2348;  /* Tiêu đề, nút chính, tab đang mở, dải chữ chạy */
+  --nhan: #C88BC8;  /* Việc hôm nay, điểm nhấn, chữ viết tay */
+  --nhan-nhat: #F1E1F0;  /* Nền nhạt của màu nhấn */
+  --chua-gap: #9B3474;  /* Chỉ dùng cho lỗi cần chữa gấp */
+  --tien-bo-dam: #3B4210;  /* Tiến bộ: chữ trên nền rêu */
+  --tien-bo: #66752A;  /* Tiến bộ: nhãn kỹ năng, cột chuỗi ngày học */
+  --tien-bo-sang: #C6D04F;  /* Tiến bộ: tiêu chí đã đạt */
+  --tien-bo-nhat: #EFF2C8;  /* Tiến bộ: nền nhạt */
+  --khich-le: #E3EA9A;  /* Khích lệ: tiêu chí gần tới, ngày học hôm nay */
+  --khich-le-nhat: #F4F6D6;  /* Khích lệ: nền nhạt */
+  --chu-tay-tren-nen-toi: #F3DDF2;  /* Chữ viết tay trên nền tối */
+  --dai-chu-chay-chu: #E3EA9A;  /* Chữ trên dải chữ chạy */
+}
