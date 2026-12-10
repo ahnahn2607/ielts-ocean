@@ -6,7 +6,7 @@
 <title>Mossy English</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ole&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ole&family=Lexend:wght@500;600;700;800&family=VT323&family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
 <style>
 html,body{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M4.5 3.5 L11.5 9.2 Q16 8 20.5 9.2 L27.5 3.5 L27.8 15 Q29.5 19.5 27 23.5 Q23 29 16 29 Q9 29 5 23.5 Q2.5 19.5 4.2 15 Z' fill='%230d0d14' stroke='%23E6F4FF' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M7 7 L10.5 9.8 L7.4 11.6 Z M25 7 L21.5 9.8 L24.6 11.6 Z' fill='%23ff9bb8' opacity='.75'/%3E%3Cellipse cx='11.3' cy='17.3' rx='2.7' ry='3.1' fill='%237FD1FF'/%3E%3Cellipse cx='20.7' cy='17.3' rx='2.7' ry='3.1' fill='%237FD1FF'/%3E%3Cellipse cx='11.3' cy='17.5' rx='.9' ry='2.3' fill='%23050B2E'/%3E%3Cellipse cx='20.7' cy='17.5' rx='.9' ry='2.3' fill='%23050B2E'/%3E%3Cpath d='M14.9 22 H17.1 L16 23.4 Z' fill='%23ff9bb8'/%3E%3Cpath d='M16 23.4 Q15 25 13.6 24.6 M16 23.4 Q17 25 18.4 24.6' stroke='%23E6F4FF' stroke-width='.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") 16 16,auto}
 a,button,select,summary,label,[role=tab],.chip,.navlink,.card a,input[type=checkbox],input[type=radio],input[type=date],.wt-row{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M4.5 3.5 L11.5 9.2 Q16 8 20.5 9.2 L27.5 3.5 L27.8 15 Q29.5 19.5 27 23.5 Q23 29 16 29 Q9 29 5 23.5 Q2.5 19.5 4.2 15 Z' fill='%230d0d14' stroke='%23E6F4FF' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M7 7 L10.5 9.8 L7.4 11.6 Z M25 7 L21.5 9.8 L24.6 11.6 Z' fill='%23ff9bb8' opacity='.75'/%3E%3Cellipse cx='11.3' cy='17.3' rx='2.7' ry='3.1' fill='%23FFD166'/%3E%3Cellipse cx='20.7' cy='17.3' rx='2.7' ry='3.1' fill='%23FFD166'/%3E%3Cellipse cx='11.3' cy='17.5' rx='.9' ry='2.3' fill='%23050B2E'/%3E%3Cellipse cx='20.7' cy='17.5' rx='.9' ry='2.3' fill='%23050B2E'/%3E%3Cpath d='M14.9 22 H17.1 L16 23.4 Z' fill='%23ff9bb8'/%3E%3Cpath d='M16 23.4 Q15 25 13.6 24.6 M16 23.4 Q17 25 18.4 24.6' stroke='%23E6F4FF' stroke-width='.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") 16 16,pointer}
@@ -199,7 +199,8 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:30px 16px 50px
 h1,h2,h3,p,li,b,span,a,label{overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}.card:hover,.btn:hover,.stat:hover{transform:none}.jf,.bub,.bigjf,.jf .bell{animation:none}.bub{display:none}}
 </style>
-<link rel="stylesheet" href="theme.css?v=7">
+<link rel="stylesheet" href="theme.css?v=8">
+<link rel="stylesheet" href="mossy.css?v=1">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -274,7 +275,7 @@ h1,h2,h3,p,li,b,span,a,label{overflow-wrap:anywhere}
 <main id="app" hidden>
  <div class="shell">
   <aside class="side">
-    <a class="brand" href="#" id="brand">Mossy English</a>
+    <a class="brand" href="#" id="brand" aria-label="Mossy English">mossy<span class="bs">*</span><em>English</em></a>
     <p class="brand-sub">Một góc yên tĩnh để lớn lên</p>
     <div class="acct" id="acct"></div>
     <p class="nav-label">Góc học của bạn</p>
@@ -284,15 +285,22 @@ h1,h2,h3,p,li,b,span,a,label{overflow-wrap:anywhere}
   <div class="mainc">
   <div class="topbar"><span class="crumb" id="crumb">Góc học của bạn / <b>Tổng quan</b></span><span class="tdate" id="tdate"></span></div>
   <header class="mhero homeOnly">
-    <h1>Mỗi ngày một chút, <em>tiến bộ đều.</em></h1>
-    <p class="subtitle">Một góc yên tĩnh cho hành trình IELTS của bạn. Hít một hơi, rồi làm bước nhỏ tiếp theo.</p>
-    <section class="photo">
-      <img class="photo-img" src="img/hero.webp" alt="Nắng xuyên qua tán lá bên khung cửa sổ">
-      <div class="photo-copy"><div class="eyebrow">Gợi ý hôm nay · 25 phút</div><h2>Describe a place you love to spend time in.</h2><p>Luyện một câu trả lời Speaking tự nhiên, có chi tiết giác quan, từ vựng chính xác và thêm chút tự tin.</p><a class="cta" href="#cham-speaking">Luyện Speaking hôm nay ↗</a></div>
-      <div class="photo-label">SPEAKING · PART 2</div>
-    </section>
-    <div class="stats" id="stats"></div>
+    <div class="mh-bg" aria-hidden="true"></div>
+    <div class="mh-in">
+      <p class="mh-eyebrow">IELTS 1 kèm 1 · lộ trình riêng</p>
+      <h1 class="mh-word"><span class="mh-m">mossy</span><span class="mh-star" aria-hidden="true">*</span><span class="mh-e">English</span></h1>
+      <p class="mh-tag">Lên band <em>chắc chắn</em>.</p>
+      <div class="mh-pills" id="mhPills"></div>
+    </div>
+    <div class="mh-pol" aria-hidden="true">
+      <div class="pol p1"><div style="background-image:url(img/water.webp)"></div></div>
+      <div class="pol p2"><div style="background-image:url(img/dreamy.webp)"></div></div>
+      <div class="exe"><b>⚙ mossy.exe <i>_ □ ×</i></b><p>hôm nay sửa 1 lỗi,<br>mai lên 1 nấc.</p></div>
+    </div>
+    <img class="mh-moss" src="img/moss-edge.svg" alt="" aria-hidden="true">
+    <div class="stats" id="stats" hidden></div>
   </header>
+  <div class="marq homeOnly" aria-hidden="true"><div><span>lên band chắc chắn ✦ 1 kèm 1 ✦ chữa đúng lỗi của từng bạn ✦ rêu mọc chậm mà chắc ✦ </span><span>lên band chắc chắn ✦ 1 kèm 1 ✦ chữa đúng lỗi của từng bạn ✦ rêu mọc chậm mà chắc ✦ </span><span>lên band chắc chắn ✦ 1 kèm 1 ✦ chữa đúng lỗi của từng bạn ✦ rêu mọc chậm mà chắc ✦ </span><span>lên band chắc chắn ✦ 1 kèm 1 ✦ chữa đúng lỗi của từng bạn ✦ rêu mọc chậm mà chắc ✦ </span></div></div>
   <div class="band" style="padding-top:22px">
     <div class="wrap">
       <div class="subtabs" id="subtabs" role="tablist" hidden></div>
@@ -425,6 +433,12 @@ h1,h2,h3,p,li,b,span,a,label{overflow-wrap:anywhere}
       </details>
     </div>
   </div>
+  <section class="skills homeOnly" aria-label="Vào học theo kỹ năng">
+    <a class="sk" href="#listening"><span class="ph" style="background-image:url(img/water.webp)"></span><span class="no">01</span><b>Listening</b><small>Nguồn luyện đề · Dictation</small><em>vào học</em><img class="mc" src="img/moss-corner.svg" alt=""></a>
+    <a class="sk" href="#reading"><span class="ph" style="background-image:url(img/komorebi.webp)"></span><span class="no">02</span><b>Reading</b><small>Nguồn luyện đề</small><em>vào học</em><img class="mc" src="img/moss-corner.svg" alt=""></a>
+    <a class="sk" href="#writing"><span class="ph" style="background-image:url(img/dreamy.webp)"></span><span class="no">03</span><b>Writing</b><small>Mắt Xích · Bài test</small><em>vào học</em><img class="mc" src="img/moss-corner.svg" alt=""></a>
+    <a class="sk" href="#speaking"><span class="ph" style="background-image:url(img/moss.webp)"></span><span class="no">04</span><b>Speaking</b><small>Bốc đề · Chấm Speaking</small><em>vào học</em><img class="mc" src="img/moss-corner.svg" alt=""></a>
+  </section>
   <section class="koi homeOnly">
     <img class="koi-img" src="img/pond.webp" alt="Cá koi cam trắng bơi trong hồ nước xanh có nắng" loading="lazy">
     <div class="koi-copy"><small>Một phút dừng lại</small><h3>Gặp nhau bên hồ cá koi.</h3><p>Để nắng nhảy trên mặt nước. Nghỉ một phút cho đầu óc thông thoáng, rồi quay lại học tiếp.</p></div>
@@ -993,7 +1007,7 @@ function renderLibrary(){
   $('libChips').innerHTML=['Tất cả',...LIB_TOPICS].map(c=>`<button type="button" class="chip" data-lc="${esc(c)}" aria-pressed="${c===libCat}">${esc(c)}</button>`).join('');
   $('libList').innerHTML=LIB_TOPICS.filter(t=>libCat==='Tất cả'||t===libCat).map(t=>{
     const g=LIB.filter(x=>x.topic===t);
-    return`<section style="grid-column:1/-1;margin-top:18px"><h3 style="font:500 22px 'Playfair Display',serif;margin:0 0 12px">${esc(t)} <span class="small">${g.length} video</span></h3><div class="lessons">${g.map(libCard).join('')}</div></section>`;
+    return`<section style="grid-column:1/-1;margin-top:18px"><h3 style="font:600 20px var(--m-head-font,'Lexend',sans-serif);margin:0 0 12px">${esc(t)} <span class="small">${g.length} video</span></h3><div class="lessons">${g.map(libCard).join('')}</div></section>`;
   }).join('');
 }
 $('libChips').addEventListener('click',e=>{const b=e.target.closest('[data-lc]');if(!b)return;libCat=b.dataset.lc;renderLibrary()});

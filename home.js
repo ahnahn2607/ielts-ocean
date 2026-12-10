@@ -22,6 +22,7 @@ const PRAC={TA:'#writing',TR:'#writing',CC:'#writing',LR:'#tu-vung',GRA:'#writin
 const SKC={w1:['TA','CC','LR','GRA'],w2:['TR','CC','LR','GRA'],sp:['FC','SLR','SGRA','P']};
 
 let io=null,el=null,tab='today',timer=null;
+const SKL={'#writing':'Writing','#dictation':'Listening','#tu-vung':'Từ vựng','#lrT':'Luật rừng','#nguon-listening':'Luyện đề'};
 
 function css(){
   if(document.getElementById('hmCss'))return;
@@ -153,11 +154,10 @@ function render(target,api){
   const now=new Date(),p=P(),g=p.goals||{},bd=B(),left=daysTo(g.exam),ov=g.O!=null?+g.O:overallOf({L:g.L,R:g.R,W:bd.tw,S:bd.ts});
   el.innerHTML=`<section class="card hm" aria-labelledby="hmD">
     <div class="hm-top">
-      <div><span class="small" id="hmG">${greet(now.getHours())}</span>
-        <p class="hm-date" id="hmD">${todayStr(now)}</p></div>
-      <div class="hm-time" id="hmT" aria-label="Giờ hiện tại">${now.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}</div>
+      <div><h2 class="hm-title">Hôm nay<span>ba việc nhỏ</span></h2>
+        <p class="hm-sub"><span id="hmG">${greet(now.getHours())}</span> · <span id="hmD">${todayStr(now)}</span> · <span id="hmT" aria-label="Giờ hiện tại">${now.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}</span></p></div>
     </div>
-    <div class="hm-pills">
+    <div class="hm-pills" id="hmPills">
       ${ov!=null?`<span class="pill">Mục tiêu <b>${ov.toFixed(1)}</b>${g.type?' · '+esc(g.type):''}</span>`:'<span class="pill">Chưa đặt band mục tiêu</span>'}
       ${left!=null?(left>=0?`<span class="pill${left<=30?' hot':''}">Còn <b>${left}</b> ngày đến ngày thi ${fmtDate(g.exam)}</span>`:`<span class="pill">Ngày thi ${fmtDate(g.exam)} đã qua</span>`):'<span class="pill">Chưa đặt ngày thi</span>'}
       ${(()=>{const k=streak();return `<span class="pill${k.cur>=3?' hot':''}">Chuỗi <b>${k.cur}</b> ngày${k.best>k.cur?' · kỷ lục '+k.best:''}</span>`})()}
@@ -173,6 +173,7 @@ function render(target,api){
     </div>
     <div id="hmBody"></div>
   </section>`;
+  {const hp=document.getElementById('mhPills'),pl=el.querySelector('#hmPills');if(hp&&pl){hp.innerHTML=pl.innerHTML;pl.remove()}}
   el.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-hm]');if(!b)return;tab=b.dataset.hm;render(el,io)};
   {const ss=document.getElementById('sideStreak');if(ss){const k=streak();ss.querySelector('strong').textContent=k.cur+' ngày';ss.querySelector('p').textContent=k.cur?(k.today?'Hôm nay bạn đã học rồi. Mai quay lại nhé.':'Học một chút hôm nay để giữ chuỗi.'):'Bắt đầu chuỗi bằng một bài nhỏ hôm nay.'}}
   document.querySelectorAll('.sign-no').forEach(x=>{x.textContent=ov!=null?ov.toFixed(1):'★';x.title=ov!=null?'Band mục tiêu của bạn':'Đặt band mục tiêu ở tab Mục tiêu'});
@@ -192,7 +193,7 @@ function renderToday(){
   const msg=k.today?'Hôm nay: '+bits.join(' · '):k.cur?'Học một chút hôm nay để giữ chuỗi '+k.cur+' ngày.':'Làm một việc bất kỳ bên dưới để bắt đầu chuỗi ngày học.';
   b.innerHTML=asgHTML()+`<div class="sbox"><div><b style="font-size:15px">${esc(msg)}</b><div class="strk" style="margin-top:8px" aria-label="14 ngày gần nhất">${strip.join('')}</div></div>
     <button class="btn" type="button" data-off style="height:38px">${td.x?'Bỏ đánh dấu học ngoài web':'Hôm nay tôi học ngoài web'}</button></div>
-  <ul class="todo">${L.map(x=>`<li><span class="min">${x.m}′</span><div><b>${esc(x.t)}</b><p>${esc(x.d)}</p></div><a href="${x.a}"${x.a==='#lrT'?' data-jump':''}>${x.l}</a></li>`).join('')}</ul>
+  <ul class="todo plan">${L.map((x,i)=>`<li data-i="${i}"><span class="min">${x.m} phút</span><span class="skl">${SKL[x.a]||'Hôm nay'}</span><div><b>${esc(x.t)}</b><p>${esc(x.d)}</p></div><a href="${x.a}"${x.a==='#lrT'?' data-jump':''}>${x.l}</a></li>`).join('')}</ul>
     ${noPref?'<p class="small" style="margin:0">Chọn sở thích học ở tab bên cạnh để gợi ý hợp gu hơn.</p>':''}`;
   b.onchange=e=>{const c=e.target.closest('[data-ak]');if(c)tickAsg(c.dataset.ak,c.checked)};
   b.onclick=e=>{if(e.target.closest('[data-off]')){const p=P(),d=p.days=p.days||{},key=dkey(new Date());d[key]=d[key]||{};d[key].x=d[key].x?0:1;put(p);render(el,io);return}
