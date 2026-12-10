@@ -81,6 +81,7 @@ function css(){
 .wk .e{font-size:12px;color:var(--mute)}
 .gb textarea{min-height:120px;border-radius:12px;border:1px solid var(--line);background:var(--inset);color:var(--ink);padding:10px;font:13px/1.5 ui-monospace,monospace;width:100%;box-sizing:border-box}
 @media(max-width:760px){.wk{grid-template-columns:1fr}}
+@media(max-width:560px){.asg .todo li{grid-template-columns:auto 1fr}.asg .todo li>a,.asg .todo li>span:last-child{grid-column:2}}
 .gb-wk{display:flex;gap:4px;align-items:center;grid-column:1/-1;font-size:12px;color:var(--mute)}
 .gb-wk i{width:14px;height:14px;border-radius:4px;background:var(--tint);border:1px solid var(--line);display:block}
 .gb-wk i.on{background:var(--glow);border-color:transparent}
@@ -275,7 +276,7 @@ function sortIt(a){return a.slice().sort((x,y)=>x.day-y.day||String(x.time||'').
 function itemLi(x,d,showDay){
   const k=akey(d,x.id),on=!!(ASG.doc.done||{})[k],a=okLink(x.link||'')?x.link:'';
   return `<li class="${on?'dn':''}"><input type="checkbox" class="ck" data-ak="${esc(k)}" ${on?'checked':''} aria-label="Đánh dấu đã xong: ${esc(x.task)}">
-    <div><b>${esc(x.task)}</b><p>${showDay?DAYS[x.day]+' · ':''}${x.time?esc(x.time):''}${x.note?(x.time||showDay?' · ':'')+esc(x.note):''}</p></div>
+    <div><b>${esc(x.task)}</b><p>${[showDay?DAYS[x.day]:'',x.time&&!(x.note||'').includes(x.time.replace(/^0/,''))?esc(x.time):'',x.note?esc(x.note):''].filter(Boolean).join(' · ')}</p></div>
     ${a?`<a href="${esc(a)}"${a==='#lrT'?' data-jump':''}>${esc(FL[a])} →</a>`:'<span></span>'}</li>`;
 }
 function weekGrid(items,done,teacher){
