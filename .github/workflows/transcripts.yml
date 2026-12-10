@@ -1,0 +1,26 @@
+name: Lấy phụ đề dictation
+on:
+  push:
+    branches: [main]
+    paths: ['dict/videos.txt']
+  schedule:
+    - cron: '17 20 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: transcripts
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install youtube-transcript-api==1.2.6
+      - run: python tools/fetch_transcripts.py
+      - name: Lưu phụ đề
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add dict
+          git diff --cached --quiet || (git commit -m "Cập nhật phụ đề dictation" && git push)
