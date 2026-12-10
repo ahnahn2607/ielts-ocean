@@ -57,6 +57,24 @@ function css(){
 .pf .chips{display:flex;gap:8px;flex-wrap:wrap}
 .pf .chip:hover{border-color:var(--glow);color:var(--ink)}
 .pf p{margin:0 0 8px}
+.asg{display:grid;gap:10px}
+.asg h3{margin:0;font-size:15px}
+.todo li.dn{opacity:.6}
+.todo li.dn b{text-decoration:line-through}
+.todo .ck{width:22px;height:22px;accent-color:var(--glow);cursor:pointer;margin:0}
+.todo .tm{font:600 13px Inter,sans-serif;color:var(--glow);white-space:nowrap}
+.gb{display:grid;gap:12px}
+.gb-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.gb input,.gb select{height:38px;border-radius:12px;border:1px solid var(--line);background:var(--inset);color:var(--ink);padding:0 10px;font-size:14px;color-scheme:dark;min-width:0}
+.gb input:focus-visible,.gb select:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
+.gb-it{padding:10px;border:1px solid var(--line);border-radius:14px;display:grid;grid-template-columns:84px 120px minmax(160px,2fr) 150px minmax(110px,1fr) 38px;gap:8px;align-items:center}
+.gb-it .x{height:38px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--mute);cursor:pointer}
+.gb-it .x:hover{color:var(--warn);border-color:var(--warn)}
+.gb-wk{display:flex;gap:4px;align-items:center;grid-column:1/-1;font-size:12px;color:var(--mute)}
+.gb-wk i{width:14px;height:14px;border-radius:4px;background:var(--tint);border:1px solid var(--line);display:block}
+.gb-wk i.on{background:var(--glow);border-color:transparent}
+.gb-wk i.na{opacity:.25}
+@media(max-width:760px){.gb-it{grid-template-columns:1fr 1fr;}.gb-it .t,.gb-it .n{grid-column:1/-1}}
 `;document.head.appendChild(s);
 }
 
@@ -139,13 +157,15 @@ function render(target,api){
       <button class="tab" role="tab" data-hm="goals" aria-selected="${tab==='goals'}">Mục tiêu</button>
       <button class="tab" role="tab" data-hm="prefs" aria-selected="${tab==='prefs'}">Sở thích học</button>
       <button class="tab" role="tab" data-hm="test" aria-selected="${tab==='test'}">Test đầu vào</button>
+      ${isT()?`<button class="tab" role="tab" data-hm="giao" aria-selected="${tab==='giao'}">Giao bài</button>`:''}
     </div>
     <div id="hmBody"></div>
   </section>`;
   el.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-hm]');if(!b)return;tab=b.dataset.hm;render(el,io)};
   {const ss=document.getElementById('sideStreak');if(ss){const k=streak();ss.querySelector('strong').textContent=k.cur+' ngày';ss.querySelector('p').textContent=k.cur?(k.today?'Hôm nay bạn đã học rồi. Mai quay lại nhé.':'Học một chút hôm nay để giữ chuỗi.'):'Bắt đầu chuỗi bằng một bài nhỏ hôm nay.'}}
   document.querySelectorAll('.sign-no').forEach(x=>{x.textContent=ov!=null?ov.toFixed(1):'★';x.title=ov!=null?'Band mục tiêu của bạn':'Đặt band mục tiêu ở tab Mục tiêu'});
-  ({today:renderToday,goals:renderGoals,prefs:renderPrefs,test:renderTest})[tab]();
+  if(tab==='giao'&&!isT())tab='today';
+  ({today:renderToday,goals:renderGoals,prefs:renderPrefs,test:renderTest,giao:renderGiao})[tab]();
   clearInterval(timer);
   timer=setInterval(()=>{const t=document.getElementById('hmT');if(!t){clearInterval(timer);return}const n=new Date();t.textContent=n.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
     const d=document.getElementById('hmD');if(d&&d.textContent!==todayStr(n))render(el,io);else{const gg=document.getElementById('hmG');if(gg)gg.textContent=greet(n.getHours())}},20000);
@@ -158,10 +178,11 @@ function renderToday(){
   for(let i=13;i>=0;i--){const d=new Date(t0);d.setDate(d.getDate()-i);const key=dkey(d);strip.push(`<span title="${d.toLocaleDateString('vi-VN')}"><i class="${studied(k.days,key)?'on':''}${i===0?' td':''}"></i>${i===0?'Nay':d.getDate()}</span>`)}
   const td=k.days[dkey(t0)]||{},bits=[td.d?td.d+' câu dictation':'',td.v?td.v+' lượt từ vựng':'',td.s?td.s+' bài đã tick':'',td.sp?td.sp+' lượt chấm speaking':'',td.x?'học ngoài web':''].filter(Boolean);
   const msg=k.today?'Hôm nay: '+bits.join(' · '):k.cur?'Học một chút hôm nay để giữ chuỗi '+k.cur+' ngày.':'Làm một việc bất kỳ bên dưới để bắt đầu chuỗi ngày học.';
-  b.innerHTML=`<div class="sbox"><div><b style="font-size:15px">${esc(msg)}</b><div class="strk" style="margin-top:8px" aria-label="14 ngày gần nhất">${strip.join('')}</div></div>
+  b.innerHTML=asgHTML()+`<div class="sbox"><div><b style="font-size:15px">${esc(msg)}</b><div class="strk" style="margin-top:8px" aria-label="14 ngày gần nhất">${strip.join('')}</div></div>
     <button class="btn" type="button" data-off style="height:38px">${td.x?'Bỏ đánh dấu học ngoài web':'Hôm nay tôi học ngoài web'}</button></div>
   <ul class="todo">${L.map(x=>`<li><span class="min">${x.m}′</span><div><b>${esc(x.t)}</b><p>${esc(x.d)}</p></div><a href="${x.a}"${x.a==='#lrT'?' data-jump':''}>${x.l}</a></li>`).join('')}</ul>
     ${noPref?'<p class="small" style="margin:0">Chọn sở thích học ở tab bên cạnh để gợi ý hợp gu hơn.</p>':''}`;
+  b.onchange=e=>{const c=e.target.closest('[data-ak]');if(c)tickAsg(c.dataset.ak,c.checked)};
   b.onclick=e=>{if(e.target.closest('[data-off]')){const p=P(),d=p.days=p.days||{},key=dkey(new Date());d[key]=d[key]||{};d[key].x=d[key].x?0:1;put(p);render(el,io);return}
     const a=e.target.closest('[data-jump]');if(!a)return;e.preventDefault();const t=document.getElementById('lrT');t&&t.scrollIntoView({behavior:'smooth',block:'start'});const m=document.querySelector('[data-lrtab=me]');m&&m.click()};
 }
@@ -216,6 +237,106 @@ function renderTest(){
   if(!window.IOTest){b.innerHTML='<p class="small">Đang tải bài test…</p>';return}
   window.IOTest.render(b,{last:(p.tests||[]).slice(-1)[0],onSave:R=>{const p=P();p.tests=(p.tests||[]).concat([{at:R.at,O:R.O,L:R.L,R:R.R,W:R.W,S:R.S}]).slice(-10);p.goals=p.goals||{};p.goals.now=R.O.toFixed(1);put(p);
     const pills=el.querySelector('.hm-pills');pills&&pills.insertAdjacentHTML('beforeend','<span class="pill">Band hiện tại <b>'+R.O.toFixed(1)+'</b> (test)</span>')}});
+}
+
+/* ---------- Giao bài theo từng học sinh (Firestore: assignments/{email}) ---------- */
+const DAYS=['T2','T3','T4','T5','T6','T7','CN'];
+const FEAT=[['','Không gắn link'],['#dictation','Dictation'],['#nguon-listening','Nguồn Listening'],['listening-basics.html','Listening cơ bản'],['#reading','Reading'],['#writing','Writing'],['#writing-test','Làm bài Writing'],['#speaking','Speaking'],['#cham-speaking','Chấm Speaking'],['#hoc-tu-vung','Học từ vựng'],['#tu-vung','Sổ từ vựng'],['#nguon-tu-vung','Nguồn từ vựng'],['#cong-cu','Công cụ']];
+const FL=Object.fromEntries(FEAT);
+const okLink=a=>a===''||Object.prototype.hasOwnProperty.call(FL,a);
+const TEACH=()=>(window.IOWTest&&window.IOWTest.TEACHERS)||['lethucanh2607@gmail.com'];
+const U=()=>io&&io.user?io.user():null;
+const F=()=>io&&io.fb?io.fb():null;
+const mail=()=>{const u=U();return u&&u.email?u.email.toLowerCase():''};
+const isT=()=>{const m=mail();return !!m&&TEACH().includes(m)};
+const wd=d=>(d.getDay()+6)%7;
+const akey=(d,id)=>dkey(d).replace(/-/g,'')+'_'+id;
+const ASG={who:null,doc:null,busy:false};
+function loadAsg(){
+  const m=mail(),f=F();
+  if(!m||!f){ASG.who=null;ASG.doc=null;return}
+  if(ASG.who===m||ASG.busy)return;
+  ASG.busy=true;
+  f.getDoc(f.doc(f.db,'assignments',m)).then(s=>{ASG.doc=s.exists()?s.data():null}).catch(e=>{console.warn('assignments',e);ASG.doc=null})
+   .finally(()=>{ASG.busy=false;ASG.who=m;if(el&&tab==='today')renderToday()});
+}
+function sortIt(a){return a.slice().sort((x,y)=>x.day-y.day||String(x.time||'').localeCompare(String(y.time||'')))}
+function itemLi(x,d,showDay){
+  const k=akey(d,x.id),on=!!(ASG.doc.done||{})[k],a=okLink(x.link||'')?x.link:'';
+  return `<li class="${on?'dn':''}"><input type="checkbox" class="ck" data-ak="${esc(k)}" ${on?'checked':''} aria-label="Đánh dấu đã xong: ${esc(x.task)}">
+    <div><b>${esc(x.task)}</b><p>${showDay?DAYS[x.day]+' · ':''}${x.time?esc(x.time):''}${x.note?(x.time||showDay?' · ':'')+esc(x.note):''}</p></div>
+    ${a?`<a href="${esc(a)}">${esc(FL[a])} →</a>`:'<span></span>'}</li>`;
+}
+function asgHTML(){
+  loadAsg();
+  const D=ASG.doc;if(!D||!Array.isArray(D.items)||!D.items.length)return '';
+  const t=new Date(),w=wd(t),L=sortIt(D.items.filter(x=>x.day===w));
+  const mon=new Date(t);mon.setDate(t.getDate()-w);
+  const done=L.filter(x=>(D.done||{})[akey(t,x.id)]).length;
+  const week=sortIt(D.items).map(x=>{const d=new Date(mon);d.setDate(mon.getDate()+x.day);return itemLi(x,d,true)}).join('');
+  return `<div class="asg"><h3>Bài cô giao hôm nay${L.length?` · ${done}/${L.length} xong`:''}</h3>
+    ${L.length?`<ul class="todo">${L.map(x=>itemLi(x,t,false)).join('')}</ul>`:'<p class="small" style="margin:0">Hôm nay cô không giao bài. Nghỉ ngơi hoặc làm gợi ý bên dưới nhé.</p>'}
+    <details><summary class="small" style="cursor:pointer">Xem lịch cả tuần (${D.items.length} bài)</summary><ul class="todo" style="margin-top:10px">${week}</ul></details></div>`;
+}
+function tickAsg(k,on){
+  const f=F(),m=mail();if(!f||!m||!ASG.doc)return;
+  ASG.doc.done=ASG.doc.done||{};ASG.doc.done[k]=on;
+  if(on){const p=P(),d=p.days=p.days||{},key=dkey(new Date());d[key]=d[key]||{};d[key].s=(d[key].s||0)+1;put(p)}
+  f.updateDoc(f.doc(f.db,'assignments',m),{['done.'+k]:on}).catch(e=>{console.warn(e);ASG.doc.done[k]=!on;alert('Chưa lưu được dấu tick. Kiểm tra mạng rồi thử lại.');renderToday()});
+  renderToday();
+}
+
+const GB={email:'',name:'',items:[],done:{},list:null,msg:''};
+const uid=()=>Math.random().toString(36).slice(2,8);
+function gbList(){
+  const f=F();if(!f||GB.list)return;GB.list=[];
+  f.getDocs(f.query(f.collection(f.db,'assignments'),f.where('teacher','==',mail()))).then(q=>{GB.list=q.docs.map(d=>({email:d.id,name:d.data().name||''}));if(tab==='giao')renderGiao()}).catch(e=>{console.warn(e)});
+}
+function gbOpen(email){
+  const f=F();email=(email||'').trim().toLowerCase();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){GB.msg='Email chưa đúng dạng.';renderGiao();return}
+  GB.msg='Đang mở…';renderGiao();
+  f.getDoc(f.doc(f.db,'assignments',email)).then(s=>{const d=s.exists()?s.data():{};GB.email=email;GB.name=d.name||'';GB.items=Array.isArray(d.items)?d.items:[];GB.done=d.done||{};GB.msg=s.exists()?'':'Học sinh này chưa có lịch. Thêm bài rồi bấm Lưu.';renderGiao()})
+   .catch(e=>{console.warn(e);GB.msg='Không mở được. Kiểm tra Firestore Rules đã dán chưa.';renderGiao()});
+}
+function weekDots(x){
+  const t=new Date(),mon=new Date(t);mon.setDate(t.getDate()-wd(t));let h='';
+  for(let i=0;i<4;i++){const d=new Date(mon);d.setDate(mon.getDate()+x.day-7*(3-i));const fut=d>t;h+=`<i class="${GB.done[akey(d,x.id)]?'on':''}${fut?' na':''}" title="${d.toLocaleDateString('vi-VN')}"></i>`}
+  return `<span class="gb-wk">4 tuần gần nhất: ${h}</span>`;
+}
+function renderGiao(){
+  const b=el.querySelector('#hmBody');if(!b)return;gbList();
+  const chips=(GB.list||[]).map(s=>`<button type="button" class="chip" data-gopen="${esc(s.email)}" aria-pressed="${s.email===GB.email}">${esc(s.name||s.email)}</button>`).join('');
+  const it=sortIt(GB.items);
+  b.innerHTML=`<div class="gb pf">
+   <p class="small" style="margin:0">Học sinh đăng nhập bằng đúng email này sẽ thấy bài trong mục "Gợi ý hôm nay". Dãy ô nhỏ dưới mỗi bài cho biết 4 tuần gần nhất, ô sáng là em đã tick xong.</p>
+   ${chips?`<div class="chips">${chips}</div>`:''}
+   <div class="gb-row"><input type="email" id="gbE" placeholder="Email học sinh" value="${esc(GB.email)}" style="flex:1 1 220px"><button class="btn" type="button" data-gload style="height:38px">Mở lịch</button></div>
+   ${GB.msg?`<p class="small" style="margin:0">${esc(GB.msg)}</p>`:''}
+   ${GB.email?`<div class="gb-row"><input id="gbN" placeholder="Tên hiển thị (VD: Khả Âu)" value="${esc(GB.name)}" style="flex:1 1 220px"></div>
+   <div class="gb">${it.map(x=>`<div class="gb-it" data-id="${esc(x.id)}">
+      <select data-f="day" aria-label="Thứ">${DAYS.map((d,i)=>`<option value="${i}"${x.day===i?' selected':''}>${d}</option>`).join('')}</select>
+      <input data-f="time" type="time" value="${esc(x.time||'')}" aria-label="Giờ">
+      <input class="t" data-f="task" value="${esc(x.task||'')}" placeholder="Việc cần làm" aria-label="Việc cần làm">
+      <select data-f="link" aria-label="Mở chức năng">${FEAT.map(([v,n])=>`<option value="${v}"${(x.link||'')===v?' selected':''}>${n}</option>`).join('')}</select>
+      <input class="n" data-f="note" value="${esc(x.note||'')}" placeholder="Ghi chú (tuỳ chọn)" aria-label="Ghi chú">
+      <button type="button" class="x" data-del aria-label="Xoá bài">✕</button>
+      ${weekDots(x)}</div>`).join('')||'<p class="small" style="margin:0">Chưa có bài nào.</p>'}</div>
+   <div class="gb-row"><button class="btn" type="button" data-add style="height:38px">+ Thêm bài</button><button class="btn" type="button" data-save style="height:38px;background:var(--glow);color:var(--accent-ink)">Lưu lịch</button></div>`:''}
+  </div>`;
+  const sync=()=>{b.querySelectorAll('.gb-it').forEach(r=>{const x=GB.items.find(i=>i.id===r.dataset.id);if(!x)return;r.querySelectorAll('[data-f]').forEach(i=>{x[i.dataset.f]=i.dataset.f==='day'?+i.value:i.value.trim()})});const n=b.querySelector('#gbN');if(n)GB.name=n.value.trim()};
+  b.onclick=e=>{
+    const o=e.target.closest('[data-gopen]');if(o){gbOpen(o.dataset.gopen);return}
+    if(e.target.closest('[data-gload]')){gbOpen(b.querySelector('#gbE').value);return}
+    if(e.target.closest('[data-add]')){sync();const last=GB.items[GB.items.length-1];GB.items.push({id:uid(),day:last?last.day:wd(new Date()),time:last?last.time:'',task:'',link:'',note:''});GB.msg='';renderGiao();const r=b.querySelectorAll('.gb-it .t');r.length&&r[r.length-1].focus();return}
+    const d=e.target.closest('[data-del]');if(d){sync();const id=d.closest('.gb-it').dataset.id;GB.items=GB.items.filter(i=>i.id!==id);renderGiao();return}
+    if(e.target.closest('[data-save]')){sync();const f=F();const items=GB.items.filter(x=>x.task).map(x=>({id:x.id,day:x.day,time:x.time||'',task:x.task.slice(0,200),link:okLink(x.link)?x.link:'',note:(x.note||'').slice(0,200)}));
+      GB.msg='Đang lưu…';renderGiao();
+      f.setDoc(f.doc(f.db,'assignments',GB.email),{email:GB.email,name:GB.name,teacher:mail(),items,done:GB.done,updatedAt:f.serverTimestamp()})
+       .then(()=>{GB.items=items;GB.msg='Đã lưu. Học sinh tải lại trang là thấy.';GB.list=null;renderGiao()})
+       .catch(e=>{console.warn(e);GB.msg='Chưa lưu được. Kiểm tra Firestore Rules đã dán chưa.';renderGiao()})}
+  };
+  b.onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='gbE')gbOpen(e.target.value)};
 }
 window.IOHome={render};
 })();
