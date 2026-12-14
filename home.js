@@ -169,6 +169,7 @@ function render(target,api){
       <button class="tab" role="tab" data-hm="goals" aria-selected="${tab==='goals'}">Mục tiêu</button>
       <button class="tab" role="tab" data-hm="prefs" aria-selected="${tab==='prefs'}">Sở thích học</button>
       <button class="tab" role="tab" data-hm="test" aria-selected="${tab==='test'}">Test đầu vào</button>
+      ${hasAsg()?`<button class="tab" role="tab" data-hm="lich" aria-selected="${tab==='lich'}">Lịch học</button>`:''}
       ${isT()?`<button class="tab" role="tab" data-hm="giao" aria-selected="${tab==='giao'}">Giao bài</button>`:''}
     </div>
     <div id="hmBody"></div>
@@ -178,7 +179,9 @@ function render(target,api){
   {const ss=document.getElementById('sideStreak');if(ss){const k=streak();ss.querySelector('strong').textContent=k.cur+' ngày';ss.querySelector('p').textContent=k.cur?(k.today?'Hôm nay bạn đã học rồi. Mai quay lại nhé.':'Học một chút hôm nay để giữ chuỗi.'):'Bắt đầu chuỗi bằng một bài nhỏ hôm nay.'}}
   document.querySelectorAll('.sign-no').forEach(x=>{x.textContent=ov!=null?ov.toFixed(1):'★';x.title=ov!=null?'Band mục tiêu của bạn':'Đặt band mục tiêu ở tab Mục tiêu'});
   if(tab==='giao'&&!isT())tab='today';
-  ({today:renderToday,goals:renderGoals,prefs:renderPrefs,test:renderTest,giao:renderGiao})[tab]();
+  if(tab==='lich'&&!hasAsg())tab='today';
+  if(tab!=='lich'&&tab!=='giao'&&window.MossyCal)window.MossyCal.close();
+  ({today:renderToday,goals:renderGoals,prefs:renderPrefs,test:renderTest,giao:renderGiao,lich:renderLich})[tab]();
   clearInterval(timer);
   timer=setInterval(()=>{const t=document.getElementById('hmT');if(!t){clearInterval(timer);return}const n=new Date();t.textContent=n.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
     const d=document.getElementById('hmD');if(d&&d.textContent!==todayStr(n))render(el,io);else{const gg=document.getElementById('hmG');if(gg)gg.textContent=greet(n.getHours())}},20000);
@@ -196,7 +199,8 @@ function renderToday(){
   <ul class="todo plan">${L.map((x,i)=>`<li data-i="${i}"><span class="min">${x.m} phút</span><span class="skl">${SKL[x.a]||'Hôm nay'}</span><div><b>${esc(x.t)}</b><p>${esc(x.d)}</p></div><a href="${x.a}"${x.a==='#lrT'?' data-jump':''}>${x.l}</a></li>`).join('')}</ul>
     ${noPref?'<p class="small" style="margin:0">Chọn sở thích học ở tab bên cạnh để gợi ý hợp gu hơn.</p>':''}`;
   b.onchange=e=>{const c=e.target.closest('[data-ak]');if(c)tickAsg(c.dataset.ak,c.checked)};
-  b.onclick=e=>{if(e.target.closest('[data-off]')){const p=P(),d=p.days=p.days||{},key=dkey(new Date());d[key]=d[key]||{};d[key].x=d[key].x?0:1;put(p);render(el,io);return}
+  b.onclick=e=>{if(e.target.closest('[data-golich]')){tab='lich';render(el,io);return}
+    if(e.target.closest('[data-off]')){const p=P(),d=p.days=p.days||{},key=dkey(new Date());d[key]=d[key]||{};d[key].x=d[key].x?0:1;put(p);render(el,io);return}
     const a=e.target.closest('[data-jump]');if(!a)return;e.preventDefault();const t=document.getElementById('lrT');t&&t.scrollIntoView({behavior:'smooth',block:'start'});const m=document.querySelector('[data-lrtab=me]');m&&m.click()};
 }
 
@@ -271,7 +275,7 @@ function loadAsg(){
   if(ASG.who===m||ASG.busy)return;
   ASG.busy=true;
   f.getDoc(f.doc(f.db,'assignments',m)).then(s=>{ASG.doc=s.exists()?s.data():null}).catch(e=>{console.warn('assignments',e);ASG.doc=null})
-   .finally(()=>{ASG.busy=false;ASG.who=m;if(el&&tab==='today')renderToday()});
+   .finally(()=>{ASG.busy=false;ASG.who=m;if(el&&(tab==='today'||tab==='lich'))render(el,io)});
 }
 function sortIt(a){return a.slice().sort((x,y)=>x.day-y.day||String(x.time||'').localeCompare(String(y.time||'')))}
 function itemLi(x,d,showDay){
@@ -296,16 +300,29 @@ function asgHTML(){
   const done=L.filter(x=>(D.done||{})[akey(t,x.id)]).length;
   return `<div class="asg"><h3>Bài cô giao hôm nay${L.length?` · ${done}/${L.length} xong`:''}</h3>
     ${L.length?`<ul class="todo">${L.map(x=>itemLi(x,t,false)).join('')}</ul>`:'<p class="small" style="margin:0">Hôm nay cô không giao bài. Nghỉ ngơi hoặc làm gợi ý bên dưới nhé.</p>'}
-    <details><summary class="small" style="cursor:pointer">Xem lịch cả tuần (${D.items.length} bài)</summary><div style="margin-top:10px">${weekGrid(D.items,D.done,false)}</div></details></div>`;
+    <div class="gb-row"><button class="btn" type="button" data-golich style="height:36px">Mở lịch học (${D.items.length} bài mỗi tuần)</button><span class="small">Xem theo ngày, tuần, tháng, tick bài các ngày trước và thêm vào Google Calendar.</span></div></div>`;
 }
 function tickAsg(k,on){
   const f=F(),m=mail();if(!f||!m||!ASG.doc)return;
   ASG.doc.done=ASG.doc.done||{};ASG.doc.done[k]=on;
   if(on){const p=P(),d=p.days=p.days||{},key=dkey(new Date());d[key]=d[key]||{};d[key].s=(d[key].s||0)+1;put(p)}
-  f.updateDoc(f.doc(f.db,'assignments',m),{['done.'+k]:on}).catch(e=>{console.warn(e);ASG.doc.done[k]=!on;alert('Chưa lưu được dấu tick. Kiểm tra mạng rồi thử lại.');renderToday()});
-  renderToday();
+  const re=()=>{if(tab==='lich')renderLich();else if(tab==='today')renderToday()};
+  f.updateDoc(f.doc(f.db,'assignments',m),{['done.'+k]:on}).catch(e=>{console.warn(e);ASG.doc.done[k]=!on;alert('Chưa lưu được dấu tick. Kiểm tra mạng rồi thử lại.');re()});
+  re();
 }
 
+const hasAsg=()=>!!(ASG.doc&&Array.isArray(ASG.doc.items)&&ASG.doc.items.length);
+function calMount(box,o){
+  if(!box)return;
+  if(!window.MossyCal){box.innerHTML='<p class="small">Đang tải lịch…</p>';setTimeout(()=>{if(document.contains(box))calMount(box,o)},300);return}
+  window.MossyCal.mount(box,Object.assign({akey,feat:FL},o));
+}
+function renderLich(){
+  const b=el.querySelector('#hmBody');if(!b)return;const D=ASG.doc;
+  if(!hasAsg()){b.innerHTML='<p class="small" style="margin:0">Cô chưa giao bài nào cho bạn.</p>';return}
+  b.innerHTML=`<p class="small" style="margin:0">Bài cô giao lặp lại hằng tuần. Bấm vào một bài để xem chi tiết, mở đúng phần cần học và tick khi làm xong; bài của những ngày đã qua vẫn tick bù được.</p><div id="mcS"></div>`;
+  calMount(b.querySelector('#mcS'),{id:'stu',mode:'student',items:D.items,done:D.done||{},onTick:(k,on)=>tickAsg(k,on)});
+}
 const GB={email:'',name:'',items:[],done:{},list:null,msg:''};
 const uid=()=>Math.random().toString(36).slice(2,8);
 function gbList(){
@@ -345,7 +362,8 @@ function renderGiao(){
    <div class="gb-row"><input type="email" id="gbE" placeholder="Email học sinh" value="${esc(GB.email)}" style="flex:1 1 220px"><button class="btn" type="button" data-gload style="height:38px">Mở lịch</button></div>
    ${GB.msg?`<p class="small" style="margin:0">${esc(GB.msg)}</p>`:''}
    ${GB.email?`<div class="gb-row"><input id="gbN" placeholder="Tên hiển thị (VD: Khả Âu)" value="${esc(GB.name)}" style="flex:1 1 220px"></div>
-   ${it.length?`<h3>Lịch cả tuần này</h3>${weekGrid(it,GB.done,true)}<h3>Sửa từng bài</h3>`:''}
+   <h3>Lịch của ${esc(GB.name||GB.email)}</h3><p class="small" style="margin:0">Bấm vào ô trống trên lịch để tạo bài ở đúng thứ và giờ đó, bấm vào một bài để sửa. Bài nhạt màu là ngày đã qua, có dấu ✓ và gạch ngang là em đã tick xong. Sửa xong nhớ bấm Lưu lịch.</p><div id="mcT"></div>
+   ${it.length?`<h3>Sửa từng bài</h3>`:''}
    <div class="gb">${it.map(x=>`<div class="gb-it" data-id="${esc(x.id)}">
       <select data-f="day" aria-label="Thứ">${DAYS.map((d,i)=>`<option value="${i}"${x.day===i?' selected':''}>${d}</option>`).join('')}</select>
       <input data-f="time" type="time" value="${esc(x.time||'')}" aria-label="Giờ">
@@ -370,13 +388,17 @@ function renderGiao(){
       if(!r.out.length){GB.msg='Không đọc được dòng nào. Kiểm tra lại định dạng.';renderGiao();return}
       GB.items=im.dataset.imp==='rep'?r.out:GB.items.concat(r.out);
       GB.msg=`Đã thêm ${r.out.length} bài${r.bad.length?', bỏ qua dòng '+r.bad.join(', '):''}. Kiểm tra rồi bấm Lưu lịch.`;renderGiao();return}
-    if(e.target.closest('[data-save]')){sync();const f=F();const items=GB.items.filter(x=>x.task).map(x=>({id:x.id,day:x.day,time:x.time||'',task:x.task.slice(0,200),link:okLink(x.link)?x.link:'',note:(x.note||'').slice(0,200)}));
+    if(e.target.closest('[data-save]')){sync();const f=F();const items=GB.items.filter(x=>x.task).map(x=>Object.assign({id:x.id,day:x.day,time:x.time||'',task:x.task.slice(0,200),link:okLink(x.link)?x.link:'',note:(x.note||'').slice(0,200)},+x.dur>0&&+x.dur!==60?{dur:+x.dur}:{}));
       GB.msg='Đang lưu…';renderGiao();
       f.setDoc(f.doc(f.db,'assignments',GB.email),{email:GB.email,name:GB.name,teacher:mail(),items,done:GB.done,updatedAt:f.serverTimestamp()})
        .then(()=>{GB.items=items;GB.msg='Đã lưu. Học sinh tải lại trang là thấy.';GB.list=null;renderGiao()})
        .catch(e=>{console.warn(e);GB.msg='Chưa lưu được. Kiểm tra Firestore Rules đã dán chưa.';renderGiao()})}
   };
   b.onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='gbE')gbOpen(e.target.value)};
+  if(GB.email)calMount(b.querySelector('#mcT'),{id:'tch:'+GB.email,mode:'teacher',items:it,done:GB.done,onChange:op=>{sync();
+    if(op.type==='del')GB.items=GB.items.filter(i=>i.id!==op.id);
+    else{const i=GB.items.findIndex(x=>x.id===op.item.id);if(i>=0)GB.items[i]=Object.assign({},GB.items[i],op.item);else GB.items.push(op.item)}
+    GB.msg=op.type==='del'?'Đã xoá trên lịch. Bấm Lưu lịch để gửi cho học sinh.':'Đã sửa trên lịch. Bấm Lưu lịch để gửi cho học sinh.';renderGiao()}});
 }
 window.IOHome={render};
 })();
