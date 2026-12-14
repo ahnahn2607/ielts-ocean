@@ -199,6 +199,19 @@ textarea,select,input[type=text]{border-radius:12px;font-family:var(--body);back
 select:focus-visible,textarea:focus-visible,input:focus-visible,button:focus-visible,a:focus-visible{outline-color:var(--nhan)}
 footer{border-top:1px solid var(--line);padding-top:14px}
 .improved{white-space:pre-line}
+.pane-l,.pane-r{display:flex;flex-direction:column;gap:14px;min-width:0}
+.steps{display:flex;gap:6px;flex-wrap:wrap;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:5px;position:sticky;top:8px;z-index:5;box-shadow:0 4px 12px rgba(40,30,20,.08)}
+.steps button{font:600 13px var(--body);border:0;background:transparent;color:var(--muted);border-radius:999px;padding:7px 12px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.steps button .no{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--line);color:var(--ink);font-size:11.5px}
+.steps button.done{color:var(--green)} .steps button.done .no{background:var(--green);color:#fff}
+.steps button.cur{background:var(--accent);color:var(--paper)} .steps button.cur .no{background:var(--paper);color:var(--accent)}
+@media (max-width:650px){.steps{flex-wrap:nowrap;overflow-x:auto;border-radius:14px;scrollbar-width:none}.steps button{flex:none}}
+@media (min-width:1000px){
+  .split{display:grid!important;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:26px;align-items:start}
+  .split>.pane-l{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;padding-right:6px;scrollbar-width:thin}
+  .panel{padding:24px 26px}
+}
+
 @media (min-width:651px) and (max-width:1100px){.mxnav{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}}
 @media (max-width:650px){.mxbar{padding:14px 0 60px}.mxnav{order:3;flex:1 0 100%;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.mxwho{display:none}}
 @media (max-width:640px){.formula{grid-template-columns:1fr}.formula .arrow{justify-self:center;transform:rotate(90deg)}}
@@ -237,9 +250,12 @@ footer{border-top:1px solid var(--line);padding-top:14px}
       <div class="row"><button class="btn" id="draw1" type="button">Bốc đề</button></div>
     </div>
     <p class="flash" id="flash1" role="status" hidden></p>
-    <div id="t1work" class="stack" hidden>
+    <div id="t1work" class="stack split" hidden>
+      <div class="pane-l">
       <p class="prompt" id="t1prompt"></p>
       <div id="t1visual"></div>
+      </div>
+      <div class="pane-r">
       <div class="drill">
         <div class="row" style="justify-content:space-between"><h3>Đề luyện của bạn</h3><span class="timer" id="timer1" aria-live="off">70 giây</span></div>
         <div class="track" aria-hidden="true"><div class="fill tfill" id="tbar"></div></div>
@@ -288,6 +304,7 @@ footer{border-top:1px solid var(--line);padding-top:14px}
         <span class="small" id="copyStat1"></span>
       </div>
       <div class="row"><button class="btn" id="finish1" type="button" hidden>Hoàn thành, bốc câu tiếp</button><span class="small" id="passNote1"></span></div>
+      </div>
     </div>
   </section>
 
@@ -303,11 +320,15 @@ footer{border-top:1px solid var(--line);padding-top:14px}
       <span class="small">Đề được bốc ra là đề phải làm: thesis, chuỗi ý 2 thân bài, kiểm tra mắt xích, rồi viết ít nhất 1 đoạn thân bài. Chỉ tính đạt khi mọi tiêu chí từ 7 trở lên và dùng đúng 2 ngữ pháp bắt buộc. Đề chưa đạt vẫn tính là đã làm; làm lại sau khi đi hết 4 đề.</span>
       <div class="row"><button class="btn" id="draw2" type="button">Bốc đề</button></div>
     </div>
-    <div id="t2work" class="stack" hidden>
+    <div id="t2work" class="stack split" hidden>
+      <div class="pane-l">
       <p class="prompt" id="t2prompt"></p>
       <div id="sample2"></div>
       <div class="row"><button class="btn ghost" id="next2" type="button">Sang đề khác (giữ bản nháp đề này)</button><span class="small">Brainstorm nhanh từng đề cũng được; đề chưa xong sẽ quay lại ở lượt sau.</span></div>
       <div class="drill"><h3>Ngữ pháp bắt buộc trong bài (dùng cả hai)</h3><div id="gram2" class="stack" style="gap:8px"></div></div>
+      </div>
+      <div class="pane-r">
+      <nav class="steps" id="steps2" aria-label="Các bước làm bài"></nav>
       <div class="slot" data-part="thesis">
         <div class="parthead"><label for="thesis">Thesis: thông điệp của cả bài</label><span class="ptime" data-timer="thesis"></span></div>
         <small>Không chỉ "tôi đồng ý". Nói rõ bài sẽ chứng minh điều gì.</small>
@@ -353,6 +374,7 @@ footer{border-top:1px solid var(--line);padding-top:14px}
         <span class="small" id="copyStat2"></span>
       </div>
       <div class="row"><button class="btn" id="finish2" type="button" hidden>Hoàn thành, bốc đề tiếp</button><span class="small" id="passNote2"></span></div>
+      </div>
     </div>
   </section>
 
@@ -367,17 +389,23 @@ footer{border-top:1px solid var(--line);padding-top:14px}
   <!-- TASK 1 CẢ BÀI -->
   <section id="v5" class="panel" aria-labelledby="t5h" hidden>
     <div class="row" style="justify-content:space-between"><h2 id="t5h">Task 1 · viết cả bài</h2><span class="meta" id="f1date"></span></div>
+    <div class="stack split">
+    <div class="pane-l">
     <p class="prompt" id="f1prompt"></p>
     <div id="f1visual"></div>
     <details class="fw"><summary>Khung bài Task 1 (4 đoạn)</summary><span class="tpl">[Mở bài] Diễn đạt lại đề: The chart illustrates / compares …
 [Overview] Overall, … (2 đặc điểm nổi bật nhất, chưa đưa số)
 [Thân 1] Nhóm số liệu thứ nhất: nhận xét trước, số liệu sau
 [Thân 2] Nhóm số liệu thứ hai, so sánh với nhóm 1</span><p class="small" id="f1kindtip" style="margin:8px 0 0"></p></details>
+    </div>
+    <div class="pane-r">
     <div class="row" style="justify-content:space-between"><span class="timer idle" id="f1timer">20 phút · bấm vào ô để bắt đầu</span><span class="meta" id="f1wc">0 từ</span></div>
     <textarea id="f1text" style="min-height:240px" placeholder="Viết bài Task 1 ở đây (ít nhất 150 từ)…"></textarea>
     <div id="f1lint"></div>
     <div class="row"><button class="btn" id="f1grade" type="button">Nộp &amp; chấm bài</button><a class="btn ghost" href="#de2026" style="text-decoration:none">Về danh sách đề</a><span class="status" id="f1st" aria-live="polite"></span></div>
     <div id="f1out" class="result"></div>
+    </div>
+    </div>
   </section>
 
   <!-- PROGRESS -->
@@ -971,7 +999,7 @@ $("#grade1").onclick=async()=>{
   const cu=cur1(); if(!cu) return; const ch=cu.c, dr=cu.d;
   if(!prog.cur1.submitted){ if(prog.cur1.started&&Date.now()>prog.cur1.deadline){timeout1();return} prog.cur1.submitted=true; saveProg(); stopTimer(); lock1(true); $("#timer1").textContent="Đã nộp"; $("#tbar").style.width="0%"; }
 const r=await runLocal(()=>gradeT1(ch,dr,c,d,prog.cur1,prog.history),$("#st1"),$("#grade1"));
-  if(r&&prog.cur1){ countRepeats(r); renderResult(r,$("#out1"),"TA"); prog.cur1.graded=r; prog.cur1.pass=passed(r,"TA")&&gramPass(r); if(r.habit&&r.habit.found){const ids=[...(Array.isArray(r.habit.frames)?r.habit.frames:[]),...(Array.isArray(r.habit.alternatives)?r.habit.alternatives.map(frameFromText):[])].filter(id=>id&&SF.some(s=>s.id===id)); if(ids.length) prog.habitFrames=[...new Set(ids)];} saveProg(); showFinish1(); $("#grade1").hidden=true; }
+  if(r&&prog.cur1){ countRepeats(r); renderResult(r,$("#out1"),"TA"); $("#out1").scrollIntoView({behavior:"smooth",block:"start"}); prog.cur1.graded=r; prog.cur1.pass=passed(r,"TA")&&gramPass(r); if(r.habit&&r.habit.found){const ids=[...(Array.isArray(r.habit.frames)?r.habit.frames:[]),...(Array.isArray(r.habit.alternatives)?r.habit.alternatives.map(frameFromText):[])].filter(id=>id&&SF.some(s=>s.id===id)); if(ids.length) prog.habitFrames=[...new Set(ids)];} saveProg(); showFinish1(); $("#grade1").hidden=true; }
 };
 
 function chainText(){
@@ -998,7 +1026,7 @@ $("#grade2").onclick=async()=>{
   stopPart("essay");
   const P=PROMPTS[pIdx];
 const r=await runLocal(()=>gradeEssay(text),$("#st2"),$("#grade2"));
-  if(r&&prog.cur2){ countRepeats(r); renderResult(r,$("#out2"),"TR"); prog.cur2.graded=r; prog.cur2.pass=passed(r,"TR")&&gramPass(r); if(r.habit&&r.habit.found&&Array.isArray(r.habit.alternatives)){prog.habitAlts2=r.habit.alternatives.filter(x=>typeof x==="string").slice(0,6);} saveProg(); showFinish2(); }
+  if(r&&prog.cur2){ countRepeats(r); renderResult(r,$("#out2"),"TR"); $("#out2").scrollIntoView({behavior:"smooth",block:"start"}); prog.cur2.graded=r; prog.cur2.pass=passed(r,"TR")&&gramPass(r); if(r.habit&&r.habit.found&&Array.isArray(r.habit.alternatives)){prog.habitAlts2=r.habit.alternatives.filter(x=>typeof x==="string").slice(0,6);} saveProg(); showFinish2(); }
 };
 /* ---------------- PROGRESS (db per viewer, browser fallback) ---------------- */
 const PROG0={t1Done:[],t2Done:[],cur1:null,cur2:null,round1:1,round2:1,history:[]};
@@ -1770,7 +1798,7 @@ $("#subThesis").onclick=async()=>{
   stopPart("thesis");
   const P=PROMPTS[pIdx];
   const r=await runLocal(()=>gradeThesis(P,st.thesis),$("#stThesis"),$("#subThesis"));
-  if(!r) return; st.res=st.res||{}; st.res.thesis=r; resetCopy("thesis"); save(); renderThesisRes(); await autoExplain("thesis",$("#stThesis"));
+  if(!r) return; st.res=st.res||{}; st.res.thesis=r; resetCopy("thesis"); save(); renderThesisRes(); $("#thesisOut").scrollIntoView({behavior:"smooth",block:"nearest"}); await autoExplain("thesis",$("#stThesis"));
 };
 function chainPrompt(list){
   const P=PROMPTS[pIdx];
@@ -1846,7 +1874,14 @@ $("#next2").onclick=()=>{
   prog.cur2=null; saveProg(); draw2(); scrollTo({top:0,behavior:"smooth"});
 };
 function canSkip2(){ const r=st.res||{}; return !!(r.thesis&&r.b0&&r.b1&&!pendingPart()); }
-function updSkip2(){ const b=$("#skip2"); if(!b) return; b.hidden=!(prog.cur2&&!prog.cur2.graded&&canSkip2()); }
+function renderSteps2(){
+  const el=document.getElementById("steps2"); if(!el||!prog.cur2) return; const r=st.res||{};
+  const S=[["Thesis",'[data-part="thesis"]',!!r.thesis],["Thân bài 1",'[data-part="b0"]',!!r.b0],["Thân bài 2",'[data-part="b1"]',!!r.b1],["Viết đoạn",'[data-part="essay"]',!!(prog.cur2&&prog.cur2.graded)],["Kết quả","#out2",!!(prog.cur2&&prog.cur2.graded&&prog.cur2.pass)]];
+  const cur=S.findIndex(x=>!x[2]);
+  el.innerHTML=S.map((x,i)=>`<button type="button" data-go='${x[1]}' class="${x[2]?"done":i===cur?"cur":""}"><span class="no">${x[2]?"✓":i+1}</span>${x[0]}</button>`).join("");
+}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#steps2 [data-go]"); if(!b) return; const t=document.querySelector(b.dataset.go); if(t){t.scrollIntoView({behavior:"smooth",block:"start"}); const f=t.querySelector&&t.querySelector("textarea:not([readonly])"); if(f) setTimeout(()=>f.focus({preventScroll:true}),400);}});
+function updSkip2(){ renderSteps2(); const b=$("#skip2"); if(!b) return; b.hidden=!(prog.cur2&&!prog.cur2.graded&&canSkip2()); }
 $("#skip2").onclick=()=>{
   if(!prog.cur2||!canSkip2()) return;
   const P=PROMPTS[prog.cur2.p], r=st.res;
@@ -1973,7 +2008,7 @@ $("#f1grade").onclick=async()=>{
   const it=f1Item(); if(!it) return; const text=$("#f1text").value.trim();
   if(nW(text)<40){$("#f1st").className="status err";$("#f1st").textContent="Viết ít nhất vài đoạn (khoảng 40 từ trở lên) rồi chấm.";return}
   const r=await runLocal(()=>gradeT1Full(it,text),$("#f1st"),$("#f1grade")); if(!r) return;
-  countRepeats(r); renderResult(r,$("#f1out"),"TA"); store.set("wmx.f1graded."+it.d,r);
+  countRepeats(r); renderResult(r,$("#f1out"),"TA"); $("#f1out").scrollIntoView({behavior:"smooth",block:"start"}); store.set("wmx.f1graded."+it.d,r);
   const b=bandsOf(r); store.set("wmx.f1res."+it.d,{pass:r.pass,ta:b.TA});
   prog.history.unshift({at:Date.now(),task:1,status:r.pass?"done":"fail",label:"Đề "+it.d+"/2026 · Task 1 cả bài · "+it.tp,bands:b,text:text.slice(0,400)}); prog.history=prog.history.slice(0,300); saveProg();
 };
