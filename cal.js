@@ -11,6 +11,7 @@ const CATS=[
   {k:'W',n:'Writing',c:'#5A2348',m:['#writing','#writing-test']},
   {k:'S',n:'Speaking',c:'#B4602A',m:['#speaking','#cham-speaking']},
   {k:'V',n:'Từ vựng',c:'#23786F',m:['#hoc-tu-vung','#tu-vung','#nguon-tu-vung']},
+  {k:'C',n:'Học với cô',c:'#946A14',m:[]},
   {k:'O',n:'Việc khác',c:'#7A6872',m:[]}];
 const VIEWS=[['day','Ngày'],['week','Tuần'],['month','Tháng'],['agenda','Lịch biểu']];
 const DURS=[15,30,45,60,90,120,150,180];
@@ -24,18 +25,24 @@ const monOf=d=>addD(day0(d),-wd(d));
 const fromKey=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
 const mins=t=>{const m=/^(\d{1,2}):(\d{2})$/.exec(t||'');return m?+m[1]*60+ +m[2]:null};
 const hm=m=>p2(Math.floor(m/60)%24)+':'+p2(m%60);
-const durOf=x=>+x.dur>0?+x.dur:60;
+function durOf(x){
+  if(+x.dur>0)return +x.dur;
+  const m=/(\d{1,2})[:h](\d{2})\s*[–—-]\s*(\d{1,2})[:h](\d{2})/.exec(x.note||''),s=mins(x.time);
+  if(m){const a=+m[1]*60+ +m[2],b=+m[3]*60+ +m[4];if(b>a&&(s==null||Math.abs(a-s)<=60))return b-a}
+  return 60;
+}
 const rng=x=>{const s=mins(x.time);return s==null?'Cả ngày':hm(s)+' – '+hm(Math.min(s+durOf(x),1439))};
 const durTxt=m=>m<60?m+' phút':(m%60?Math.floor(m/60)+' giờ '+m%60+' phút':m/60+' giờ');
 function catOf(x){
   const c=CATS.find(c=>c.m.includes(x.link||''));if(c)return c;
   const t=(x.task||'')+' '+(x.note||'');
+  if(/với cô|phụ đạo|giáo trình|buổi học/i.test(x.task||''))return CATS[5];
   if(/dictation|listen|nghe/i.test(t))return CATS[0];
   if(/reading|đọc/i.test(t))return CATS[1];
   if(/writing|viết|task ?[12]/i.test(t))return CATS[2];
   if(/speaking|nói|part ?[123]/i.test(t))return CATS[3];
   if(/từ vựng|vocab/i.test(t))return CATS[4];
-  return CATS[5];
+  return CATS[6];
 }
 const uid=()=>Math.random().toString(36).slice(2,8);
 const ST={};
@@ -157,7 +164,7 @@ function css(){
 .mc-agr button{border:0;background:none;text-align:left;padding:0;font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mc-agr.dn{opacity:.6}
 .mc-empty{padding:40px 16px;text-align:center;color:var(--mc-mute)}
-@container (max-width:860px){.mc-main{grid-template-columns:minmax(0,1fr)}.mc-side{border-right:0;border-bottom:1px solid var(--mc-line);grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.mc-side .mc-mini{display:none}.mc .mc-ttl{font-size:17px}}
+@container (max-width:860px){.mc-main{grid-template-columns:minmax(0,1fr)}.mc-side{border-right:0;border-bottom:1px solid var(--mc-line);display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;padding:12px 14px}.mc-side .mc-mini{display:none}.mc-new{height:40px}.mc-prog{flex:1 1 220px}.mc-flt{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px}.mc-flt h5{margin:0 6px 0 0}.mc .mc-flt label{padding:3px 8px}.mc-flt em{margin-left:2px}.mc .mc-ttl{font-size:17px}}
 @container (max-width:560px){.mc-bar{gap:6px;padding:8px 10px}.mc .mc-ttl{order:-1;flex:1 0 100%;margin:0 0 2px}.mc-views{order:5}.mc-views button{padding:0 9px}.mc-gc{order:6}.mc-grid{--minc:84px}.mc-mgr{grid-auto-rows:minmax(78px,auto)}.mc-mc .mc-ch .tm{display:none}.mc-agd{grid-template-columns:64px minmax(0,1fr);padding:8px}.mc-agl{flex-direction:column;gap:0}.mc-agl span{padding:0}.mc-agr{grid-template-columns:22px minmax(0,1fr) 10px;grid-template-areas:"c t d" "c m m"}.mc-agr input{grid-area:c}.mc-agr .tm{grid-area:m;font-size:12px}.mc-agr i{grid-area:d}.mc-agr button{grid-area:t}.mc-side{display:none}}
 .mc-host{position:fixed;inset:0;z-index:9999;pointer-events:none}
 .mc-host.modal{pointer-events:auto;background:rgba(46,31,40,.32);display:grid;place-items:center;padding:16px}
