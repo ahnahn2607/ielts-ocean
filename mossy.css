@@ -193,3 +193,8 @@ html body .lr .lr-title{color:var(--nen-the)!important}
 html body .koi::before{background:linear-gradient(90deg,rgba(46,16,38,.78) 0%,rgba(58,21,48,.4) 45%,rgba(58,21,48,0) 100%),linear-gradient(0deg,rgba(46,16,38,.55),transparent 55%)!important}
 html body .koi-copy h3{font-family:var(--f-head)!important}
 @media (max-width:650px){html body section.card.lr{padding-top:66px}}
+/* Lịch tuần: cột không bóp quá hẹp, màn vừa thì cuộn ngang */
+html body .wk{overflow-x:auto;grid-template-columns:repeat(7,minmax(128px,1fr));scrollbar-width:thin;padding-bottom:4px}
+html body .wk .c{overflow-wrap:normal;word-break:normal;hyphens:auto}
+@media (max-width:1000px){html body .hm{grid-template-columns:1fr}html body .hm .tabs{justify-self:start}}
+@media (max-width:760px){html body .wk{grid-template-columns:1fr;overflow-x:visible}}
