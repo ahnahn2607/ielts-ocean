@@ -198,3 +198,24 @@ html body .wk{overflow-x:auto;grid-template-columns:repeat(7,minmax(128px,1fr));
 html body .wk .c{overflow-wrap:normal;word-break:normal;hyphens:auto}
 @media (max-width:1000px){html body .hm{grid-template-columns:1fr}html body .hm .tabs{justify-self:start}}
 @media (max-width:760px){html body .wk{grid-template-columns:1fr;overflow-x:visible}}
+/* Nguồn của trung tâm + kho đề Writing 2026 */
+html body .card.ctr{background:var(--nhan-nhat);border-color:transparent}
+html body .card.ctr h3 a{color:var(--chinh);text-decoration:none}
+html body .card.ctr h3 a:hover{text-decoration:underline}
+html body .wde{margin:8px 0 34px;padding:26px;background:var(--nen-the);border:1px solid var(--vien);border-radius:24px}
+html body .wde h2{margin:8px 0 4px;font:800 30px/1.1 var(--f-head)!important;color:var(--chinh)}
+html body .wde-f{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0 12px}
+html body .wde .seg{display:inline-flex;gap:4px;padding:4px;background:var(--nhan-nhat);border-radius:999px}
+html body .wde .seg button{min-height:34px;padding:0 16px;border:0;border-radius:999px;background:none;color:var(--chinh);font:600 13px var(--f-body);cursor:pointer}
+html body .wde .seg button[aria-selected="true"]{background:var(--chinh);color:var(--nen-the)}
+html body .wde-f label{display:inline-flex;align-items:center;gap:8px}
+html body .wde-f select,html body .wde-f input{height:38px;border:1px solid var(--vien);border-radius:12px;background:#fff;color:var(--chu);padding:0 10px;font:400 14px var(--f-body)}
+html body .wde-f input{flex:1 1 200px;min-width:0}
+html body .wde-l{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:520px;overflow:auto}
+html body .wde-l li{display:grid;grid-template-columns:52px 170px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:#fff;border:1px solid var(--vien)}
+html body .wde-l .wd{font:600 13px var(--f-body);color:var(--chu-phu)}
+html body .wde-l b{font:500 15px/1.35 var(--f-body);color:var(--chu)}
+html body .wde-l a{font:600 13px var(--f-body);color:var(--chinh);white-space:nowrap}
+html body .wde-src{margin:12px 0 0}
+@media (max-width:650px){html body .wde{padding:18px 14px}html body .wde-l li{grid-template-columns:auto 1fr;gap:6px 10px}html body .wde-l li b,html body .wde-l li a{grid-column:1/-1}}
+html body .wde-f :is(input,select):focus-visible{outline:2px solid var(--nhan);outline-offset:1px;border-color:var(--chinh)}

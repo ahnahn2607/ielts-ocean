@@ -200,7 +200,7 @@ h1,h2,h3,p,li,b,span,a,label{overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}.card:hover,.btn:hover,.stat:hover{transform:none}.jf,.bub,.bigjf,.jf .bell{animation:none}.bub{display:none}}
 </style>
 <link rel="stylesheet" href="theme.css?v=8">
-<link rel="stylesheet" href="mossy.css?v=2">
+<link rel="stylesheet" href="mossy.css?v=3">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -487,6 +487,75 @@ const SAMPLE=[
   {name:'Đề Writing Task 2 mẫu',url:'https://example.com',skill:'Writing',type:'Đề luyện',note:'Mỗi đoạn thân bài phát triển trọn một ý.'}
 ].map((x,i)=>({id:'s'+i,done:false,doneDate:'',score:'',sample:true,...x}));
 
+
+/* ---------- Nguồn cố định của trung tâm (hiện cho mọi học sinh, không sửa/xoá) ---------- */
+const CENTER=[
+  {skill:'Speaking',name:'Luyện Nói',url:'https://luyennoi.com/',type:'Luyện nói',note:'Luyện Speaking theo đề, ghi âm và nghe lại.'},
+  {skill:'Listening',name:'YouPass – đề Listening',url:'https://youpass.vn/',type:'Đề luyện',note:'Làm đề Listening có chấm điểm.'},
+  {skill:'Reading',name:'YouPass – đề Reading',url:'https://youpass.vn/',type:'Đề luyện',note:'Làm đề Reading có chấm điểm, bấm giờ 60 phút.'}
+];
+function centerCard(c){return`<article class="card ctr"><div class="tags"><span class="tag b">Trung tâm</span><span class="tag">${esc(c.type)}</span></div><h3><a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.name)} ↗</a></h3><p class="small">${esc(c.note)}</p></article>`}
+/* Đề Writing 2026 (đề thật do thí sinh nhớ lại, tổng hợp từ IELTS CITY). Chỉ lưu ngày, dạng và chủ đề; đề đầy đủ và bài mẫu mở ở trang gốc. */
+const WSRC='https://ieltscity.vn/de-thi-ielts-writing-2026/';
+const WDE=[
+['02.12',1,'Bản đồ','Sơ đồ một trường học, 1980 và 2010'],['02.12',2,'Nguyên nhân – Giải pháp','Người trẻ và người già ít gặp gỡ nhau'],
+['14.11',1,'Biểu đồ đường','Tội phạm ở trung tâm thành phố'],['14.11',2,'Đồng ý – Phản đối','Giữ thu nhập hay đóng thuế'],
+['15.10',1,'Biểu đồ khác','Lao động Úc theo ngành'],['15.10',2,'Đồng ý – Phản đối','Nâng tuổi được lái xe'],
+['26.09',1,'Bảng','Số xe trên 1.000 dân'],['26.09',2,'Đồng ý – Phản đối','TV và game cho trẻ em'],
+['23.08',1,'Biểu đồ khác','Chi tiêu hộ gia đình theo nhóm'],['23.08',2,'Nguyên nhân – Giải pháp','Ít học sinh theo ngành khoa học'],
+['09.08',1,'Biểu đồ khác','Mua sắm siêu thị ở châu Âu'],['09.08',2,'Ưu – Nhược điểm','Sống một mình hay đại gia đình'],
+['01.08',1,'Biểu đồ khác','Lượt khách tham quan bảo tàng'],['01.08',2,'Thảo luận hai quan điểm','Phụ nữ trong cảnh sát và quân đội'],
+['20.07',1,'Biểu đồ khác','Giá vé máy bay Sydney – Melbourne'],['20.07',2,'Thảo luận hai quan điểm','Ảnh hưởng của TV đến trẻ em'],
+['11.07',1,'Biểu đồ khác','Dân số đô thị và dự báo'],['11.07',2,'Đồng ý – Phản đối','Điện thoại và giao tiếp trực tiếp'],
+['05.06',1,'Bảng','Thu thuế theo % GDP'],['05.06',2,'Thảo luận hai quan điểm','Bạn bè ở công ty hay ngoài công ty'],
+['01.06',1,'Biểu đồ khác','Thành thị và nông thôn tiếp cận dịch vụ'],['01.06',2,'Ưu – Nhược điểm','Thẻ tín dụng'],
+['20.05',1,'Biểu đồ khác','Người chơi game ở Hàn Quốc'],['20.05',2,'Thảo luận hai quan điểm','Robot và sự phát triển của con người'],
+['15.05',1,'Quy trình','Sản xuất trà đen'],['15.05',2,'Đồng ý – Phản đối','Tin tức có liên quan đến đời sống không'],
+['09.05',1,'Bảng','Hôn nhân và độ tuổi ở Úc'],['09.05',2,'Thảo luận hai quan điểm','Biến đổi khí hậu và doanh nghiệp'],
+['20.04',1,'Bản đồ','Phòng sinh hoạt chung, trước và nay'],['20.04',2,'Đồng ý – Phản đối','Cấm thi đấu thể thao ở trẻ em'],
+['02.04',1,'Bản đồ','Quy hoạch thị trấn mới'],['02.04',2,'Thảo luận hai quan điểm','Lợi ích của hợp tác quốc tế'],
+['24.03',1,'Biểu đồ khác','Nguồn khí nhà kính ở Anh'],['24.03',2,'Đồng ý – Phản đối','Máy chơi game cầm tay'],
+['13.03',1,'Biểu đồ khác','Giá bánh mì 2001–2005'],['13.03',2,'Ưu – Nhược điểm','Ai cũng có xe, TV, tủ lạnh'],
+['10.03',1,'Biểu đồ khác','Viện trợ của 6 nước phát triển'],['10.03',2,'Thảo luận hai quan điểm','Ai nên đưa đón trẻ đi học'],
+['04.03',1,'Biểu đồ khác','Học đại học theo giới tính'],['04.03',2,'Thảo luận hai quan điểm','Trách nhiệm về ô nhiễm giao thông'],
+['25.02',1,'Bảng','Viện trợ của Mỹ, EU và nước khác'],['25.02',2,'Câu hỏi kép','Nghệ thuật cho ta biết điều gì'],
+['14.02',1,'Biểu đồ đường','Người tham gia khảo sát động vật hoang dã ở Anh'],['14.02',2,'Đồng ý – Phản đối','Sách giấy hay màn hình ở trường'],
+['08.02',1,'Bản đồ','Bảo tàng thay đổi, 1998 và 2008'],['08.02',2,'Đồng ý – Phản đối','Sinh viên tự trả toàn bộ học phí'],
+['06.02',1,'Quy trình','Cấu tạo và cách dùng lò hun khói tại nhà'],['06.02',2,'Thảo luận hai quan điểm','Thành phố trải rộng hay xây cao'],
+['01.02',1,'Biểu đồ tròn','Doanh số hiệu sách theo loại sách'],['01.02',2,'Đồng ý – Phản đối','Chi cho phòng bệnh hay chữa bệnh'],
+['27.01',1,'Bản đồ','Phát triển khu y sinh học'],['27.01',2,'Thảo luận hai quan điểm','Mức lương rất cao'],
+['23.01',1,'Biểu đồ khác','Các cách xử lý rác thải'],['23.01',2,'Nguyên nhân – Giải pháp','Dân số thành phố tăng nhanh'],
+['20.01',1,'Biểu đồ khác','Học sinh Úc ra trường làm gì'],['20.01',2,'Thảo luận hai quan điểm','Chính phủ chi tiền cho vũ trụ'],
+['16.01',1,'Biểu đồ cột','Học sinh học ngoại ngữ'],['16.01',2,'Thảo luận hai quan điểm','Công việc hay đời sống ngoài giờ'],
+['13.01',1,'Quy trình','Sản xuất dầu ô liu'],['13.01',2,'Thảo luận hai quan điểm','Robot và sự phát triển của con người'],
+['11.01',1,'Biểu đồ đường','Mức hài lòng với y tế ở 4 nước'],['11.01',2,'Câu hỏi kép','Vì sao tin tức quan trọng, sao toàn tin xấu'],
+['06.01',1,'Biểu đồ cột','Việc làm theo ngành, 1980 và 2020'],['06.01',2,'Đồng ý – Phản đối','Giữ cây xanh hay xây nhà trong thành phố'],
+['04.01',1,'Bảng','Trao đổi sinh viên châu Âu – Úc'],['04.01',2,'Nguyên nhân – Giải pháp','Mua thực phẩm nhập khẩu']
+].map(([d,t,k,tp])=>({d,t,k,tp,m:+d.split('.')[1]}));
+let wdeT='2',wdeK='Tất cả',wdeQ='';
+function wdeHTML(){
+  const kinds=['Tất cả',...new Set(WDE.filter(x=>String(x.t)===wdeT).map(x=>x.k))];
+  if(!kinds.includes(wdeK))wdeK='Tất cả';
+  const q=wdeQ.trim().toLowerCase();
+  const L=WDE.filter(x=>String(x.t)===wdeT&&(wdeK==='Tất cả'||x.k===wdeK)&&(!q||x.tp.toLowerCase().includes(q)));
+  return`<section class="wde" id="deWriting" aria-label="Đề thi Writing 2026">
+   <div class="wde-h"><div><span class="tag b">Đề thật 2026</span><h2>Đề Writing 2026</h2><p class="small">${WDE.length} đề từ ${new Set(WDE.map(x=>x.d)).size} ngày thi, mới nhất ở trên. Chọn dạng bài, bấm "Xem đề" để mở đề đầy đủ và bài mẫu.</p></div></div>
+   <div class="wde-f">
+     <div class="seg" role="tablist">${['1','2'].map(t=>`<button type="button" role="tab" data-wt="${t}" aria-selected="${wdeT===t}">Task ${t}</button>`).join('')}</div>
+     <label class="small">Dạng bài <select id="wdeK">${kinds.map(k=>`<option${k===wdeK?' selected':''}>${esc(k)}</option>`).join('')}</select></label>
+     <input id="wdeQ" type="search" placeholder="Tìm chủ đề, ví dụ: robot" value="${esc(wdeQ)}" aria-label="Tìm chủ đề">
+   </div>
+   <ul class="wde-l">${L.map(x=>`<li><span class="wd">${x.d}</span><span class="tag">${esc(x.k)}</span><b>${esc(x.tp)}</b><a href="${WSRC}#De-thi-IELTS-Writing-thang-${x.m}2026" target="_blank" rel="noopener">Xem đề ↗</a></li>`).join('')||'<li class="small">Không có đề nào khớp.</li>'}</ul>
+   <p class="small wde-src">Nguồn: <a href="${WSRC}" target="_blank" rel="noopener">IELTS CITY – đề thi IELTS Writing 2026</a>, đề do thí sinh nhớ lại.</p>
+  </section>`;
+}
+function bindWde(){
+  const w=$('deWriting');if(!w)return;
+  w.onclick=e=>{const b=e.target.closest('[data-wt]');if(b){wdeT=b.dataset.wt;wdeK='Tất cả';w.outerHTML=wdeHTML();bindWde()}};
+  $('wdeK').onchange=e=>{wdeK=e.target.value;w.outerHTML=wdeHTML();bindWde()};
+  $('wdeQ').oninput=e=>{wdeQ=e.target.value;const pos=e.target.selectionStart;w.outerHTML=wdeHTML();bindWde();const n=$('wdeQ');n.focus();n.setSelectionRange(pos,pos)};
+}
+
 let lessons=[], view='sources', vprog={};
 let items=[], filter='Tất cả', query='', editingId=null, lastDeleted=null, toastTimer=null;
 let mode=null, user=null, fb=null, saveTimer=null, signUp=false;
@@ -596,12 +665,16 @@ function render(){
   $('sampleNote').hidden=!items.some(i=>i.sample);
   const q=query.trim().toLowerCase();
   const vis=items.filter(i=>(filter==='Tất cả'||i.skill===filter)&&(!q||(i.name+' '+i.note+' '+i.type).toLowerCase().includes(q)));
-  if(!vis.length){$('list').innerHTML=`<p class="empty">${items.length?'Không tìm thấy nguồn nào khớp.':'Chưa có nguồn nào. Bấm "Thêm link" để bắt đầu.'}</p>`;return}
-  $('list').innerHTML=SKILLS.map(s=>{
-    const g=vis.filter(i=>i.skill===s);if(!g.length)return'';
+  const ctr=s=>q?[]:CENTER.filter(c=>c.skill===s);
+  const head=filter==='Writing'&&!q?wdeHTML():'';
+  const body=SKILLS.map(s=>{
+    if(filter!=='Tất cả'&&filter!==s)return'';
+    const g=vis.filter(i=>i.skill===s),c=ctr(s);if(!g.length&&!c.length)return'';
     const d=g.filter(i=>i.done).length;
-    return`<section class="skill"><h2>${esc(s)} <small>${d}/${g.length} đã làm</small></h2><div class="grid">${g.map(card).join('')}</div></section>`;
+    return`<section class="skill"><h2>${esc(s)} <small>${d}/${g.length} đã làm</small></h2><div class="grid">${c.map(centerCard).join('')}${g.map(card).join('')}</div></section>`;
   }).join('');
+  $('list').innerHTML=head+(body||`<p class="empty">${items.length?'Không tìm thấy nguồn nào khớp.':'Chưa có nguồn nào. Bấm "Thêm link" để bắt đầu.'}</p>`);
+  bindWde();
 }
 function toast(msg,undo){
   clearTimeout(toastTimer);
