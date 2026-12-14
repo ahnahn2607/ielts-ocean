@@ -260,7 +260,11 @@ function renderTest(){
 const DAYS=['T2','T3','T4','T5','T6','T7','CN'];
 const FEAT=[['','Không gắn link'],['#dictation','Dictation'],['#nguon-listening','Nguồn Listening'],['listening-basics.html','Listening cơ bản'],['#reading','Reading'],['#writing','Writing'],['#writing-test','Làm bài Writing'],['#speaking','Speaking'],['#cham-speaking','Chấm Speaking'],['#hoc-tu-vung','Học từ vựng'],['#tu-vung','Sổ từ vựng'],['#nguon-tu-vung','Nguồn từ vựng'],['#cong-cu','Công cụ'],['#lrT','Luật rừng (Tổng quan)']];
 const FL=Object.fromEntries(FEAT);
-const okLink=a=>a===''||Object.prototype.hasOwnProperty.call(FL,a);
+const XLINK=/^(matxich\.html#(thi|de)-\d{2}\.\d{2}-(1|2|full)|https:\/\/youpass\.vn\/practice\/(reading|listening)\/\d{1,7})$/;
+const okLink=a=>a===''||Object.prototype.hasOwnProperty.call(FL,a)||XLINK.test(a);
+const featName=a=>FL[a]||(/youpass/.test(a)?'Làm trên YouPass':/#thi-/.test(a)?'Thi thử Writing':/matxich/.test(a)?'Writing Mắt Xích':'Mở bài');
+const extA=a=>/^https:/.test(a)?' target="_blank" rel="noopener"':'';
+const featOpts=x=>{const L=FEAT.slice();if(x&&x.link&&!FL[x.link]&&XLINK.test(x.link))L.push([x.link,featName(x.link)]);return L};
 const TEACH=()=>(window.IOWTest&&window.IOWTest.TEACHERS)||['lethucanh2607@gmail.com'];
 const U=()=>io&&io.user?io.user():null;
 const F=()=>io&&io.fb?io.fb():null;
@@ -282,14 +286,14 @@ function itemLi(x,d,showDay){
   const k=akey(d,x.id),on=!!(ASG.doc.done||{})[k],a=okLink(x.link||'')?x.link:'';
   return `<li class="${on?'dn':''}"><input type="checkbox" class="ck" data-ak="${esc(k)}" ${on?'checked':''} aria-label="Đánh dấu đã xong: ${esc(x.task)}">
     <div><b>${esc(x.task)}</b><p>${[showDay?DAYS[x.day]:'',x.time&&!(x.note||'').includes(x.time.replace(/^0/,''))?esc(x.time):'',x.note?esc(x.note):''].filter(Boolean).join(' · ')}</p></div>
-    ${a?`<a href="${esc(a)}"${a==='#lrT'?' data-jump':''}>${esc(FL[a])} →</a>`:'<span></span>'}</li>`;
+    ${a?`<a href="${esc(a)}"${a==='#lrT'?' data-jump':''}${extA(a)}>${esc(featName(a))} →</a>`:'<span></span>'}</li>`;
 }
 function weekGrid(items,done,teacher){
   const t=new Date(),w=wd(t),mon=new Date(t);mon.setDate(t.getDate()-w);
   return `<div class="wk">${DAYS.map((d,i)=>{const day=new Date(mon);day.setDate(mon.getDate()+i);
     const L=sortIt(items.filter(x=>x.day===i));
     return `<div class="${i===w?'td':''}"><h4>${d} · ${day.getDate()}/${day.getMonth()+1}</h4>${L.map(x=>{const ok=!!(done||{})[akey(day,x.id)],a=okLink(x.link||'')?x.link:'';
-      const inner=`<span class="k">${x.time?esc(x.time):'Cả ngày'}${a?' · '+esc(FL[a]):''}</span>${esc(x.task)}`;
+      const inner=`<span class="k">${x.time?esc(x.time):'Cả ngày'}${a?' · '+esc(featName(a)):''}</span>${esc(x.task)}`;
       return !teacher&&a?`<a class="c${ok?' ok':''}" href="${esc(a)}"${a==='#lrT'?' data-jump':''}>${inner}</a>`:`<span class="c${ok?' ok':''}" title="${esc(x.note||'')}">${inner}</span>`}).join('')||'<span class="e">Nghỉ</span>'}</div>`}).join('')}</div>`;
 }
 function asgHTML(){
@@ -315,7 +319,7 @@ const hasAsg=()=>!!(ASG.doc&&Array.isArray(ASG.doc.items)&&ASG.doc.items.length)
 function calMount(box,o){
   if(!box)return;
   if(!window.MossyCal){box.innerHTML='<p class="small">Đang tải lịch…</p>';setTimeout(()=>{if(document.contains(box))calMount(box,o)},300);return}
-  window.MossyCal.mount(box,Object.assign({akey,feat:FL},o));
+  window.MossyCal.mount(box,Object.assign({akey,feat:FL,featName,okLink},o));
 }
 function renderLich(){
   const b=el.querySelector('#hmBody');if(!b)return;const D=ASG.doc;
@@ -368,7 +372,7 @@ function renderGiao(){
       <select data-f="day" aria-label="Thứ">${DAYS.map((d,i)=>`<option value="${i}"${x.day===i?' selected':''}>${d}</option>`).join('')}</select>
       <input data-f="time" type="time" value="${esc(x.time||'')}" aria-label="Giờ">
       <input class="t" data-f="task" value="${esc(x.task||'')}" placeholder="Việc cần làm" aria-label="Việc cần làm">
-      <select data-f="link" aria-label="Mở chức năng">${FEAT.map(([v,n])=>`<option value="${v}"${(x.link||'')===v?' selected':''}>${n}</option>`).join('')}</select>
+      <select data-f="link" aria-label="Mở chức năng">${featOpts(x).map(([v,n])=>`<option value="${v}"${(x.link||'')===v?' selected':''}>${n}</option>`).join('')}</select>
       <input class="n" data-f="note" value="${esc(x.note||'')}" placeholder="Ghi chú (tuỳ chọn)" aria-label="Ghi chú">
       <button type="button" class="x" data-del aria-label="Xoá bài">✕</button>
       ${weekDots(x)}</div>`).join('')||'<p class="small" style="margin:0">Chưa có bài nào.</p>'}</div>

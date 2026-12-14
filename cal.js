@@ -6,13 +6,13 @@ const DOW=['T2','T3','T4','T5','T6','T7','CN'];
 const DOWL=['Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy','Chủ Nhật'];
 const BYDAY=['MO','TU','WE','TH','FR','SA','SU'];
 const CATS=[
-  {k:'L',n:'Listening',c:'#3D6DB3',m:['#dictation','#nguon-listening','listening-basics.html']},
-  {k:'R',n:'Reading',c:'#5F7A1F',m:['#reading']},
-  {k:'W',n:'Writing',c:'#5A2348',m:['#writing','#writing-test']},
-  {k:'S',n:'Speaking',c:'#B4602A',m:['#speaking','#cham-speaking']},
-  {k:'V',n:'Từ vựng',c:'#23786F',m:['#hoc-tu-vung','#tu-vung','#nguon-tu-vung']},
-  {k:'C',n:'Học với cô',c:'#946A14',m:[]},
-  {k:'O',n:'Việc khác',c:'#7A6872',m:[]}];
+  {k:'L',n:'Listening',c:'#2F6FC4',m:['#dictation','#nguon-listening','listening-basics.html']},
+  {k:'R',n:'Reading',c:'#C8333A',m:['#reading']},
+  {k:'W',n:'Writing',c:'#E8B21C',t:'#3A2A00',m:['#writing','#writing-test']},
+  {k:'S',n:'Speaking',c:'#2E8B4E',m:['#speaking','#cham-speaking']},
+  {k:'V',n:'Từ vựng',c:'#7B4A9E',m:['#hoc-tu-vung','#tu-vung','#nguon-tu-vung']},
+  {k:'C',n:'Học với cô',c:'#8A7468',m:[]},
+  {k:'O',n:'Việc khác',c:'#9A8A93',m:[]}];
 const VIEWS=[['day','Ngày'],['week','Tuần'],['month','Tháng'],['agenda','Lịch biểu']];
 const DURS=[15,30,45,60,90,120,150,180];
 const H=48, TZ='Asia/Ho_Chi_Minh';
@@ -34,7 +34,10 @@ function durOf(x){
 const rng=x=>{const s=mins(x.time);return s==null?'Cả ngày':hm(s)+' – '+hm(Math.min(s+durOf(x),1439))};
 const durTxt=m=>m<60?m+' phút':(m%60?Math.floor(m/60)+' giờ '+m%60+' phút':m/60+' giờ');
 function catOf(x){
-  const c=CATS.find(c=>c.m.includes(x.link||''));if(c)return c;
+  const l=x.link||'';const c=CATS.find(c=>c.m.includes(l));if(c)return c;
+  if(/youpass\.vn\/practice\/reading/.test(l))return CATS[1];
+  if(/youpass\.vn\/practice\/listening/.test(l))return CATS[0];
+  if(/^matxich/.test(l))return CATS[2];
   const t=(x.task||'')+' '+(x.note||'');
   if(/với cô|phụ đạo|giáo trình|buổi học/i.test(x.task||''))return CATS[5];
   if(/dictation|listen|nghe/i.test(t))return CATS[0];
@@ -116,7 +119,7 @@ function css(){
 .mc-col{position:relative;border-left:1px solid var(--mc-line);background:repeating-linear-gradient(to bottom,transparent 0,transparent ${H-1}px,var(--mc-line) ${H-1}px,var(--mc-line) ${H}px)}
 .mc-col.td{background-color:#FDFAFC}
 .mc-t .mc-col{cursor:cell}
-.mc-ev{position:absolute;margin:0 2px;padding:3px 7px;border-radius:6px;border:1px solid #fff;background:var(--c);color:#fff!important;text-align:left;overflow:hidden;display:block;font-size:12px;line-height:1.3;box-sizing:border-box}
+.mc-ev{position:absolute;margin:0 2px;padding:3px 7px;border-radius:6px;border:1px solid #fff;background:var(--c);color:var(--tc,#fff)!important;text-align:left;overflow:hidden;display:block;font-size:12px;line-height:1.3;box-sizing:border-box}
 .mc-ev b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mc-ev span{display:block;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mc-ev.sh b,.mc-ev.sh span{display:inline}
@@ -132,7 +135,7 @@ function css(){
 .mc-ch i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--c)}
 .mc-ch .tt{overflow:hidden;text-overflow:ellipsis}
 .mc-ch .tm{color:var(--mc-mute);flex:none}
-.mc-ch.ad{background:var(--c);color:#fff;border-radius:5px}
+.mc-ch.ad{background:var(--c);color:var(--tc,#fff);border-radius:5px}
 .mc-ch.ad:hover{filter:brightness(1.1);background:var(--c)}
 .mc-ch.ad.ps:not(.dn){background:color-mix(in srgb,var(--c) 70%,#fff)}
 .mc-mh{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-bottom:1px solid var(--mc-line)}
@@ -315,11 +318,11 @@ function layout(list){
 }
 function evBtn(S,d,e){
   const x=e.x,c=catOf(x),dn=isDone(S,d,x),ps=d<day0(new Date()),ht=Math.max(durOf(x),25)/60*H-2,short=ht<40;
-  return `<button type="button" class="mc-ev${dn?' dn':''}${ps?' ps':''}${short?' sh':''}" data-ev="${esc(x.id)}" data-date="${dk(d)}" style="--c:${c.c};top:${e.s/60*H}px;height:${ht}px;left:calc(${e.col}/${e.n}*100%);width:calc(100%/${e.n} - 4px)" aria-label="${esc((x.task||'Bài')+', '+rng(x)+(dn?', đã xong':''))}"><b>${dn?'✓ ':''}${esc(x.task||'(chưa đặt tên)')}</b>${short?', ':''}<span>${rng(x)}</span></button>`;
+  return `<button type="button" class="mc-ev${dn?' dn':''}${ps?' ps':''}${short?' sh':''}" data-ev="${esc(x.id)}" data-date="${dk(d)}" style="--c:${c.c};--tc:${c.t||'#fff'};top:${e.s/60*H}px;height:${ht}px;left:calc(${e.col}/${e.n}*100%);width:calc(100%/${e.n} - 4px)" aria-label="${esc((x.task||'Bài')+', '+rng(x)+(dn?', đã xong':''))}"><b>${dn?'✓ ':''}${esc(x.task||'(chưa đặt tên)')}</b>${short?', ':''}<span>${rng(x)}</span></button>`;
 }
 function chip(S,d,x,ad){
   const c=catOf(x),dn=isDone(S,d,x),s=mins(x.time),ps=d<day0(new Date());
-  return `<button type="button" class="mc-ch${ad?' ad':''}${dn?' dn':''}${ps?' ps':''}" data-ev="${esc(x.id)}" data-date="${dk(d)}" style="--c:${c.c}">${ad?'':'<i></i>'}${!ad&&s!=null?`<span class="tm">${hm(s)}</span>`:''}<span class="tt">${dn?'✓ ':''}${esc(x.task||'(chưa đặt tên)')}</span></button>`;
+  return `<button type="button" class="mc-ch${ad?' ad':''}${dn?' dn':''}${ps?' ps':''}" data-ev="${esc(x.id)}" data-date="${dk(d)}" style="--c:${c.c};--tc:${c.t||'#fff'}">${ad?'':'<i></i>'}${!ad&&s!=null?`<span class="tm">${hm(s)}</span>`:''}<span class="tt">${dn?'✓ ':''}${esc(x.task||'(chưa đặt tên)')}</span></button>`;
 }
 function grid(S){
   const n=S.view==='day'?1:7,start=S.view==='day'?day0(S.cur):monOf(S.cur),days=[...Array(n)].map((_,i)=>addD(start,i));
@@ -409,7 +412,7 @@ function openPop(S,anchor){
     <div class="mc-ptop"><button type="button" data-close aria-label="Đóng">✕</button></div>
     <div class="mc-pr"><span class="ic"><i class="mc-sq"></i></span><div><h4 class="${dn?'dn':''}">${esc(x.task||'(chưa đặt tên)')}</h4><p class="mc-sub">${DOWL[wd(d)]}, ${d.getDate()} tháng ${d.getMonth()+1} · ${rng(x)}</p><p class="mc-sub">Lặp lại hằng tuần vào ${DOWL[x.day]}</p></div></div>
     ${x.note?`<div class="mc-pr"><span class="ic" aria-hidden="true">≡</span><p>${esc(x.note)}</p></div>`:''}
-    ${x.link?`<div class="mc-pr"><span class="ic" aria-hidden="true">↗</span><p><a href="${esc(x.link)}" data-closego>Mở ${esc(o.feat[x.link]||'bài học')}</a></p></div>`:''}
+    ${x.link?`<div class="mc-pr"><span class="ic" aria-hidden="true">↗</span><p><a href="${esc(x.link)}" data-closego${/^https:/.test(x.link)?' target="_blank" rel="noopener"':''}>${o.featName?esc(o.featName(x.link)):'Mở '+esc(o.feat[x.link]||'bài học')}</a></p></div>`:''}
     <div class="mc-pr"><span class="ic"><i class="mc-sq"></i></span><p class="mc-sub">${c.n}</p></div>
     <label class="mc-chk${fut?' off':''}"><input type="checkbox" data-tick="${esc(k)}" ${dn?'checked':''} ${fut?'disabled':''}>${fut?'Tới ngày mới tick được':dn?'Đã xong':'Đánh dấu đã xong'}</label>
     <a class="mc-gl" href="${esc(gcalUrl(x,o))}" target="_blank" rel="noopener">${GCAL_ICON}Thêm bài này vào Google Calendar</a>
@@ -422,7 +425,7 @@ function openPop(S,anchor){
 function openEdit(S,x0,dateKey,pt,anchor){
   const o=S.o,x=Object.assign({},x0),d=fromKey(dateKey),k=o.akey(d,x.id),dn=!!(o.done||{})[k],fut=d>day0(new Date());
   const h=hostEl(false);popOwner=S;popReturn=anchor||document.activeElement;S.pop=x._new?null:{id:x.id,date:dateKey};
-  const feats=Object.entries(o.feat);
+  const feats=Object.entries(o.feat);if(x.link&&!o.feat[x.link])feats.push([x.link,o.featName?o.featName(x.link):x.link]);
   h.innerHTML=`<div class="mc-pop" role="dialog" aria-label="${x._new?'Tạo bài mới':'Sửa bài'}" style="--c:${catOf(x).c}">
     <div class="mc-ptop"><button type="button" data-close aria-label="Đóng">✕</button></div>
     <form class="mc-f" novalidate>
