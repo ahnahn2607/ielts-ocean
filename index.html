@@ -509,18 +509,28 @@ const WQ=window.MOSSY_WDE.WQ;
 const WDE=window.MOSSY_WDE.list;
 let wdeT='2',wdeK='Tất cả',wdeQ='';
 function wdeHTML(){
-  const kinds=['Tất cả',...new Set(WDE.filter(x=>String(x.t)===wdeT).map(x=>x.k))];
+  const full=wdeT==='full', pool=full?[]:WDE.filter(x=>String(x.t)===wdeT);
+  const kinds=['Tất cả',...new Set(pool.map(x=>x.k))];
   if(!kinds.includes(wdeK))wdeK='Tất cả';
   const q=wdeQ.trim().toLowerCase();
-  const L=WDE.filter(x=>String(x.t)===wdeT&&(wdeK==='Tất cả'||x.k===wdeK)&&(!q||x.tp.toLowerCase().includes(q)));
+  const tabs=[['1','Task 1'],['2','Task 2'],['full','Full đề']];
+  let list='';
+  if(full){
+    const dates=[...new Set(WDE.map(x=>x.d))].filter(d=>WDE.some(x=>x.d===d&&x.t===1)&&WDE.some(x=>x.d===d&&x.t===2));
+    const L=dates.map(d=>({d,a:WDE.find(x=>x.d===d&&x.t===1),b:WDE.find(x=>x.d===d&&x.t===2)})).filter(o=>!q||(o.a.tp+' '+o.b.tp).toLowerCase().includes(q));
+    list=L.map(o=>`<li><span class="wd">${o.d}</span><span class="tag">Full đề · 60 phút</span><b>Task 1: ${esc(o.a.tp)} · Task 2: ${esc(o.b.tp)}</b><span class="wa"><a class="btn sm pri" href="matxich.html#thi-${esc(o.d)}-full" style="text-decoration:none">Làm full đề</a><a class="btn sm" href="matxich.html#de-${esc(o.d)}-1" style="text-decoration:none">Luyện Task 1</a><a class="btn sm" href="matxich.html#de-${esc(o.d)}-2" style="text-decoration:none">Luyện Task 2</a></span><p class="wq"><b>Task 1.</b> ${esc(o.a.q)}<br><b>Task 2.</b> ${esc(o.b.q)}</p></li>`).join('');
+  }else{
+    const L=pool.filter(x=>(wdeK==='Tất cả'||x.k===wdeK)&&(!q||x.tp.toLowerCase().includes(q)));
+    list=L.map(x=>`<li><span class="wd">${x.d}</span><span class="tag">${esc(x.k)}</span><b>${esc(x.tp)}</b><span class="wa"><a class="btn sm pri" href="matxich.html#thi-${esc(x.d)}-${x.t}" style="text-decoration:none">Làm bài · ${x.t===1?20:40} phút</a><a class="btn sm" href="matxich.html#de-${esc(x.d)}-${x.t}" style="text-decoration:none">Luyện tập</a><button type="button" class="btn sm" data-wcp="${esc(x.d+'|'+x.t)}">Chép đề</button><a href="${WSRC}#De-thi-IELTS-Writing-thang-${x.m}2026" target="_blank" rel="noopener">${x.t===1?'Xem hình & bài mẫu':'Bài mẫu'} ↗</a></span><p class="wq">${esc(x.q)}</p></li>`).join('');
+  }
   return`<section class="wde" id="deWriting" aria-label="Đề thi Writing 2026">
-   <div class="wde-h"><div><span class="tag b">Đề thật 2026</span><h2>Đề Writing 2026</h2><p class="small">${WDE.length} đề từ ${new Set(WDE.map(x=>x.d)).size} ngày thi, mới nhất ở trên. Chọn Task và dạng bài, bấm "Chép đề" rồi dán vào Bài test Writing để viết.</p></div></div>
+   <div class="wde-h"><div><span class="tag b">Đề thật 2026</span><h2>Đề Writing 2026</h2><p class="small">${WDE.length} đề từ ${new Set(WDE.map(x=>x.d)).size} ngày thi, mới nhất ở trên. <b>Làm bài</b> là thi thử đủ giờ (Task 1: 20 phút, Task 2: 40 phút, Full đề: 60 phút) rồi chấm band. <b>Luyện tập</b> mở Writing Mắt Xích để luyện theo khung.</p></div></div>
    <div class="wde-f">
-     <div class="seg" role="tablist">${['1','2'].map(t=>`<button type="button" role="tab" data-wt="${t}" aria-selected="${wdeT===t}">Task ${t}</button>`).join('')}</div>
-     <label class="small">Dạng bài <select id="wdeK">${kinds.map(k=>`<option${k===wdeK?' selected':''}>${esc(k)}</option>`).join('')}</select></label>
+     <div class="seg" role="tablist">${tabs.map(([t,l])=>`<button type="button" role="tab" data-wt="${t}" aria-selected="${wdeT===t}">${l}</button>`).join('')}</div>
+     ${full?'':`<label class="small">Dạng bài <select id="wdeK">${kinds.map(k=>`<option${k===wdeK?' selected':''}>${esc(k)}</option>`).join('')}</select></label>`}
      <input id="wdeQ" type="search" placeholder="Tìm chủ đề, ví dụ: robot" value="${esc(wdeQ)}" aria-label="Tìm chủ đề">
    </div>
-   <ul class="wde-l">${L.map((x,i)=>`<li><span class="wd">${x.d}</span><span class="tag">${esc(x.k)}</span><b>${esc(x.tp)}</b><span class="wa"><a class="btn sm pri" href="matxich.html#de-${esc(x.d)}-${x.t}" style="text-decoration:none">Làm bài</a><button type="button" class="btn sm" data-wcp="${esc(x.d+'|'+x.t)}">Chép đề</button><a href="${WSRC}#De-thi-IELTS-Writing-thang-${x.m}2026" target="_blank" rel="noopener">${x.t===1?'Xem hình & bài mẫu':'Bài mẫu'} ↗</a></span><p class="wq">${esc(x.q)}</p></li>`).join('')||'<li class="small">Không có đề nào khớp.</li>'}</ul>
+   <ul class="wde-l">${list||'<li class="small">Không có đề nào khớp.</li>'}</ul>
    <p class="small wde-src">Đề do thí sinh nhớ lại sau khi thi, mossy viết lại cho gọn. Hình Task 1 và bài mẫu xem tại <a href="${WSRC}" target="_blank" rel="noopener">IELTS CITY</a>.</p>
   </section>`;
 }
@@ -530,7 +540,7 @@ function bindWde(){
     const c=e.target.closest('[data-wcp]');if(c){const [d,t]=c.dataset.wcp.split('|');const x=WDE.find(v=>v.d===d&&String(v.t)===t);
       const done=()=>{c.textContent='Đã chép';setTimeout(()=>{c.textContent='Chép đề'},1500)};
       try{navigator.clipboard.writeText(x.q).then(done,()=>toast('Chưa chép được, hãy bôi đen đề để copy'))}catch(er){toast('Chưa chép được, hãy bôi đen đề để copy')}}};
-  $('wdeK').onchange=e=>{wdeK=e.target.value;w.outerHTML=wdeHTML();bindWde()};
+  if($('wdeK'))$('wdeK').onchange=e=>{wdeK=e.target.value;w.outerHTML=wdeHTML();bindWde()};
   $('wdeQ').oninput=e=>{wdeQ=e.target.value;const pos=e.target.selectionStart;w.outerHTML=wdeHTML();bindWde();const n=$('wdeQ');n.focus();n.setSelectionRange(pos,pos)};
 }
 

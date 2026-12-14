@@ -381,8 +381,8 @@ footer{border-top:1px solid var(--line);padding-top:14px}
   <!-- ĐỀ THI 2026 -->
   <section id="v4" class="panel" aria-labelledby="t4h" hidden>
     <div class="row" style="justify-content:space-between"><h2 id="t4h">Đề thi thật 2026</h2><span class="meta" id="deCount"></span></div>
-    <p class="small" style="margin:0">Bấm <b>Làm bài</b> là vào làm ngay. Task 2 đi theo khung Mắt Xích (thesis, chuỗi ý, đoạn viết). Task 1 viết cả bài và được chấm theo band descriptors. Cùng một kho đề với mục Writing ở trang chính.</p>
-    <div class="row"><span class="chip" role="button" tabindex="0" data-dt="2" aria-pressed="true">Task 2</span><span class="chip" role="button" tabindex="0" data-dt="1" aria-pressed="false">Task 1</span><select id="deKind" aria-label="Dạng bài" style="width:auto"></select><input type="text" id="deQ" placeholder="Tìm chủ đề, ví dụ: robot" style="flex:1;min-width:160px" aria-label="Tìm chủ đề"></div>
+    <p class="small" style="margin:0"><b>Làm bài</b> là thi thử đủ giờ (Task 1: 20 phút, Task 2: 40 phút, Full đề: 60 phút) rồi chấm band. <b>Luyện tập</b> là luyện theo khung Mắt Xích: Task 2 dựng thesis và chuỗi ý, Task 1 viết cả bài có gợi ý. Cùng kho đề với mục Writing ở trang chính.</p>
+    <div class="row"><span class="chip" role="button" tabindex="0" data-dt="2" aria-pressed="true">Task 2</span><span class="chip" role="button" tabindex="0" data-dt="1" aria-pressed="false">Task 1</span><span class="chip" role="button" tabindex="0" data-dt="3" aria-pressed="false">Full đề</span><select id="deKind" aria-label="Dạng bài" style="width:auto"></select><input type="text" id="deQ" placeholder="Tìm chủ đề, ví dụ: robot" style="flex:1;min-width:160px" aria-label="Tìm chủ đề"></div>
     <ul class="err-list" id="deList"></ul>
   </section>
 
@@ -406,6 +406,24 @@ footer{border-top:1px solid var(--line);padding-top:14px}
     <div id="f1out" class="result"></div>
     </div>
     </div>
+  </section>
+
+  <!-- THI THỬ ĐỦ GIỜ -->
+  <section id="v6" class="panel" aria-labelledby="t6h" hidden>
+    <div class="row" style="justify-content:space-between"><h2 id="t6h">Thi thử</h2><span class="timer" id="tTimer"></span></div>
+    <div id="tStart" class="drill"></div>
+    <div id="tWork" class="stack" hidden>
+      <div class="row" id="tTabs" role="tablist"></div>
+      <div class="stack split">
+        <div class="pane-l"><p class="prompt" id="tPrompt"></p><div id="tVisual"></div></div>
+        <div class="pane-r">
+          <div class="row" style="justify-content:space-between"><span class="small" id="tNeed"></span><span class="meta" id="tWc">0 từ</span></div>
+          <textarea id="tText" style="min-height:400px" spellcheck="false" autocomplete="off" placeholder="Viết bài ở đây…"></textarea>
+          <div class="row"><button class="btn" id="tSubmit" type="button">Nộp bài</button><span class="status" id="tSt" aria-live="polite"></span></div>
+        </div>
+      </div>
+    </div>
+    <div id="tRes" class="stack" hidden></div>
   </section>
 
   <!-- PROGRESS -->
@@ -1172,12 +1190,15 @@ function route(){
   const h=(location.hash||"#task1").slice(1);
   const m=h.match(/^de-(\d{2}\.\d{2})-([12])$/);
   if(m){ openDe(m[1],+m[2]); return; }
-  const v=h==="task2"?2:h==="progress"?3:h==="de2026"?4:h==="de1"?5:1;
-  [1,2,3,4,5].forEach(n=>{$("#v"+n).hidden=v!==n});
+  const tm=h.match(/^thi-(\d{2}\.\d{2})-(1|2|full)$/);
+  const v=tm?6:h==="task2"?2:h==="progress"?3:h==="de2026"?4:h==="de1"?5:1;
+  [1,2,3,4,5,6].forEach(n=>{$("#v"+n).hidden=v!==n});
+  if(v!==6) clearInterval(tTick);
   $("#nav1").setAttribute("aria-current",v===1?"page":"false");
   $("#nav2").setAttribute("aria-current",v===2?"page":"false");
   $("#nav3").setAttribute("aria-current",v===3?"page":"false");
-  $("#nav4").setAttribute("aria-current",v===4||v===5?"page":"false");
+  $("#nav4").setAttribute("aria-current",v>=4?"page":"false");
+  if(v===6) renderTest(tm[1],tm[2]);
   if(v===3) renderProgress();
   if(v===4) renderDe();
   if(v===5) renderF1();
@@ -1929,16 +1950,27 @@ let deT=2, deKind="Tất cả", deQ="";
 function chartFor(d){return CHARTS.find(c=>c.date.startsWith(d.replace(".","/")+"/"))||null}
 function f1Done(d){return store.get("wmx.f1res."+d,null)}
 function renderDe(){
+  document.querySelectorAll("#v4 [data-dt]").forEach(c=>c.setAttribute("aria-pressed",String(+c.dataset.dt===deT)));
+  const q=deQ.trim().toLowerCase();
+  if(deT===3){
+    $("#deKind").hidden=true;
+    const dates=[...new Set(WDEB.map(x=>x.d))].filter(d=>WDEB.some(x=>x.d===d&&x.t===1)&&WDEB.some(x=>x.d===d&&x.t===2));
+    const L=dates.map(d=>({d,a:WDEB.find(x=>x.d===d&&x.t===1),b:WDEB.find(x=>x.d===d&&x.t===2)})).filter(o=>!q||(o.a.tp+" "+o.b.tp+" "+o.a.q+" "+o.b.q).toLowerCase().includes(q));
+    $("#deCount").textContent=`${L.length} bộ đề`;
+    $("#deList").innerHTML=L.map(o=>{const r=store.get("wmx.test."+o.d+"-full",null);const st=r&&r.res?`<span class="st st-done">Band ${esc(r.res.overall)}</span>`:"";
+      return `<li><div class="row" style="justify-content:space-between"><b>${esc(o.d)}/2026 · Full đề ${st}</b><span class="crit">60 phút</span></div><span class="small"><b>Task 1:</b> ${esc(o.a.tp)} · <b>Task 2:</b> ${esc(o.b.tp)}</span><div class="row"><a class="btn" href="#thi-${esc(o.d)}-full" style="text-decoration:none;padding:7px 16px">Làm full đề · 60 phút</a><a class="btn ghost" href="#de-${esc(o.d)}-1" style="text-decoration:none;padding:7px 16px">Luyện Task 1</a><a class="btn ghost" href="#de-${esc(o.d)}-2" style="text-decoration:none;padding:7px 16px">Luyện Task 2</a></div></li>`}).join("")||`<li class="small">Không có đề nào khớp.</li>`;
+    return;
+  }
+  $("#deKind").hidden=false;
   const L0=WDEB.filter(x=>x.t===deT), kinds=["Tất cả",...new Set(L0.map(x=>x.k))]; if(!kinds.includes(deKind)) deKind="Tất cả";
   $("#deKind").innerHTML=kinds.map(k=>`<option${k===deKind?" selected":""}>${esc(k)}</option>`).join("");
-  document.querySelectorAll("#v4 [data-dt]").forEach(c=>c.setAttribute("aria-pressed",String(+c.dataset.dt===deT)));
-  const q=deQ.trim().toLowerCase(), L=L0.filter(x=>(deKind==="Tất cả"||x.k===deKind)&&(!q||(x.tp+" "+x.q).toLowerCase().includes(q)));
+  const L=L0.filter(x=>(deKind==="Tất cả"||x.k===deKind)&&(!q||(x.tp+" "+x.q).toLowerCase().includes(q)));
   $("#deCount").textContent=`${L.length} đề Task ${deT}`;
   $("#deList").innerHTML=L.map(x=>{
-    let st="";
-    if(x.t===2){const i=PROMPTS.findIndex(p=>p.dd===x.d&&p.src==="wde"); if(i>=0&&prog.t2Done.includes(i)) st=`<span class="st st-done">Đạt</span>`; else if(i>=0&&pk(2).tried.includes(i)) st=`<span class="st st-fail">Đã làm</span>`; else if(prog.cur2&&prog.cur2.p===i) st=`<span class="st st-fail">Đang làm</span>`;}
-    else {const r=f1Done(x.d); if(r) st=`<span class="st ${r.pass?"st-done":"st-fail"}">${r.pass?"Đạt":"Đã làm"} · TA ${r.ta}</span>`; if(chartFor(x.d)) st+=` <span class="tag">có hình vẽ lại</span>`;}
-    return `<li><div class="row" style="justify-content:space-between"><b>${esc(x.d)}/2026 · ${esc(x.tp)} ${st}</b><span class="crit">${esc(x.k)}</span></div><span class="small">${esc(x.q)}</span><div class="row"><a class="btn" href="#de-${esc(x.d)}-${x.t}" style="text-decoration:none;padding:7px 16px">Làm bài</a>${x.t===1&&!chartFor(x.d)?`<a class="small" href="${WSRC}#De-thi-IELTS-Writing-thang-${x.m}2026" target="_blank" rel="noopener">Xem hình đề gốc ↗</a>`:""}</div></li>`}).join("")||`<li class="small">Không có đề nào khớp.</li>`;
+    let st=""; const tr=store.get("wmx.test."+x.d+"-"+x.t,null); if(tr&&tr.res) st+=`<span class="st st-done">Thi thử · band ${esc(tr.res.overall)}</span> `;
+    if(x.t===2){const i=PROMPTS.findIndex(p=>p.dd===x.d&&p.src==="wde"); if(i>=0&&prog.t2Done.includes(i)) st+=`<span class="st st-done">Luyện: đạt</span>`; else if(i>=0&&(pk(2).tried.includes(i)||(prog.cur2&&prog.cur2.p===i))) st+=`<span class="st st-fail">Đang luyện</span>`;}
+    else {const r=f1Done(x.d); if(r) st+=`<span class="st ${r.pass?"st-done":"st-fail"}">Luyện: TA ${r.ta}</span>`; if(chartFor(x.d)) st+=` <span class="tag">có hình vẽ lại</span>`;}
+    return `<li><div class="row" style="justify-content:space-between"><b>${esc(x.d)}/2026 · ${esc(x.tp)} ${st}</b><span class="crit">${esc(x.k)}</span></div><span class="small">${esc(x.q)}</span><div class="row"><a class="btn" href="#thi-${esc(x.d)}-${x.t}" style="text-decoration:none;padding:7px 16px">Làm bài · ${x.t===1?20:40} phút</a><a class="btn ghost" href="#de-${esc(x.d)}-${x.t}" style="text-decoration:none;padding:7px 16px">Luyện tập</a>${x.t===1&&!chartFor(x.d)?`<a class="small" href="${WSRC}#De-thi-IELTS-Writing-thang-${x.m}2026" target="_blank" rel="noopener">Xem hình đề gốc ↗</a>`:""}</div></li>`}).join("")||`<li class="small">Không có đề nào khớp.</li>`;
 }
 document.addEventListener("click",e=>{const c=e.target.closest&&e.target.closest("#v4 [data-dt]"); if(c){deT=+c.dataset.dt; deKind="Tất cả"; renderDe();}});
 $("#deKind").onchange=e=>{deKind=e.target.value;renderDe()};
@@ -1999,6 +2031,7 @@ function gradeT1Full(it,text){
   let LR=dl>4?5:dl>2?6:7; if(LR===7&&lr<=1&&/\b(accounted for|registered|recorded|witnessed|experienced|stood at|peaked|represented|made up|steadily|sharply|significantly|marginally|substantially|considerably|gradually|dramatically|demolished|converted|relocated)\b/i.test(text)) LR=8;
   if(F.list.some(f=>/xếp hạng/.test(f.why))) LR=Math.min(LR,6);
   let GRA=dg>4?5:dg>2?6:7; if(GRA===7&&gr===0&&/,\s*\w+ing\b|\b(whereas|while|which|despite|although|by \d{4}[^.]*had)\b/i.test(text)) GRA=8;
+  if(n<150){LR=Math.min(LR,7);GRA=Math.min(GRA,7)} if(n<100){LR=Math.min(LR,5);GRA=Math.min(GRA,5)}
   const pass=[TA,CC,LR,GRA].every(b=>b>=7);
   return {full:true,pass,verdict:(notes.length?"Còn: "+notes.join("; ")+". ":"Bài đủ overview, chia đoạn rõ và có số liệu minh hoạ. ")+(pass?"Mọi tiêu chí từ 7 trở lên.":"Còn tiêu chí dưới 7, sửa rồi chấm lại."),
     errors:errs.slice(0,10),improved:F.fixed.trim(),repeat:lintText(text,1).map(o=>o.e.id),
@@ -2012,6 +2045,91 @@ $("#f1grade").onclick=async()=>{
   const b=bandsOf(r); store.set("wmx.f1res."+it.d,{pass:r.pass,ta:b.TA});
   prog.history.unshift({at:Date.now(),task:1,status:r.pass?"done":"fail",label:"Đề "+it.d+"/2026 · Task 1 cả bài · "+it.tp,bands:b,text:text.slice(0,400)}); prog.history=prog.history.slice(0,300); saveProg();
 };
+
+/* ---------------- THI THỬ ĐỦ GIỜ ---------------- */
+let tTick=null, tCur=null;
+function mattr(t){const w=wlist(t).map(x=>x.toLowerCase());if(w.length<40)return w.length?new Set(w).size/w.length*.85:0;let a=0,c=0;for(let i=0;i+40<=w.length;i++){a+=new Set(w.slice(i,i+40)).size/40;c++}return a/c}
+function gradeT2Full(it,text){
+  const n=nW(text), paras=text.split(/\n+/).map(x=>x.trim()).filter(x=>nW(x)>3), P={p:it.q}, first=paras[0]||text, last=paras[paras.length-1]||"";
+  const F=collectFixes(text,2), errs=errOut(F.list), notes=[], capR=[];
+  const T=thesisCheck(P,first);
+  if(!T.pos){ if(thesisCheck(P,text).pos){capR.push(6);notes.push("quan điểm không rõ ngay từ mở bài")} else {capR.push(5);notes.push("không nêu rõ quan điểm");errs.unshift({original:first.split(" ").slice(0,8).join(" "),fix:"thêm câu nêu quan điểm: I believe that …",criterion:"TR",why:"Mở bài cần câu trả lời thẳng câu hỏi."})} }
+  else if(T.miss.filter(m=>!/quá ngắn/.test(m)).length){capR.push(6);notes.push(T.miss.filter(m=>!/quá ngắn/.test(m))[0])}
+  if(paras.length<2||!(/^(in conclusion|to conclude|to sum up|in summary|overall)/i.test(last)||thesisCheck(P,last).pos)){capR.push(6);notes.push("chưa có kết bài nhắc lại quan điểm")}
+  if(n<250){capR.push(n<150?4:n<200?5:6);notes.push("bài "+n+" từ, dưới 250")}
+  if(paras.length<4){capR.push(6);notes.push("chưa đủ 2 đoạn thân bài")}
+  if(!/\b(for example|for instance|such as|to illustrate|a case in point)\b/i.test(text)){capR.push(6);notes.push("chưa có ví dụ cụ thể")}
+  if(hitKeys(it.q,text).length<2){capR.push(6);notes.push("chưa bám từ khoá của đề")}
+  let leaps=0; paras.slice(1,-1).forEach(pg=>{const S=sents(pg); for(let i=1;i<S.length;i++){ if(/^(this is because|in other words|in practice|for example|for instance|admittedly|this is why|firstly|secondly|finally|moreover|furthermore|in addition|however|on the other hand|as a result|consequently|therefore|ultimately|this means that|in turn|over time|thus|hence)\b/i.test(S[i].trim())) continue; const sh=shared(S.slice(0,i).join(" "),S[i]), ref=/^\s*(\w+,\s*)?(this|these|that|such|they|it|their|its|those|he|she|his|her)\b/i.test(S[i].replace(/^(as a result|ultimately|therefore|consequently|this means that)\s*,?\s*/i,"")); if(!sh.length&&!ref&&nW(S[i])>5){leaps++; if(leaps<=2) errs.push({original:S[i].split(" ").slice(0,8).join(" "),fix:"thêm bước nối với ý trước",criterion:"CC",why:"Câu này không nối với các câu trước trong đoạn (nhảy cóc)."})}}});
+  let TR=7; if(capR.length) TR=Math.min(TR,...capR); else if(n>=270&&leaps===0) TR=8;
+  const Ss=sents(text), lk=Ss.filter(x=>/^(firstly|secondly|thirdly|moreover|furthermore|in addition|additionally|besides|however|therefore|thus|finally|also|on the other hand)\b/i.test(x.trim())).length;
+  let CC=paras.length>=4?7:paras.length===3?6:5; if(leaps>=2) CC=Math.min(CC,6); if(Ss.length>=6&&lk/Ss.length>0.5){CC=Math.min(CC,6);notes.push("mở câu bằng từ nối quá nhiều")}
+  const refs=(text.match(/\b(this|these|such|which|its|their|the former|the latter)\b/gi)||[]).length; if(CC===7&&refs>=5&&leaps===0) CC=8;
+  const lr=F.list.filter(f=>f.criterion==="LR").length, gr=F.list.filter(f=>f.criterion==="GRA").length, base=Math.max(n,80), dl=lr/base*100, dg=gr/base*100, mt=mattr(text);
+  let LR=dl>4?5:dl>2?6:7; if(LR>=7&&mt<0.66) LR=6; if(LR===7&&lr<=1&&mt>=0.76) LR=8;
+  const cx=Ss.length?Ss.filter(x=>/\b(which|who|because|although|though|while|whereas|if|unless|when|since|so that|despite)\b|,\s*\w+ing\b/i.test(x)).length/Ss.length:0;
+  let GRA=dg>4?5:dg>2?6:7; if(GRA===7&&cx<0.3) GRA=6; if(GRA===7&&gr===0&&cx>=0.5) GRA=8;
+  if(n<250){LR=Math.min(LR,7);GRA=Math.min(GRA,7);CC=Math.min(CC,7)} if(n<150){LR=Math.min(LR,5);GRA=Math.min(GRA,5)}
+  return {verdict:(notes.length?"Còn: "+notes.join("; ")+".":"Bài có quan điểm rõ, đủ 4 đoạn, có ví dụ và bám đề."),errors:errs.slice(0,10),improved:F.fixed.trim(),repeat:lintText(text,2).map(o=>o.e.id),
+    bands:{TR:bandObj("TR",TR,notes.filter(x=>!/từ nối/.test(x)).join("; ")||"Ý chính được mở rộng và có ví dụ."),CC:bandObj("CC",CC,paras.length<4?"Nên có 4 đoạn: mở bài, 2 thân bài, kết bài.":leaps?leaps+" chỗ câu không nối với ý trước.":CC>=8?"Mạch lạc, tham chiếu linh hoạt.":"Rõ mạch; dùng thêm this / these / which để nối."),LR:bandObj("LR",LR,(lr?lr+" lỗi dùng từ / chính tả. ":"")+"Độ đa dạng từ: "+Math.round(mt*100)+"/100."),GRA:bandObj("GRA",GRA,(gr?gr+" lỗi ngữ pháp. ":"")+"Câu phức chiếm "+Math.round(cx*100)+"% số câu.")}};
+}
+const half=x=>Math.round(x*2)/2;
+function taskBand(r){const b=bandsOf(r), v=Object.values(b); return v.length?half(v.reduce((a,c)=>a+c,0)/v.length):null}
+function testKey(d,mode){return "wmx.test."+d+"-"+mode}
+function testItems(d,mode){const a=WDEB.find(x=>x.d===d&&x.t===1), b=WDEB.find(x=>x.d===d&&x.t===2); return mode==="full"?[a,b]:[mode==="1"?a:b]}
+function renderTest(d,mode){
+  clearInterval(tTick); const items=testItems(d,mode).filter(Boolean); if(!items.length){goHash("de2026");return}
+  const key=testKey(d,mode); let T=store.get(key,null)||{d,mode,start:null,dur:(mode==="full"?60:mode==="1"?20:40)*60000,txt:{},cur:items[0].t,res:null};
+  tCur={key,T,items,d,mode}; store.set(key,T);
+  $("#t6h").textContent="Thi thử · Đề "+d+"/2026 · "+(mode==="full"?"Full đề":"Task "+mode);
+  $("#tRes").hidden=!T.res; $("#tWork").hidden=!T.start||!!T.res; $("#tStart").hidden=!!T.start;
+  if(T.res){ $("#tTimer").textContent="Đã nộp"; $("#tTimer").className="timer"; showTestRes(); return; }
+  if(!T.start){
+    $("#tTimer").textContent=Math.round(T.dur/60000)+" phút"; $("#tTimer").className="timer idle";
+    $("#tStart").innerHTML=`<strong>${mode==="full"?"Full đề: Task 1 + Task 2 trong 60 phút":"Task "+mode+" trong "+Math.round(T.dur/60000)+" phút"}</strong>
+    <ul class="small" style="margin:0;padding-left:18px"><li>Đồng hồ chạy từ lúc bấm Bắt đầu, hết giờ thì bài tự nộp.</li>${mode==="full"?"<li>Nên dành khoảng 20 phút cho Task 1 và 40 phút cho Task 2; chuyển qua lại bằng hai tab trên ô viết.</li>":""}<li>Task 1 ít nhất 150 từ, Task 2 ít nhất 250 từ. Không dán chữ vào ô viết.</li><li>Nộp xong máy chấm band theo từng tiêu chí${mode==="full"?" và band Writing tổng (Task 2 tính gấp đôi)":""}.</li></ul>
+    <div class="row"><button class="btn" type="button" id="tGo">Bắt đầu</button><a class="btn ghost" href="#de-${esc(d)}-${mode==="full"?2:mode}" style="text-decoration:none">Luyện tập thay vì thi</a></div>`;
+    $("#tGo").onclick=()=>{T.start=Date.now(); store.set(key,T); renderTest(d,mode); setTimeout(()=>$("#tText").focus(),100)};
+    return;
+  }
+  showTestTask(); testTick(); tTick=setInterval(testTick,1000);
+}
+function showTestTask(){
+  const {T,items}=tCur, it=items.find(x=>x.t===T.cur)||items[0];
+  $("#tTabs").innerHTML=items.length>1?items.map(x=>`<button type="button" class="chip" role="tab" data-tt="${x.t}" aria-pressed="${x.t===it.t}">Task ${x.t} · ${nW(T.txt[x.t]||"")} từ</button>`).join(""):"";
+  $("#tPrompt").textContent=it.q;
+  const v=$("#tVisual"); if(it.t===1){const c=chartFor(it.d); if(c){ if(c.panels) drawPanels(v,c); else {const t=c.table;v.innerHTML=`<div class="tablewrap"><table><thead><tr>${t.head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${t.rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`} } else v.innerHTML=`<div class="drill"><span class="small">Web chưa vẽ lại hình đề này: mở hình gốc ở tab bên cạnh.</span><a class="btn ghost" style="align-self:flex-start;text-decoration:none" href="${WSRC}#De-thi-IELTS-Writing-thang-${it.m}2026" target="_blank" rel="noopener">Xem hình đề ${esc(it.d)} ↗</a></div>`;} else v.innerHTML="";
+  $("#tNeed").textContent=it.t===1?"Task 1 · ít nhất 150 từ · "+it.k:"Task 2 · ít nhất 250 từ · "+it.k;
+  $("#tText").value=T.txt[it.t]||""; $("#tWc").textContent=nW($("#tText").value)+" từ";
+}
+function testTick(){
+  if(!tCur||!tCur.T.start||tCur.T.res){clearInterval(tTick);return}
+  const left=Math.round((tCur.T.start+tCur.T.dur-Date.now())/1000), el=$("#tTimer");
+  if(left<=0){el.textContent="Hết giờ";clearInterval(tTick);submitTest(true);return}
+  el.textContent="còn "+Math.floor(left/60)+":"+String(left%60).padStart(2,"0"); el.className="timer"+(left<=300?" warn":"");
+}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#tTabs [data-tt]"); if(b&&tCur){tCur.T.cur=+b.dataset.tt; store.set(tCur.key,tCur.T); showTestTask();}});
+$("#tText").addEventListener("input",()=>{if(!tCur) return; const it=tCur.items.find(x=>x.t===tCur.T.cur)||tCur.items[0]; tCur.T.txt[it.t]=$("#tText").value; store.set(tCur.key,tCur.T); $("#tWc").textContent=nW($("#tText").value)+" từ"; const tb=document.querySelector(`#tTabs [data-tt="${it.t}"]`); if(tb) tb.textContent="Task "+it.t+" · "+nW($("#tText").value)+" từ";});
+["paste","drop"].forEach(ev=>$("#tText").addEventListener(ev,e=>{e.preventDefault();$("#tSt").className="status err";$("#tSt").textContent="Bài thi không dán chữ được, hãy tự gõ."}));
+let tArm=0;
+$("#tSubmit").onclick=()=>{ if(Date.now()-tArm>4000){tArm=Date.now(); $("#tSubmit").textContent="Bấm lần nữa để nộp"; setTimeout(()=>{$("#tSubmit").textContent="Nộp bài"},4000); return;} submitTest(false); };
+async function submitTest(auto){
+  if(!tCur||tCur.T.res) return; const {T,items,key,d,mode}=tCur; await loadDict();
+  const res={tasks:{},auto:!!auto,at:Date.now()};
+  items.forEach(it=>{const txt=String(T.txt[it.t]||"").trim(); const r=it.t===1?gradeT1Full(it,txt||"(bỏ trống)"):gradeT2Full(it,txt||"(bỏ trống)"); if(!txt){Object.keys(r.bands).forEach(k=>r.bands[k]=bandObj(k,4,"Bỏ trống, chưa viết bài."))} res.tasks[it.t]={r,band:taskBand(r),wc:nW(txt)};
+    prog.history.unshift({at:Date.now(),task:it.t,status:taskBand(r)>=7?"done":"fail",label:"Thi thử · Đề "+d+"/2026 · Task "+it.t,bands:bandsOf(r),text:txt.slice(0,400)}); countRepeats(r); });
+  prog.history=prog.history.slice(0,300); saveProg();
+  res.overall=mode==="full"?half((res.tasks[1].band+2*res.tasks[2].band)/3):res.tasks[items[0].t].band;
+  T.res=res; store.set(key,T); clearInterval(tTick); renderTest(d,mode); scrollTo({top:0,behavior:"smooth"});
+}
+function showTestRes(){
+  const {T,items,d,mode}=tCur, R=T.res, el=$("#tRes");
+  el.innerHTML=`<div class="bands"><div class="band"><span class="meta">${mode==="full"?"Band Writing tổng":"Band Task "+mode}</span><span class="n">${esc(R.overall)}</span><p>${R.auto?"Hết giờ, bài tự nộp. ":""}${mode==="full"?"Tính theo (Task 1 + 2 × Task 2) / 3.":"Trung bình 4 tiêu chí, làm tròn 0.5."}</p></div>${items.length>1?items.map(it=>`<div class="band"><span class="meta">Task ${it.t} · ${R.tasks[it.t].wc} từ</span><span class="n">${esc(R.tasks[it.t].band)}</span><p>${esc(it.tp)}</p></div>`).join(""):""}</div>`
+   +items.map(it=>`<div class="stack"><h2>Task ${it.t} · ${esc(it.tp)} <span class="meta">${R.tasks[it.t].wc} từ · band ${esc(R.tasks[it.t].band)}</span></h2><div class="result" id="tr${it.t}"></div></div>`).join("")
+   +`<div class="row"><a class="btn" href="#de-${esc(d)}-${mode==="full"?2:mode}" style="text-decoration:none">Luyện tập đề này (Mắt Xích)</a>${mode==="full"?`<a class="btn ghost" href="#de-${esc(d)}-1" style="text-decoration:none">Luyện Task 1</a>`:""}<button class="btn ghost" type="button" id="tAgain">Làm lại từ đầu</button><a class="btn ghost" href="#de2026" style="text-decoration:none">Về danh sách đề</a></div>`;
+  items.forEach(it=>{const r=R.tasks[it.t].r; if(it.t===1) r.full=true; renderResult(r,$("#tr"+it.t),it.t===1?"TA":"TR")});
+  $("#tAgain").onclick=()=>{store.set(testKey(d,mode),null); renderTest(d,mode)};
+}
 
 renderT1(); renderT2(); route(); initDb();
 
