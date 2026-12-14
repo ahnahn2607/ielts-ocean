@@ -509,6 +509,44 @@ const WSRC='https://ieltscity.vn/de-thi-ielts-writing-2026/';
 const WQ=window.MOSSY_WDE.WQ;
 const WDE=window.MOSSY_WDE.list;
 let wdeT='2',wdeK='Tất cả',wdeQ='';
+/* Moss 17–18: bài Cambridge IELTS 17–18 làm trên YouPass, chỉ chọn những bài đúng dạng em đã học */
+const MOSS_TYPES={R:'Reading: điền bảng / ghi chú / tóm tắt, TRUE – FALSE – NOT GIVEN',L:'Listening Part 1–2: điền mẫu đơn, nối, trắc nghiệm một đáp án'};
+const MOSS=[
+ ['R',17,1,'Passage 1','The development of the London underground railway',7287,'Điền ghi chú · TRUE/FALSE/NOT GIVEN'],
+ ['R',17,2,'Passage 1','The Dead Sea Scrolls',7283,'Điền ghi chú · TRUE/FALSE/NOT GIVEN'],
+ ['R',17,3,'Passage 1','The thylacine',7547,'Điền ghi chú · TRUE/FALSE/NOT GIVEN'],
+ ['R',17,4,'Passage 1','Bats to the rescue',7545,'TRUE/FALSE/NOT GIVEN · Điền bảng'],
+ ['R',18,1,'Passage 1','Urban farming',7279,'Điền câu · Điền bảng · TRUE/FALSE/NOT GIVEN'],
+ ['R',18,2,'Passage 1','Stonehenge',7276,'Điền ghi chú · TRUE/FALSE/NOT GIVEN'],
+ ['R',18,2,'Passage 3','An ideal city',7278,'TRUE/FALSE/NOT GIVEN · Điền tóm tắt · bài khó hơn'],
+ ['L',17,1,'Part 1','Buckworth Conservation Group',7431,'Điền mẫu đơn / ghi chú'],
+ ['L',17,2,'Part 1','Opportunities for voluntary work in Southoe village',7428,'Điền mẫu đơn / ghi chú'],
+ ['L',17,3,'Part 1','Advice on surfing holidays',7423,'Điền mẫu đơn / ghi chú'],
+ ['L',17,4,'Part 1','Easy Life Cleaning Services',7418,'Điền mẫu đơn / ghi chú'],
+ ['L',18,1,'Part 1','Transport survey',7415,'Điền mẫu đơn / ghi chú'],
+ ['L',18,2,'Part 1','Working at Milo’s Restaurants',7411,'Điền mẫu đơn / ghi chú'],
+ ['L',18,3,'Part 1','Wayside Camera Club membership form',7407,'Điền mẫu đơn / ghi chú'],
+ ['L',18,4,'Part 1','Job details from employment agency',7402,'Điền mẫu đơn / ghi chú'],
+ ['L',17,2,'Part 2','Oniton Hall',7429,'Trắc nghiệm một đáp án · Nối'],
+ ['L',17,4,'Part 2','Hotel Staff Turnover',7421,'Trắc nghiệm một đáp án · Nối'],
+ ['L',18,4,'Part 2','Museum of Farming Life',7405,'Trắc nghiệm một đáp án · Nối']
+].map(([k,b,t,p,title,id,ty])=>({k,b,t,p,title,id,ty,url:'https://youpass.vn/practice/'+(k==='R'?'reading':'listening')+'/'+id}));
+let mossB='all';
+const mossDone=()=>{try{return JSON.parse(localStorage.getItem('mossy.moss.done')||'{}')}catch(e){return{}}};
+function mossHTML(k){
+  const D=mossDone(),pool=MOSS.filter(x=>x.k===k),L=pool.filter(x=>mossB==='all'||String(x.b)===mossB),nd=pool.filter(x=>D[x.id]).length;
+  return`<section class="wde" id="deMoss" aria-label="Moss 17–18">
+   <div class="wde-h"><div><span class="tag b">Moss 17 · Moss 18</span><h2>${k==='R'?'Reading':'Listening'} theo dạng đã học</h2><p class="small">Bài lấy từ Cambridge IELTS 17 và 18, làm và chấm trên YouPass (cần đăng nhập YouPass). Chỉ gồm các dạng đã học: ${esc(MOSS_TYPES[k].split(': ')[1])}. Đã làm ${nd}/${pool.length} bài.</p></div></div>
+   <div class="wde-f"><div class="seg" role="tablist">${[['all','Cả hai'],['17','Moss 17'],['18','Moss 18']].map(([v,l])=>`<button type="button" role="tab" data-mb="${v}" aria-selected="${mossB===v}">${l}</button>`).join('')}</div></div>
+   <ul class="wde-l">${L.map(x=>`<li><span class="wd">Cam ${x.b}</span><span class="tag">Test ${x.t} · ${esc(x.p)}</span><b>${esc(x.title)}</b><span class="wa"><a class="btn sm pri" href="${x.url}" target="_blank" rel="noopener" style="text-decoration:none">Làm trên YouPass ↗</a><label class="chk small"><input type="checkbox" data-md="${x.id}" ${D[x.id]?'checked':''}> Đã làm</label></span><p class="small" style="margin:0;grid-column:1/-1">${esc(x.ty)}${x.k==='R'?' · 20 phút':''}</p></li>`).join('')}</ul>
+   <p class="small wde-src">Đề và đáp án thuộc Cambridge IELTS 17–18 (© Cambridge University Press &amp; Assessment), làm trực tiếp trên YouPass.</p>
+  </section>`;
+}
+function bindMoss(){
+  const w=$('deMoss');if(!w)return;
+  w.onclick=e=>{const b=e.target.closest('[data-mb]');if(b){mossB=b.dataset.mb;const k=filter==='Reading'?'R':'L';w.outerHTML=mossHTML(k);bindMoss()}};
+  w.onchange=e=>{const c=e.target.closest('[data-md]');if(!c)return;const D=mossDone();if(c.checked)D[c.dataset.md]=Date.now();else delete D[c.dataset.md];try{localStorage.setItem('mossy.moss.done',JSON.stringify(D))}catch(er){}const k=filter==='Reading'?'R':'L';w.outerHTML=mossHTML(k);bindMoss()};
+}
 function wdeHTML(){
   const full=wdeT==='full', pool=full?[]:WDE.filter(x=>String(x.t)===wdeT);
   const kinds=['Tất cả',...new Set(pool.map(x=>x.k))];
@@ -655,7 +693,7 @@ function render(){
   const q=query.trim().toLowerCase();
   const vis=items.filter(i=>!(i.sample&&/example\.com/.test(i.url||''))&&(filter==='Tất cả'||i.skill===filter)&&(!q||(i.name+' '+i.note+' '+i.type).toLowerCase().includes(q)));
   const ctr=s=>q?[]:CENTER.filter(c=>c.skill===s);
-  const head=filter==='Writing'&&!q?wdeHTML():'';
+  const head=!q&&filter==='Writing'?wdeHTML():!q&&filter==='Reading'?mossHTML('R'):!q&&filter==='Listening'&&view==='sources'?mossHTML('L'):'';
   const body=SKILLS.map(s=>{
     if(filter!=='Tất cả'&&filter!==s)return'';
     const g=vis.filter(i=>i.skill===s),c=ctr(s);if(!g.length&&!c.length)return'';
@@ -663,7 +701,7 @@ function render(){
     return`<section class="skill"><h2>${esc(s)} <small>${d}/${g.length} đã làm</small></h2><div class="grid">${c.map(centerCard).join('')}${g.map(card).join('')}</div></section>`;
   }).join('');
   $('list').innerHTML=head+(body||`<p class="empty">${items.length?'Không tìm thấy nguồn nào khớp.':'Chưa có nguồn nào. Bấm "Thêm link" để bắt đầu.'}</p>`);
-  bindWde();
+  bindWde();bindMoss();
 }
 function toast(msg,undo){
   clearTimeout(toastTimer);
