@@ -1,5 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Writing Mắt Xích · Mossy English</title>
+<script src="wde.js?v=1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ole&family=Lexend:wght@500;600;700;800&family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
 <style>
@@ -197,6 +198,8 @@ th{background:var(--accent-soft);color:var(--accent)}
 textarea,select,input[type=text]{border-radius:12px;font-family:var(--body);background:#fff}
 select:focus-visible,textarea:focus-visible,input:focus-visible,button:focus-visible,a:focus-visible{outline-color:var(--nhan)}
 footer{border-top:1px solid var(--line);padding-top:14px}
+.improved{white-space:pre-line}
+@media (min-width:651px) and (max-width:1100px){.mxnav{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}}
 @media (max-width:650px){.mxbar{padding:14px 0 60px}.mxnav{order:3;flex:1 0 100%;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.mxwho{display:none}}
 @media (max-width:640px){.formula{grid-template-columns:1fr}.formula .arrow{justify-self:center;transform:rotate(90deg)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -216,6 +219,7 @@ footer{border-top:1px solid var(--line);padding-top:14px}
     <nav aria-label="Chọn mục">
       <a href="#task1" id="nav1">Task 1</a>
       <a href="#task2" id="nav2">Task 2</a>
+      <a href="#de2026" id="nav4">Đề 2026</a>
       <a href="#progress" id="nav3">Tiến độ</a>
     </nav>
   </header>
@@ -352,6 +356,30 @@ footer{border-top:1px solid var(--line);padding-top:14px}
     </div>
   </section>
 
+  <!-- ĐỀ THI 2026 -->
+  <section id="v4" class="panel" aria-labelledby="t4h" hidden>
+    <div class="row" style="justify-content:space-between"><h2 id="t4h">Đề thi thật 2026</h2><span class="meta" id="deCount"></span></div>
+    <p class="small" style="margin:0">Bấm <b>Làm bài</b> là vào làm ngay. Task 2 đi theo khung Mắt Xích (thesis, chuỗi ý, đoạn viết). Task 1 viết cả bài và được chấm theo band descriptors. Cùng một kho đề với mục Writing ở trang chính.</p>
+    <div class="row"><span class="chip" role="button" tabindex="0" data-dt="2" aria-pressed="true">Task 2</span><span class="chip" role="button" tabindex="0" data-dt="1" aria-pressed="false">Task 1</span><select id="deKind" aria-label="Dạng bài" style="width:auto"></select><input type="text" id="deQ" placeholder="Tìm chủ đề, ví dụ: robot" style="flex:1;min-width:160px" aria-label="Tìm chủ đề"></div>
+    <ul class="err-list" id="deList"></ul>
+  </section>
+
+  <!-- TASK 1 CẢ BÀI -->
+  <section id="v5" class="panel" aria-labelledby="t5h" hidden>
+    <div class="row" style="justify-content:space-between"><h2 id="t5h">Task 1 · viết cả bài</h2><span class="meta" id="f1date"></span></div>
+    <p class="prompt" id="f1prompt"></p>
+    <div id="f1visual"></div>
+    <details class="fw"><summary>Khung bài Task 1 (4 đoạn)</summary><span class="tpl">[Mở bài] Diễn đạt lại đề: The chart illustrates / compares …
+[Overview] Overall, … (2 đặc điểm nổi bật nhất, chưa đưa số)
+[Thân 1] Nhóm số liệu thứ nhất: nhận xét trước, số liệu sau
+[Thân 2] Nhóm số liệu thứ hai, so sánh với nhóm 1</span><p class="small" id="f1kindtip" style="margin:8px 0 0"></p></details>
+    <div class="row" style="justify-content:space-between"><span class="timer idle" id="f1timer">20 phút · bấm vào ô để bắt đầu</span><span class="meta" id="f1wc">0 từ</span></div>
+    <textarea id="f1text" style="min-height:240px" placeholder="Viết bài Task 1 ở đây (ít nhất 150 từ)…"></textarea>
+    <div id="f1lint"></div>
+    <div class="row"><button class="btn" id="f1grade" type="button">Nộp &amp; chấm bài</button><a class="btn ghost" href="#de2026" style="text-decoration:none">Về danh sách đề</a><span class="status" id="f1st" aria-live="polite"></span></div>
+    <div id="f1out" class="result"></div>
+  </section>
+
   <!-- PROGRESS -->
   <section id="v3" class="panel" aria-labelledby="t3h" hidden>
     <div class="row" style="justify-content:space-between">
@@ -427,6 +455,10 @@ const PROMPTS=[
  {t:"Education",d:"01/11",c:"IDP Hai Bà Trưng",p:"The values that we learn from our parents and family have a greater influence on our future success than the knowledge and skills we learn at school. To what extent do you agree or disagree?"}
 ];
 const TOPICS=[["Education","Giáo dục"],["Work","Công việc"],["Culture","Văn hoá"]];
+/* đề Task 2 trong kho đề 2026 dùng chung với trang chính (wde.js) */
+const WDEB=(window.MOSSY_WDE&&window.MOSSY_WDE.list)||[], WSRC=(window.MOSSY_WDE&&window.MOSSY_WDE.src)||"https://ieltscity.vn/de-thi-ielts-writing-2026/";
+function guessTopic(q){q=q.toLowerCase();return /school|universit|student|educat|teach|learn|child|children/.test(q)?"Education":/work|job|salar|employ|career|compan|business/.test(q)?"Work":/robot|technolog|phone|internet|online|computer|game|screen|space/.test(q)?"Tech":/art|culture|tradition|museum|tourism|news/.test(q)?"Culture":"Society"}
+WDEB.filter(x=>x.t===2&&x.q).forEach(x=>{ if(!PROMPTS.some(p=>p.p.slice(0,60)===x.q.slice(0,60))) PROMPTS.push({t:guessTopic(x.q),d:x.d.replace(".","/"),c:"đề thật 2026",p:x.q,src:"wde",dd:x.d}); });
 
 const DESCRIPTORS=`IELTS Writing Band Descriptors (May 2023), key lines.
 TASK ACHIEVEMENT (Task 1): 9 all requirements fully and appropriately satisfied; extremely rare lapses. 8 key features skilfully selected, clearly presented, highlighted and illustrated; occasional omissions or lapses. 7 clear overview, data appropriately categorised, main trends/differences identified; key features covered and clearly highlighted but could be more fully or appropriately illustrated or extended; content relevant and accurate, a few omissions or lapses. 6 relevant overview attempted; key features adequately highlighted; some irrelevant, inappropriate or inaccurate information in areas of detail. 5 no clear overview; key features not adequately covered; may focus on details; may be inaccurate data.
@@ -916,7 +948,7 @@ Rules for bands: grade the student's ORIGINAL text at its true level, not harshe
 
 function renderResult(r,el,first){
   if(!r||typeof r!=="object"){el.innerHTML="";return}
-  if(first==="TA"&&typeof r.improved==="string"){const m=r.improved.trim().match(/^[\s\S]*?[.!?](?=\s+[A-Z"“(])/); if(m) r.improved=m[0].trim();}
+  if(first==="TA"&&!r.full&&typeof r.improved==="string"){const m=r.improved.trim().match(/^[\s\S]*?[.!?](?=\s+[A-Z"“(])/); if(m) r.improved=m[0].trim();}
   const errs=Array.isArray(r.errors)?r.errors:[];
   const bands=r.bands&&typeof r.bands==="object"?r.bands:{};
   const order=[first,"CC","LR","GRA"];
@@ -1110,12 +1142,17 @@ function copyState(n){
 /* ---------------- ROUTING ---------------- */
 function route(){
   const h=(location.hash||"#task1").slice(1);
-  const v=h==="task2"?2:h==="progress"?3:1;
-  $("#v1").hidden=v!==1; $("#v2").hidden=v!==2; $("#v3").hidden=v!==3;
+  const m=h.match(/^de-(\d{2}\.\d{2})-([12])$/);
+  if(m){ openDe(m[1],+m[2]); return; }
+  const v=h==="task2"?2:h==="progress"?3:h==="de2026"?4:h==="de1"?5:1;
+  [1,2,3,4,5].forEach(n=>{$("#v"+n).hidden=v!==n});
   $("#nav1").setAttribute("aria-current",v===1?"page":"false");
   $("#nav2").setAttribute("aria-current",v===2?"page":"false");
   $("#nav3").setAttribute("aria-current",v===3?"page":"false");
+  $("#nav4").setAttribute("aria-current",v===4||v===5?"page":"false");
   if(v===3) renderProgress();
+  if(v===4) renderDe();
+  if(v===5) renderF1();
 }
 addEventListener("hashchange",route);
 
@@ -1850,6 +1887,96 @@ function renderProgress(){
   const fmtD=t=>{const d=new Date(t);return d.toLocaleDateString("vi-VN")+" "+d.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})};
   $("#hist").innerHTML=H.length?H.slice(0,60).map(h=>`<li><div class="row" style="justify-content:space-between"><b>Task ${h.task} <span class="st st-${h.status||"done"}">${({done:"Đạt",fail:"Chưa đạt",timeout:"Hết giờ"})[h.status||"done"]}</span></b><span class="meta">${fmtD(h.at)}</span></div><span>${esc(h.label)}</span><span class="meta">${Object.entries(h.bands).map(([k,v])=>k+" "+v).join(" · ")||"không có band"}</span></li>`).join(""):`<li class="small">Chưa có bài nào. Bốc đề ở tab Task 1 hoặc Task 2 để bắt đầu.</li>`;
 }
+
+
+/* ---------------- ĐỀ THI 2026: danh sách, mở thẳng, Task 1 cả bài ---------------- */
+let deT=2, deKind="Tất cả", deQ="";
+function chartFor(d){return CHARTS.find(c=>c.date.startsWith(d.replace(".","/")+"/"))||null}
+function f1Done(d){return store.get("wmx.f1res."+d,null)}
+function renderDe(){
+  const L0=WDEB.filter(x=>x.t===deT), kinds=["Tất cả",...new Set(L0.map(x=>x.k))]; if(!kinds.includes(deKind)) deKind="Tất cả";
+  $("#deKind").innerHTML=kinds.map(k=>`<option${k===deKind?" selected":""}>${esc(k)}</option>`).join("");
+  document.querySelectorAll("#v4 [data-dt]").forEach(c=>c.setAttribute("aria-pressed",String(+c.dataset.dt===deT)));
+  const q=deQ.trim().toLowerCase(), L=L0.filter(x=>(deKind==="Tất cả"||x.k===deKind)&&(!q||(x.tp+" "+x.q).toLowerCase().includes(q)));
+  $("#deCount").textContent=`${L.length} đề Task ${deT}`;
+  $("#deList").innerHTML=L.map(x=>{
+    let st="";
+    if(x.t===2){const i=PROMPTS.findIndex(p=>p.dd===x.d&&p.src==="wde"); if(i>=0&&prog.t2Done.includes(i)) st=`<span class="st st-done">Đạt</span>`; else if(i>=0&&pk(2).tried.includes(i)) st=`<span class="st st-fail">Đã làm</span>`; else if(prog.cur2&&prog.cur2.p===i) st=`<span class="st st-fail">Đang làm</span>`;}
+    else {const r=f1Done(x.d); if(r) st=`<span class="st ${r.pass?"st-done":"st-fail"}">${r.pass?"Đạt":"Đã làm"} · TA ${r.ta}</span>`; if(chartFor(x.d)) st+=` <span class="tag">có hình vẽ lại</span>`;}
+    return `<li><div class="row" style="justify-content:space-between"><b>${esc(x.d)}/2026 · ${esc(x.tp)} ${st}</b><span class="crit">${esc(x.k)}</span></div><span class="small">${esc(x.q)}</span><div class="row"><a class="btn" href="#de-${esc(x.d)}-${x.t}" style="text-decoration:none;padding:7px 16px">Làm bài</a>${x.t===1&&!chartFor(x.d)?`<a class="small" href="${WSRC}#De-thi-IELTS-Writing-thang-${x.m}2026" target="_blank" rel="noopener">Xem hình đề gốc ↗</a>`:""}</div></li>`}).join("")||`<li class="small">Không có đề nào khớp.</li>`;
+}
+document.addEventListener("click",e=>{const c=e.target.closest&&e.target.closest("#v4 [data-dt]"); if(c){deT=+c.dataset.dt; deKind="Tất cả"; renderDe();}});
+$("#deKind").onchange=e=>{deKind=e.target.value;renderDe()};
+$("#deQ").oninput=e=>{deQ=e.target.value;renderDe()};
+function goHash(h){try{history.replaceState(null,"","#"+h)}catch(e){location.hash=h} route(); scrollTo({top:0,behavior:"smooth"})}
+function openDe(d,t){
+  if(t===2){
+    const i=PROMPTS.findIndex(p=>p.dd===d&&p.src==="wde"); if(i<0){goHash("de2026");return}
+    if(!(prog.cur2&&prog.cur2.p===i)){ if(prog.cur2&&prog.cur2.p!==i) prog.lastKey2=prog.cur2.p; prog.cur2={p:i,g:G2.slice().sort(()=>Math.random()-.5).slice(0,2).map(x=>x.id),at:Date.now(),graded:null}; saveProg(); }
+    renderT2(); goHash("task2"); return;
+  }
+  store.set("wmx.f1cur",d); goHash("de1");
+}
+const KTIP={"Bản đồ":"Bản đồ: tả thay đổi theo vị trí (north, east, next to…) và động từ bị động (was demolished, was replaced by, was converted into). Không cần số liệu.","Quy trình":"Quy trình: đếm số bước trong overview; nối bước bằng First, Next, After that, Once…, Finally; dùng bị động (is heated, are transported).","Bảng":"Bảng: chọn số nổi bật để so sánh, không chép cả bảng.","Biểu đồ đường":"Biểu đồ đường: xu hướng chung trong overview; thân bài theo nhóm đường tăng / giảm, có điểm đỉnh và đáy kèm năm."};
+let f1tick=null;
+function f1Item(){const d=store.get("wmx.f1cur",null); return WDEB.find(x=>x.d===d&&x.t===1)||null}
+function renderF1(){
+  const it=f1Item(); if(!it){goHash("de2026");return}
+  $("#f1date").textContent="Đề "+it.d+"/2026 · "+it.k; $("#f1prompt").textContent=it.q;
+  const c=chartFor(it.d), v=$("#f1visual");
+  if(c){ if(c.panels) drawPanels(v,c); else {const t=c.table;v.innerHTML=`<div class="tablewrap"><table><thead><tr>${t.head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${t.rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`} }
+  else v.innerHTML=`<div class="drill"><span class="small">Web chưa vẽ lại hình của đề này. Mở hình gốc ở tab bên cạnh rồi viết bài ở đây.</span><a class="btn ghost" style="align-self:flex-start;text-decoration:none" href="${WSRC}#De-thi-IELTS-Writing-thang-${it.m}2026" target="_blank" rel="noopener">Xem hình đề ${esc(it.d)} ↗</a></div>`;
+  $("#f1kindtip").textContent=KTIP[it.k]||"Biểu đồ: overview nêu 2 đặc điểm nổi bật; thân bài chia nhóm, nhận xét trước, số liệu sau, có so sánh.";
+  $("#f1text").value=store.get("wmx.f1."+it.d,""); f1wc(); renderLint($("#f1lint"),$("#f1text").value,1);
+  const r=store.get("wmx.f1graded."+it.d,null); if(r) renderResult(r,$("#f1out"),"TA"); else $("#f1out").innerHTML="";
+  $("#f1st").textContent=""; f1timer();
+}
+function f1wc(){$("#f1wc").textContent=nW($("#f1text").value)+" từ"}
+function f1timer(){
+  clearInterval(f1tick); const it=f1Item(); if(!it) return; const t0=store.get("wmx.f1t."+it.d,null), el=$("#f1timer");
+  const step=()=>{ if(!t0){el.textContent="20 phút · bấm vào ô để bắt đầu";el.className="timer idle";return} const left=Math.round((t0+20*60000-Date.now())/1000);
+    el.textContent=left>=0?`còn ${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}`:`quá giờ +${Math.floor(-left/60)}:${String(-left%60).padStart(2,"0")}`; el.className="timer"+(left<120?" warn":""); };
+  step(); if(t0) f1tick=setInterval(step,1000);
+}
+$("#f1text").addEventListener("focus",()=>{const it=f1Item(); if(it&&!store.get("wmx.f1t."+it.d,null)){store.set("wmx.f1t."+it.d,Date.now()); f1timer();}});
+$("#f1text").addEventListener("input",()=>{const it=f1Item(); if(!it) return; store.set("wmx.f1."+it.d,$("#f1text").value); f1wc(); renderLint($("#f1lint"),$("#f1text").value,1);});
+function gradeT1Full(it,text){
+  const n=nW(text), paras=text.split(/\n+/).map(x=>x.trim()).filter(x=>nW(x)>3), isMap=/Bản đồ/.test(it.k), isProc=/Quy trình/.test(it.k), isData=!isMap&&!isProc;
+  const future=/predict|project|proposed|plan|forecast|will/i.test(it.q), c=chartFor(it.d);
+  const F=collectFixes(text,(isData&&!future)?1:2,{unit:c&&c.panels?c.panels[0].unit:""}); const errs=errOut(F.list); const notes=[]; const capT=[];
+  let TA=7;
+  if(!/\b(overall|in general|generally|it is (clear|evident|noticeable|obvious|apparent)|it can be seen|as can be seen|at a glance|in summary)\b/i.test(text)){capT.push(5);notes.push("không có overview (Overall, …)");errs.unshift({original:(paras[0]||text).split(" ").slice(0,6).join(" "),fix:"thêm đoạn Overall, … nêu 2 đặc điểm nổi bật",criterion:"TA",why:"Band 6 trở lên cần overview rõ ràng."})}
+  if(n<150){capT.push(n<120?5:6);notes.push("bài "+n+" từ, dưới 150")}
+  const yrs=(it.q.match(/\b(19|20)\d{2}\b/g)||[]); if(yrs.length&&!yrs.some(y=>text.includes(y))&&!/\b(over the period|throughout)\b/i.test(text)) notes.push("chưa nhắc mốc năm của đề");
+  if(isData){ const nums=numsIn(text,[]).filter(x=>!(x.v>=1900&&x.v<=2100));
+    if(nums.length<3){capT.push(5);notes.push("gần như không có số liệu")} else if(nums.length<6){capT.push(6);notes.push("ít số liệu minh hoạ")}
+    const cmp=(text.match(/\b(than|whereas|while|compared|highest|lowest|largest|smallest|most|least|similar|in contrast|twice|double|half)\b/gi)||[]).length; if(cmp<2){capT.push(6);notes.push("ít so sánh")}
+    if(c){ const ok=okNumbers(c), lab=chartLabels(c); let bad=0; numsIn(text,lab).forEach(x=>{if(!ok.some(v=>Math.abs(v-x.v)<=Math.max(2,Math.abs(v)*0.03))){bad++; if(bad<=3) errs.push({original:x.raw,fix:"đối chiếu lại với hình",criterion:"TA",why:"Con số không khớp số liệu nào trên hình."})}}); if(bad){capT.push(bad>=2?5:6);notes.push("có số liệu sai")} } }
+  if(isProc){ const seq=(text.match(/\b(first(ly)?|then|next|after(wards| that| this)?|once|subsequently|finally|following|before|at the (next|final) stage|in the (first|final|last) stage)\b/gi)||[]).length; if(seq<4){capT.push(6);notes.push("ít từ nối các bước")}
+    if((text.match(/\b(is|are|was|were|be|been)\s+\w+(ed|en|wn|t)\b/gi)||[]).length<3) notes.push("nên dùng bị động nhiều hơn cho quy trình"); }
+  if(isMap){ const chg=(text.match(/\b(demolish\w*|replac\w*|convert\w*|construct\w*|built|build\w*|add\w*|extend\w*|expand\w*|remov\w*|relocat\w*|turned into|transformed|moved)\b/gi)||[]).length; if(chg<3){capT.push(6);notes.push("ít động từ tả thay đổi")}
+    if(!/\b(north|south|east|west|left|right|centre|center|next to|opposite|between|beside|near|behind|in front of|corner)\b/i.test(text)) notes.push("chưa tả vị trí"); }
+  if(capT.length) TA=Math.min(TA,...capT); else if(n>=170&&errs.filter(e=>e.criterion==="TA").length===0) TA=8;
+  let CC=paras.length>=4?7:paras.length>=2?6:5; if(paras.length<2){notes.push("không chia đoạn")}
+  const refs=(text.match(/\b(this|these|that figure|the former|the latter|its|their|which)\b/gi)||[]).length, lk=new Set((text.match(/\b(however|while|whereas|in contrast|similarly|meanwhile|by contrast|after that|finally|overall|in addition)\b/gi)||[]).map(x=>x.toLowerCase())).size;
+  if(CC===7&&refs>=3&&lk>=3) CC=8;
+  const lr=F.list.filter(f=>f.criterion==="LR").length, gr=F.list.filter(f=>f.criterion==="GRA").length, base=Math.max(n,60), dl=lr/base*100, dg=gr/base*100;
+  let LR=dl>4?5:dl>2?6:7; if(LR===7&&lr<=1&&/\b(accounted for|registered|recorded|witnessed|experienced|stood at|peaked|represented|made up|steadily|sharply|significantly|marginally|substantially|considerably|gradually|dramatically|demolished|converted|relocated)\b/i.test(text)) LR=8;
+  if(F.list.some(f=>/xếp hạng/.test(f.why))) LR=Math.min(LR,6);
+  let GRA=dg>4?5:dg>2?6:7; if(GRA===7&&gr===0&&/,\s*\w+ing\b|\b(whereas|while|which|despite|although|by \d{4}[^.]*had)\b/i.test(text)) GRA=8;
+  const pass=[TA,CC,LR,GRA].every(b=>b>=7);
+  return {full:true,pass,verdict:(notes.length?"Còn: "+notes.join("; ")+". ":"Bài đủ overview, chia đoạn rõ và có số liệu minh hoạ. ")+(pass?"Mọi tiêu chí từ 7 trở lên.":"Còn tiêu chí dưới 7, sửa rồi chấm lại."),
+    errors:errs.slice(0,10),improved:F.fixed.trim(),repeat:lintText(text,1).map(o=>o.e.id),
+    bands:{TA:bandObj("TA",TA,notes.filter(x=>!/chia đoạn/.test(x)).join("; ")||"Đặc điểm chính được nêu và minh hoạ."),CC:bandObj("CC",CC,paras.length<4?"Nên có 4 đoạn: mở bài, overview, 2 thân bài.":CC>=8?"Liên kết linh hoạt, có tham chiếu.":"Chia đoạn rõ; dùng thêm this / these / whereas để nối mượt hơn."),LR:bandObj("LR",LR,lr?lr+" lỗi dùng từ / chính tả.":"Từ dùng đúng."),GRA:bandObj("GRA",GRA,gr?gr+" lỗi ngữ pháp.":"Không lỗi ngữ pháp đáng kể.")}};
+}
+$("#f1grade").onclick=async()=>{
+  const it=f1Item(); if(!it) return; const text=$("#f1text").value.trim();
+  if(nW(text)<40){$("#f1st").className="status err";$("#f1st").textContent="Viết ít nhất vài đoạn (khoảng 40 từ trở lên) rồi chấm.";return}
+  const r=await runLocal(()=>gradeT1Full(it,text),$("#f1st"),$("#f1grade")); if(!r) return;
+  countRepeats(r); renderResult(r,$("#f1out"),"TA"); store.set("wmx.f1graded."+it.d,r);
+  const b=bandsOf(r); store.set("wmx.f1res."+it.d,{pass:r.pass,ta:b.TA});
+  prog.history.unshift({at:Date.now(),task:1,status:r.pass?"done":"fail",label:"Đề "+it.d+"/2026 · Task 1 cả bài · "+it.tp,bands:b,text:text.slice(0,400)}); prog.history=prog.history.slice(0,300); saveProg();
+};
 
 renderT1(); renderT2(); route(); initDb();
 
