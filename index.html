@@ -587,7 +587,7 @@ function save(){
   if(mode==='cloud'&&user){
     setSync('Đang lưu…');clearTimeout(saveTimer);
     saveTimer=setTimeout(async()=>{
-      try{await fb.setDoc(fb.doc(fb.db,'users',user.uid),{items,lessons,vprog,updatedAt:fb.serverTimestamp()});setSync('Đã đồng bộ','ok')}
+      try{await fb.setDoc(fb.doc(fb.db,'users',user.uid),{items,lessons,vprog,updatedAt:fb.serverTimestamp()},{mergeFields:['items','lessons','vprog','updatedAt']});setSync('Đã đồng bộ','ok')}
       catch(e){console.error(e);setSync('Lỗi lưu, kiểm tra mạng','bad')}
     },700);
   }
@@ -645,18 +645,18 @@ function card(i){
     <div class="acts"><button type="button" data-act="edit" data-id="${i.id}">Sửa</button><button type="button" data-act="del" data-id="${i.id}">Xóa</button></div>
   </article>`;
 }
-const WRITING_TOOL='https://claude.ai/artifact/5xexYmDU8Pzom2rfqYYURk';
+const WRITING_TOOL='matxich.html';
 function renderFeature(){
   $('feature').innerHTML=filter==='Writing'?`<section class="feat card" aria-labelledby="featT">
-    <div><div class="top"><span class="tag b">Công cụ luyện viết</span><span class="tag s">Claude chấm và chữa</span></div>
+    <div><div class="top"><span class="tag b">Công cụ luyện viết</span><span class="tag s">Máy chấm ngay trên web</span></div>
       <h2 id="featT">Writing Mắt Xích</h2>
       <ul>
         <li><b>Task 1:</b> viết từng câu theo công thức nhận xét trước, số liệu sau, 70 giây mỗi câu.</li>
         <li><b>Task 2:</b> thesis, chuỗi ý 2 thân bài, kiểm tra mắt xích để không nhảy cóc, rồi viết đoạn thân bài.</li>
         <li>Đề lấy từ các ngày thi tháng 10–11/2026, có theo dõi tiến độ.</li>
       </ul></div>
-    <div class="go"><a class="btn pri" style="display:inline-flex;align-items:center;text-decoration:none" href="${WRITING_TOOL}" target="_blank" rel="noopener">Mở Writing Mắt Xích ↗</a>
-      <p class="small" style="margin:0">Công cụ mở trên claude.ai vì phần chấm bài cần Claude. Tiến độ được lưu ngay trong công cụ đó.</p></div>
+    <div class="go"><a class="btn pri" style="display:inline-flex;align-items:center;text-decoration:none" href="${WRITING_TOOL}">Mở Writing Mắt Xích</a>
+      <p class="small" style="margin:0">Chấm ngay trên web theo band descriptors, không cần Claude. Đăng nhập thì tiến độ được lưu vào tài khoản.</p></div>
   </section>`:'';
 }
 function logStudy(k){

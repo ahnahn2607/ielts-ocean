@@ -1,0 +1,1805 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Writing Mắt Xích · Mossy English</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: examiner's marking desk — a narrow working column, red pen for errors, green pen for fixes (same convention as the user's correction files). */
+:root{
+  --bg:#f3f5f8; --paper:#ffffff; --ink:#1b2333; --muted:#5d6878; --line:#d9dfe8;
+  --accent:#2747b8; --accent-soft:#e6ebfb; --red:#c0272d; --red-soft:#fbe9e9; --green:#1b7a3d; --green-soft:#e5f4ea; --amber:#a26200; --amber-soft:#fbf1df;
+  --s1:#2747b8; --s2:#e08a00; --s3:#1b9a8a; --s4:#a03fb5; --s5:#c0272d;
+  --display:"Bricolage Grotesque", "IBM Plex Sans", system-ui, sans-serif;
+  --body:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11151d; --paper:#1a202b; --ink:#e7ebf2; --muted:#9aa5b5; --line:#2c3443;
+  --accent:#8aa3ff; --accent-soft:#232c48; --red:#ff7b7f; --red-soft:#3a1f22; --green:#5fd08a; --green-soft:#17321f; --amber:#f0b44c; --amber-soft:#36290f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11151d; --paper:#1a202b; --ink:#e7ebf2; --muted:#9aa5b5; --line:#2c3443;
+  --accent:#8aa3ff; --accent-soft:#232c48; --red:#ff7b7f; --red-soft:#3a1f22; --green:#5fd08a; --green-soft:#17321f; --amber:#f0b44c; --amber-soft:#36290f; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55}
+.wrap{max-width:880px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 60px;display:flex;flex-direction:column;gap:18px}
+header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px}
+h1{font-family:var(--display);font-size:clamp(26px,5vw,36px);line-height:1.05;margin:0;letter-spacing:-.01em;text-wrap:balance}
+h1 span{color:var(--red)}
+.sub{color:var(--muted);margin:4px 0 0;max-width:60ch}
+nav{display:flex;gap:4px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:4px}
+nav a{padding:8px 14px;border-radius:7px;text-decoration:none;color:var(--muted);font-weight:600}
+nav a[aria-current="page"]{background:var(--accent);color:var(--paper)}
+h2{font-family:var(--display);font-size:20px;margin:0}
+h3{font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:0;font-weight:600}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:13.5px;cursor:pointer}
+.chip[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:600}
+.meta{font-family:var(--body);font-variant-numeric:tabular-nums;font-size:12.5px;color:var(--muted)}
+select,textarea,input[type=text]{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%}
+textarea{resize:vertical;min-height:70px}
+select:focus-visible,textarea:focus-visible,input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn{font:inherit;font-weight:600;border-radius:8px;padding:10px 16px;border:1px solid var(--accent);background:var(--accent);color:var(--paper);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn:disabled{opacity:.55;cursor:wait}
+.prompt{font-size:16px;line-height:1.6;border-left:3px solid var(--accent);padding:2px 0 2px 14px;margin:0}
+figure{margin:0;display:flex;flex-direction:column;gap:6px}
+figure img{border-radius:8px;border:1px solid var(--line);background:#fff;width:100%;height:auto}
+figcaption{font-size:12.5px;color:var(--muted)}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums;min-width:420px;width:100%}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:center}
+th{background:var(--accent-soft);color:var(--accent);font-weight:600}
+td:first-child{text-align:left;font-weight:500}
+.drill{display:flex;flex-direction:column;gap:6px;background:var(--amber-soft);border-radius:10px;padding:14px}
+.drill strong{font-family:var(--display);font-size:18px}
+.formula{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch}
+.formula .arrow{align-self:center;font-family:var(--mono);color:var(--muted)}
+.slot{display:flex;flex-direction:column;gap:6px;min-width:0}
+.slot label{font-weight:600;font-size:13.5px}
+.slot small{color:var(--muted)}
+.preview{font-family:var(--body);background:var(--bg);border:1px dashed var(--line);border-radius:8px;padding:10px 12px;min-height:44px}
+.preview .c{background:var(--accent-soft);border-radius:4px;padding:0 2px}
+.preview .d{background:var(--green-soft);border-radius:4px;padding:0 2px}
+details{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+summary{cursor:pointer;font-weight:600}
+details p{margin:8px 0 0}
+/* chain */
+.body-block{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:14px}
+.chain{display:flex;flex-direction:column;gap:0}
+.link{display:flex;flex-direction:column;gap:4px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--paper)}
+.link.gap{border-color:var(--red);background:var(--red-soft)}
+.link-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tag{font-family:var(--body);font-size:12.5px;color:var(--accent);font-weight:600}
+.link textarea{min-height:44px;border:none;padding:4px 2px;background:transparent}
+.x{border:none;background:none;color:var(--muted);cursor:pointer;font-size:13px}
+.joint{display:flex;align-items:center;justify-content:center;gap:10px;padding:4px 0}
+.joint .line{width:2px;height:14px;background:var(--line)}
+.plus{font:inherit;font-size:12.5px;border:1px dashed var(--accent);color:var(--accent);background:transparent;border-radius:999px;padding:2px 10px;cursor:pointer}
+.note-gap{font-size:13px;color:var(--red);padding:4px 2px}
+.suggest{font-size:13px;color:var(--green)}
+.suggest button{font:inherit;font-size:12.5px;margin-left:6px;border:1px solid var(--green);color:var(--green);background:transparent;border-radius:6px;padding:1px 8px;cursor:pointer}
+.status{font-size:13.5px;color:var(--muted)}
+.status.err{color:var(--red)}
+/* results */
+.result{display:flex;flex-direction:column;gap:14px}
+.verdict{font-size:15.5px;background:var(--accent-soft);border-radius:8px;padding:10px 12px}
+.err-list{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
+.err-list li{border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.orig{color:var(--red);text-decoration:line-through;font-style:italic}
+.fix{color:var(--green);font-weight:600}
+.crit{font-family:var(--body);font-size:11.5px;border-radius:4px;padding:1px 6px;background:var(--bg);color:var(--muted);align-self:flex-start}
+.improved{border-left:3px solid var(--green);padding:4px 0 4px 12px;background:var(--green-soft);border-radius:0 8px 8px 0}
+.bands{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.band{border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.band .n{font-family:var(--display);font-size:28px;line-height:1}
+.band q{font-size:12.5px;color:var(--muted);font-style:italic}
+.band p{margin:0;font-size:13.5px}
+.small{font-size:13px;color:var(--muted)}
+.stack{display:flex;flex-direction:column;gap:14px}
+.timer{font-family:var(--display);font-size:20px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.timer.warn{color:var(--red)}
+.gram{display:flex;flex-direction:column;gap:4px;border:1px dashed var(--accent);border-radius:8px;padding:8px 10px;background:var(--paper)}
+.gram .gname{font-weight:600;color:var(--accent)}
+.gram code{font-family:var(--body);font-size:13.5px;background:var(--accent-soft);border-radius:4px;padding:2px 6px;align-self:flex-start}
+.gram details{border:none;padding:0}
+.copybox{display:flex;flex-direction:column;gap:8px;border:1px solid var(--green);border-radius:10px;padding:12px;background:var(--paper)}
+.fw{border-color:var(--accent);background:var(--accent-soft)}
+.fw summary{font-weight:600;color:var(--accent);cursor:pointer}
+.fw ol,.fw ul{margin:8px 0 0;padding-left:20px}
+.fw li{margin:3px 0}
+.fw .tpl{font-family:var(--mono);font-size:12.5px;background:var(--paper);border-radius:6px;padding:6px 8px;margin:6px 0 0;display:block;white-space:pre-wrap}
+.lint{font-size:13px;background:var(--red-soft);border-radius:8px;padding:8px 10px;margin-top:6px}.lint ul{margin:4px 0 0;padding-left:18px}.lint li{margin:2px 0}
+.traps{border-color:var(--red);background:var(--red-soft)}.traps summary{font-weight:600;color:var(--red);cursor:pointer}.traps ul{margin:8px 0 0;padding-left:18px}.traps li{margin:5px 0}
+.trapbox{margin-top:12px;border-top:1px dashed var(--red);padding-top:10px;color:var(--ink)}.trapbox>b{color:var(--red);font-size:13.5px}.traplist{margin:6px 0 0;padding-left:18px}.traplist li{margin:5px 0}
+.link.opt{border-style:dashed}
+.slotlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.slotlist li{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;border-bottom:1px solid var(--line);padding-bottom:6px}
+.srcb{display:inline-block;font-size:11.5px;font-weight:600;border:1px solid;border-radius:999px;padding:0 7px;margin-left:4px;white-space:nowrap}
+.crow{display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--line);padding-top:8px}.crow-h{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.crow textarea{min-height:56px}.crow textarea.okd{border-color:var(--green);background:var(--green-soft)}
+.checks{list-style:none;margin:2px 0;padding:8px 10px;background:var(--bg);border-radius:8px;display:flex;flex-direction:column;gap:4px;font-size:13px}.checks li{display:grid;grid-template-columns:minmax(110px,40%) 1fr;gap:8px}.checks .q{color:var(--muted);font-weight:600}.newb{font-size:11px;font-weight:700;color:var(--red);border:1px solid var(--red);border-radius:999px;padding:0 6px;white-space:nowrap}
+.checks.pending .a{color:var(--muted)}
+.link .guide{display:none}.link:focus-within .guide{display:block}
+.checks{font-size:12.5px}
+.guide{display:block;font-size:12.5px;color:var(--muted);margin:2px 0 6px;line-height:1.45}
+.pband{border-color:var(--accent)}.pband summary{cursor:pointer;font-size:13.5px}
+mark.qz,mark.sv,mark.sa{color:#1b2333;border-radius:3px;padding:0 2px}mark.qz{background:#bbf7d0}mark.sv{background:#fecaca}mark.sa{background:#e9d5ff}.slotlist li.mainidea div{font-weight:700}
+.sample .sbody{margin-top:10px}.sample .sbody p{margin:6px 0 0;line-height:1.6}.sample .sbody h3{margin:0 0 4px}
+.slotlist.ill li{grid-template-columns:auto 1fr 64px}.emo{font-size:22px;line-height:1.25;text-align:center;word-break:break-all;letter-spacing:1px}.illrow{display:grid;grid-template-columns:1fr 64px;gap:10px;align-items:start}
+.fwslot{display:flex;flex-direction:column;gap:8px}
+.pgroup{display:flex;flex-direction:column;gap:6px}
+.lockmsg{font-size:13px;font-weight:600;color:var(--amber);background:var(--amber-soft);border-radius:8px;padding:8px 10px}
+.copybox .track{flex:none;height:8px;width:100%}
+.ptime{font-family:var(--body);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--muted)}
+.ptime.run{color:var(--accent)}.ptime.over{color:var(--red)}.ptime.done{color:var(--green)}
+.parthead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.partfoot{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.timer.idle{font-family:var(--body);font-size:14px;color:var(--muted)}
+.tfill{background:var(--amber)}
+.drill .track{flex:none;height:8px;width:100%}
+.flash{margin:0;background:var(--red-soft);color:var(--red);border-radius:8px;padding:10px 12px;font-weight:500}
+.btn.danger{background:var(--red);border-color:var(--red)}
+.st{font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;margin-left:6px}
+.st-done{background:var(--green-soft);color:var(--green)}
+.st-fail{background:var(--amber-soft);color:var(--amber)}
+.st-timeout{background:var(--red-soft);color:var(--red)}
+.prog{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.track{flex:1 1 160px;height:8px;background:var(--bg);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.fill{height:100%;background:var(--green);width:0;transition:width .3s}
+.avgrow{display:flex;gap:14px;flex-wrap:wrap}
+.avgrow>div{display:flex;flex-direction:column}
+footer{font-size:12.5px;color:var(--muted)}
+@media (max-width:640px){.formula{grid-template-columns:1fr}.formula .arrow{justify-self:center;transform:rotate(90deg)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <div class="row" style="justify-content:space-between"><a href="./#writing" style="color:var(--accent);font-weight:600;text-decoration:none">← Mossy English</a><span class="small" id="mxWho"></span></div>
+  <header>
+    <div>
+      <h1>Writing <span>Mắt Xích</span></h1>
+      <p class="sub">Luyện câu Task 1 theo công thức <b>nhận xét trước – số liệu sau</b>, và dựng chuỗi lập luận Task 2 không nhảy cóc. Đề lấy từ các ngày thi tháng 10–11/2026.</p>
+    </div>
+    <nav aria-label="Chọn mục">
+      <a href="#task1" id="nav1">Task 1</a>
+      <a href="#task2" id="nav2">Task 2</a>
+      <a href="#progress" id="nav3">Tiến độ</a>
+    </nav>
+  </header>
+
+  <!-- TASK 1 -->
+  <section id="v1" class="panel" aria-labelledby="t1h">
+    <div class="row" style="justify-content:space-between">
+      <h2 id="t1h">Task 1 · tả một đối tượng</h2>
+      <span class="meta" id="t1date"></span>
+    </div>
+    <div class="prog"><div class="track"><div class="fill" id="bar1"></div></div><span class="meta" id="p1"></span></div>
+    <div id="t1empty" class="drill" hidden>
+      <strong>Bốc câu tiếp theo trong gói trước ngày thi (16 câu, dạng so sánh nhiều số liệu bốc trước)</strong>
+      <span class="small">Mỗi câu có 70 giây, tính từ lúc bạn bấm vào ô để gõ (trước đó cứ đọc đề thoải mái). Hết giờ mà chưa bấm chấm thì câu đó tính là chưa hoàn thành và tự chuyển sang câu khác. Câu chấm xong mà còn tiêu chí ≤ 6 cũng tính là chưa hoàn thành.</span>
+      <div class="row"><button class="btn" id="draw1" type="button">Bốc đề</button></div>
+    </div>
+    <p class="flash" id="flash1" role="status" hidden></p>
+    <div id="t1work" class="stack" hidden>
+      <p class="prompt" id="t1prompt"></p>
+      <div id="t1visual"></div>
+      <div class="drill">
+        <div class="row" style="justify-content:space-between"><h3>Đề luyện của bạn</h3><span class="timer" id="timer1" aria-live="off">70 giây</span></div>
+        <div class="track" aria-hidden="true"><div class="fill tfill" id="tbar"></div></div>
+        <strong id="drillText"></strong>
+        <div class="small" style="font-weight:600">Bắt buộc trong câu (dùng cả hai):</div><div id="gram1"></div>
+        <details id="hintBox"><summary class="small">Bí thì mở gợi ý</summary><p class="small" id="drillHint"></p></details>
+        <div id="traps1"></div>
+      </div>
+      <div class="formula">
+        <div class="slot">
+          <label for="cmt">① Nhận xét / diễn giải</label>
+          <small>Xu hướng, so sánh hoặc đặc điểm nổi bật. Chưa đưa số.</small>
+          <textarea id="cmt" placeholder="Viết phần nhận xét…"></textarea>
+        </div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div class="slot">
+          <label for="dat">② Số liệu</label>
+          <small>Số đi sau, gắn bằng mệnh đề V-ing / with / at…</small>
+          <textarea id="dat" placeholder="Viết phần số liệu…"></textarea>
+        </div>
+      </div>
+      <div>
+        <h3 style="margin-bottom:6px">Câu hoàn chỉnh</h3>
+        <div class="preview" id="t1preview" aria-live="polite"></div>
+        <div id="lint1"></div>
+      </div>
+      <details>
+        <summary>Nhắc lại framework của cô</summary>
+        <p>• <b>Ngôn ngữ báo cáo</b>: tả thực, không dùng ngôn ngữ đua xe (<i>first place, rank, surpass</i>). Dùng <i>was the largest producer, accounted for the largest share</i>.<br>
+        • <b>Động từ chính xác</b>: <i>commence, generate, register, account for</i>; hạn chế phrasal verb.<br>
+        • <b>Nối số liệu bằng V-ing</b>: <i>…, generating a mere 0.6 million tonnes</i>; <i>…, rising from 26% to 35%</i>.<br>
+        • Mức thay đổi của một tỷ lệ % dùng <i>percentage points</i>; <i>million</i> không thêm s.<br>
+        • Kiểu Simon: câu rõ, từ đúng ngữ cảnh hơn từ "khó"; so sánh trực tiếp các con số quan trọng nhất.</p>
+      </details>
+      <div class="row">
+        <button class="btn" id="grade1" type="button">Chấm &amp; chữa câu này</button>
+        <span class="status" id="st1" aria-live="polite"></span>
+      </div>
+      <div id="out1" class="result"></div>
+      <div class="copybox" id="copy1" hidden>
+        <h3>Gõ lại bản nâng cấp (bắt buộc trước khi sang câu khác)</h3>
+        <p class="improved" id="copyTarget1"></p>
+        <label class="small" for="copyIn1">Tự gõ lại từng chữ, không dán. Nút chuyển câu chỉ mở khi bạn gõ khớp.</label>
+        <textarea id="copyIn1" spellcheck="false" autocomplete="off" placeholder="Gõ lại ở đây…"></textarea>
+        <div class="track"><div class="fill" id="copyBar1"></div></div>
+        <span class="small" id="copyStat1"></span>
+      </div>
+      <div class="row"><button class="btn" id="finish1" type="button" hidden>Hoàn thành, bốc câu tiếp</button><span class="small" id="passNote1"></span></div>
+    </div>
+  </section>
+
+  <!-- TASK 2 -->
+  <section id="v2" class="panel" aria-labelledby="t2h" hidden>
+    <div class="row" style="justify-content:space-between">
+      <h2 id="t2h">Task 2 · dựng chuỗi lập luận</h2>
+      <span class="meta" id="t2date"></span>
+    </div>
+    <div class="prog"><div class="track"><div class="fill" id="bar2"></div></div><span class="meta" id="p2"></span></div>
+    <div id="t2empty" class="drill" hidden>
+      <strong>Bốc đề tiếp theo trong gói trước ngày thi (8 đề IDP mới nhất, đề thông tin cá nhân bốc trước)</strong>
+      <span class="small">Đề được bốc ra là đề phải làm: thesis, chuỗi ý 2 thân bài, kiểm tra mắt xích, rồi viết ít nhất 1 đoạn thân bài. Chỉ tính đạt khi mọi tiêu chí từ 7 trở lên và dùng đúng 2 ngữ pháp bắt buộc. Đề chưa đạt vẫn tính là đã làm; làm lại sau khi đi hết 4 đề.</span>
+      <div class="row"><button class="btn" id="draw2" type="button">Bốc đề</button></div>
+    </div>
+    <div id="t2work" class="stack" hidden>
+      <p class="prompt" id="t2prompt"></p>
+      <div id="sample2"></div>
+      <div class="row"><button class="btn ghost" id="next2" type="button">Sang đề khác (giữ bản nháp đề này)</button><span class="small">Brainstorm nhanh từng đề cũng được; đề chưa xong sẽ quay lại ở lượt sau.</span></div>
+      <div class="drill"><h3>Ngữ pháp bắt buộc trong bài (dùng cả hai)</h3><div id="gram2" class="stack" style="gap:8px"></div></div>
+      <div class="slot" data-part="thesis">
+        <div class="parthead"><label for="thesis">Thesis: thông điệp của cả bài</label><span class="ptime" data-timer="thesis"></span></div>
+        <small>Không chỉ "tôi đồng ý". Nói rõ bài sẽ chứng minh điều gì.</small>
+        <div class="fwslot" data-fw="thesis"></div>
+        <textarea id="thesis" placeholder="Viết thesis…"></textarea>
+        <div class="partfoot"><button class="btn ghost" type="button" id="subThesis">Nộp phần này</button><span class="status" id="stThesis" aria-live="polite"></span></div>
+        <div id="thesisOut" class="result"></div>
+        <div id="pcopy-thesis"></div>
+      </div>
+      <div id="bodies"></div>
+      <details hidden>
+        <summary>Cách Simon phát triển một đoạn</summary>
+        <p>• Câu chủ đề nêu thẳng ý chính của đoạn.<br>
+        • Giải thích qua các <b>góc nhìn</b>: cá nhân, kinh tế, xã hội. Mỗi góc nhìn là một mắt xích.<br>
+        • Một ví dụ cụ thể (<i>For example, …</i>), rồi câu chốt quay về quan điểm.<br>
+        • Mở bài 2 câu: diễn đạt lại đề + nêu rõ quan điểm. Ngôn ngữ đơn giản, chính xác; nội dung thật quan trọng hơn từ nối thuộc lòng.</p>
+      </details>
+      <div class="row" hidden>
+        <button class="btn ghost" id="checkChain" type="button">Kiểm tra cả chuỗi cùng lúc</button>
+        <span class="status" id="stc" aria-live="polite"></span>
+      </div>
+      <div id="chainOut" class="result"></div>
+      <div class="slot" data-part="essay">
+        <div class="parthead"><label for="essay">Viết đoạn thân bài (hoặc cả bài) từ chuỗi ý</label><span class="ptime" data-timer="essay"></span></div>
+        <small>Bám theo từng ô: mỗi mũi tên nên thành một câu hoặc một mệnh đề nối.</small>
+        <div class="fwslot" data-fw="essay"></div>
+        <textarea id="essay" style="min-height:180px" placeholder="Viết đoạn văn ở đây…"></textarea>
+        <span class="meta" id="wc">0 từ</span>
+        <div id="lint2"></div>
+      </div>
+      <div class="row">
+        <button class="btn" id="grade2" type="button">Nộp &amp; chấm phần viết</button>
+        <button class="btn ghost" id="skip2" type="button" hidden>Bỏ qua phần viết, sang đề tiếp</button>
+        <span class="status" id="st2" aria-live="polite"></span>
+      </div>
+      <div id="out2" class="result"></div>
+      <div class="copybox" id="copy2" hidden>
+        <h3>Gõ lại bản nâng cấp (bắt buộc trước khi sang đề khác)</h3>
+        <p class="improved" id="copyTarget2"></p>
+        <label class="small" for="copyIn2">Tự gõ lại từng chữ, không dán. Nút chuyển đề chỉ mở khi bạn gõ khớp.</label>
+        <textarea id="copyIn2" spellcheck="false" autocomplete="off" placeholder="Gõ lại ở đây…"></textarea>
+        <div class="track"><div class="fill" id="copyBar2"></div></div>
+        <span class="small" id="copyStat2"></span>
+      </div>
+      <div class="row"><button class="btn" id="finish2" type="button" hidden>Hoàn thành, bốc đề tiếp</button><span class="small" id="passNote2"></span></div>
+    </div>
+  </section>
+
+  <!-- PROGRESS -->
+  <section id="v3" class="panel" aria-labelledby="t3h" hidden>
+    <div class="row" style="justify-content:space-between">
+      <h2 id="t3h">Tiến độ</h2>
+      <span class="small" id="syncNote"></span>
+    </div>
+    <div class="bands" id="stats"></div>
+    <h3>Lỗi hay mắc của bạn</h3>
+    <p class="small" style="margin:0">Tổng hợp từ các bài đã chữa (WT2 #1–#12, mock, WT1 #1–#8). Mục nào bạn tái phạm khi làm trên trang sẽ được đếm và đẩy lên đầu. Phần chấm cũng soi riêng các lỗi này.</p>
+    <div id="profile" class="stack"></div>
+    <h3>Lịch sử bài đã hoàn thành</h3>
+    <ul class="err-list" id="hist"></ul>
+  </section>
+
+  <footer>Đề IELTS thi thật tại IDP (ưu tiên IDP NEU) tháng 10–11/2026, tổng hợp từ tramnguyenielts.com và ece.edu.vn. Biểu đồ Task 1 được vẽ lại từ đề gốc, số liệu đọc từ hình nên là số ước lượng. Phần chữa tham khảo cách viết của Simon (ielts-simon.com). Phần chấm chạy ngay trên web bằng luật chấm theo band descriptors và hồ sơ lỗi của bạn, không dùng AI.</footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------------- DATA ---------------- */
+const CHARTS=[
+ {id:"marathon",chip:"Marathon (10/10 · NEU)",date:"10/10/2026 · IDP NEU",
+  prompt:"The table shows the number of people in two age groups (18–39 and 40+) participating in marathons in one country from 2008 to 2012. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+  table:{head:["Year","Age group 18–39","Age group 40+","Total participants"],rows:[["2008","1,200","800","2,000"],["2009","1,350","850","2,200"],["2010","1,500","900","2,400"],["2011","1,600","950","2,550"],["2012","1,750","1,050","2,800"]],note:"Number of marathon participants"},
+  data:"Marathon participants (2008, 2009, 2010, 2011, 2012): age 18–39: 1,200; 1,350; 1,500; 1,600; 1,750. Age 40+: 800; 850; 900; 950; 1,050. Total: 2,000; 2,200; 2,400; 2,550; 2,800. Both groups rose every year; 18–39 always larger; total up 40%.",
+  drills:[["Nhóm 18–39 · 2008 → 2012","Tăng đều mỗi năm, luôn đông hơn."],["Nhóm 40+ · 2008 → 2012","Tăng chậm hơn nhưng đều, vượt 1,000 năm 2012."],["Tổng số người tham gia · 2008 → 2012","Tăng 40%, từ 2,000 lên 2,800."],["Hai nhóm tuổi · 2012","Nhóm trẻ chiếm khoảng 62% tổng."],["Nhóm 40+ · 2011 → 2012","Bước tăng lớn nhất của nhóm này (+100)."]]},
+ {id:"sports",chip:"4 môn thể thao (04/10 · NEU)",date:"04/10/2026 · IDP NEU",
+  prompt:"The graph shows the number of people taking part in 4 kinds of sports in a particular region between 1985 and 2005. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+  panels:[{type:"line",title:"Number of people taking part in four sports",unit:"",max:300,labels:["1985","1990","1995","2000","2005"],series:[{name:"Badminton",data:[60,40,50,51,51]},{name:"Basketball",data:[86,78,86,91,84]},{name:"Tennis",data:[150,175,200,213,224]},{name:"Rugby",data:[238,213,200,152,52]}]}],
+  data:"Number of people taking part (1985, 1990, 1995, 2000, 2005): Badminton 60, 40, 50, 51, 51. Basketball 86, 78, 86, 91, 84. Tennis 150, 175, 200, 213, 224. Rugby 238, 213, 200, 152, 52. Tennis and rugby crossed at 200 in 1995. Values read from the graph, approximate.",
+  drills:[["Rugby · 1985 → 2005","Từ cao nhất xuống gần thấp nhất, giảm mạnh nhất sau 2000."],["Tennis · 1985 → 2005","Tăng đều, vượt rugby năm 1995."],["Tennis và Rugby · 1995","Hai môn gặp nhau ở 200."],["Badminton · cả giai đoạn","Thấp nhất, giảm nhẹ rồi đi ngang khoảng 50."],["Basketball · cả giai đoạn","Dao động quanh 80–90, ổn định."],["Rugby · 2005","Rơi xuống ngang badminton, khoảng 50."]]},
+ {id:"emp",chip:"Việc làm ở Úc (28/10)",date:"28/10/2026 · IDP Hai Bà Trưng",
+  prompt:"The line graph illustrates the percentage of employed Australian men and women aged between 18 and 34 in 1971 and 2011. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+  panels:[{type:"line",title:"Percentage of employed Australians, by age",unit:"%",max:80,labels:["18","20","22","24","26","28","30","32","34"],xTitle:"Age",
+   series:[{name:"Men 1971",data:[60,66,70,70,71,71,72,72,72]},{name:"Men 2011",data:[44,50,54,55,55,56,56,57,57]},{name:"Women 1971",data:[42,41,36,30,29,29,29,28,28]},{name:"Women 2011",data:[30,32,33,35,37,39,42,46,48]}]}],
+  data:"Employed Australians by age, % (ages 18,20,22,24,26,28,30,32,34): Men 1971: 60,66,70,70,71,71,72,72,72. Men 2011: 44,50,54,55,55,56,56,57,57. Women 1971: 42,41,36,30,29,29,29,28,28 (drops sharply between 21 and 23, then flat). Women 2011: 30,32,33,35,37,39,42,46,48 (steady rise). Values read from the graph, approximate (±1-2).",
+  drills:[["Phụ nữ năm 1971 · tuổi 18 → 34","Giảm mạnh quanh 21–23 tuổi rồi đi ngang khoảng 28–30%."],["Phụ nữ năm 2011 · tuổi 18 → 34","Tăng đều, từ khoảng 30% lên gần 50%; xu hướng ngược với 1971."],["Nam giới năm 2011 · tuổi 18 → 22","Tăng nhanh rồi chững lại quanh 55%."],["Nam giới năm 1971 · tuổi 22 → 34","Gần như đi ngang ở mức cao nhất, khoảng 70–72%."],["Hai giới · tuổi 18 · 1971 so với 2011","Nam giảm (60 → 44), nữ cũng giảm (42 → 30)."],["Phụ nữ · tuổi 30 · 1971 so với 2011","2011 cao hơn khoảng 13 điểm."]]},
+ {id:"carsales",chip:"Doanh số xe theo vùng (04/11)",date:"04/11/2026 · IDP Phan Bội Châu",
+  prompt:"The chart below shows the percentage of a car manufacturer's total sales in various regions from 2006 to 2010. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+  panels:[{type:"bar",title:"Percentage of total sales, by region",unit:"%",max:60,labels:["2006","2007","2008","2009","2010"],series:[{name:"South America",data:[25,30,35,42,50]},{name:"North America",data:[34,35,38,34,30]},{name:"Europe",data:[30,25,21,19,9]},{name:"Asia",data:[11,10,6,5,11]}]}],
+  data:"Percentage of a car manufacturer's total sales (2006, 2007, 2008, 2009, 2010): South America 25, 30, 35, 42, 50. North America 34, 35, 38, 34, 30. Europe 30, 25, 21, 19, 9. Asia 11, 10, 6, 5, 11. (Original is a 100% stacked bar chart.)",
+  drills:[["South America · 2006 → 2010","Tăng gấp đôi, thành thị trường lớn nhất."],["Europe · 2006 → 2010","Giảm mạnh nhất, còn 9%."],["North America · 2006 → 2010","Tăng nhẹ đến 2008 rồi giảm."],["Asia · 2006 → 2010","Giảm còn 5% rồi hồi phục về 11%."],["South America so với North America · 2009","South America vượt North America."],["Thị phần · 2010","Một nửa doanh số đến từ South America."]]},
+ {id:"workforce",chip:"Lao động theo ngành (15/10)",date:"15/10/2026 · IDP Hai Bà Trưng",
+  prompt:"The graph below shows the percentage of the Australian workforce in five industries between 1962 and 2012. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+  panels:[{type:"line",title:"Percentage of the Australian workforce, by industry",unit:"%",max:80,labels:["1962","1972","1982","1992","2002","2012"],series:[{name:"Services",data:[52,57,65,71,76,78]},{name:"Manufacturing",data:[25,25,20,16,12,10]},{name:"Agriculture",data:[12,9,7,7,5,4]},{name:"Construction",data:[8,10,9,8,9,10]},{name:"Mining",data:[1,1.5,2,2,3,3]}]}],
+  data:"Percentage of Australian workforce (1962, 1972, 1982, 1992, 2002, 2012): Services 52, 57, 65, 71, 76, 78; Manufacturing 25, 25, 20, 16, 12, 10; Agriculture 12, 9, 7, 7, 5, 4; Construction 8, 10, 9, 8, 9, 10; Mining 1, 1.5, 2, 2, 3, 3. Values read from the graph, approximate.",
+  drills:[["Services · 1962 → 2012","Tăng mạnh, luôn chiếm phần lớn nhất."],["Manufacturing · 1962 → 2012","Đi ngang 10 năm đầu rồi giảm còn khoảng 10%."],["Mining · cả giai đoạn","Nhỏ nhất, chỉ nhích nhẹ."],["Construction · cả giai đoạn","Dao động quanh 8–10%."],["Agriculture · 1962 → 2012","Giảm dần từ 12% xuống 4%."],["Manufacturing so với Construction · 2012","Hai ngành gặp nhau ở khoảng 10%."]]}
+];
+
+const PROMPTS=[
+ {t:"Education",d:"04/11",c:"IDP Phan Bội Châu",p:"Some people think that language should be taught in small classes, while other people think the number of students in a language class does not matter. Discuss both views and give your opinion."},
+ {t:"Education",d:"18/10",c:"IDP Lê Văn Sỹ",p:"Some people believe that studying at university or college is the best route to a successful career, while others believe that it is better to get a job straight after school. Discuss both views and give your opinion."},
+ {t:"Work",d:"22/10",c:"IDP Hai Bà Trưng",p:"When asked to choose between a life without work and working most of the time, people would always choose not to work. Do you agree or disagree with this statement?"},
+ {t:"Work",d:"17/10",c:"IDP Đà Nẵng",p:"The best way to understand other cultures is to work for a multinational organization. To what extent do you agree or disagree?"},
+ {t:"Work",d:"10/10",c:"IDP NEU",p:"Competitiveness is a positive quality for people in most societies. How does competitiveness affect individuals? Is it a positive or negative trend?"},
+ {t:"Work",d:"03/10",c:"IDP Phan Bội Châu",p:"These days, more fathers stay at home and take care of their children while mothers go out to work. What could be the reason for this? Is it a positive or negative development?"},
+ {t:"Work",d:"02/10",c:"IDP Hai Bà Trưng",p:"Ambition is a positive quality for people to have in society today. How important is it for people who want to succeed in life? Is it a positive or negative characteristic?"},
+ {t:"Culture",d:"04/10",c:"IDP NEU",p:"In the past, people used to travel abroad to see many differences from their home country. Nowadays, the scenery in places all over the world is more and more similar. What are the causes of the similarities? Do you think the advantages of this similarity outweigh the disadvantages?"},
+ {t:"Culture",d:"28/10",c:"IDP Hai Bà Trưng",p:"Differences between countries become less evident each year. Nowadays, all over the world, people share the same fashions, advertising, brands, eating habits, and TV channels. Do the advantages of this trend outweigh the disadvantages?"},
+ {t:"Culture",d:"20/10",c:"IDP Trương Công Giai",p:"Organized tours to remote areas and communities are increasingly popular. Is it a positive or negative development for the local people and the environment?"},
+ {t:"Culture",d:"12/10",c:"IDP Phan Bội Châu",p:"Historical objects should be brought back to their country of origin. To what extent do you agree or disagree?"},
+ {t:"Tech",d:"10/11",c:"IDP Phan Bội Châu",p:"The personal information of many individuals is held by large internet companies and organizations. Do you think the advantages of this outweigh the disadvantages?"},
+ {t:"Tech",d:"10/11",c:"IDP Ngọc Khánh",p:"More people today put their personal and private information online, such as their address, telephone number and credit card number, to do everyday activities such as banking, shopping and socialising. Is this a positive or negative development?"},
+ {t:"Tech",d:"08/11",c:"IDP Phan Bội Châu",p:"Today, we are surrounded by advertising, which has an increasing effect on our lives. Do you think the positive effects of this outweigh the negative effects?"},
+ {t:"Tech",d:"25/10",c:"IDP Hai Bà Trưng",p:"More and more tasks at home and at work are now being done by robots. Is this a positive or negative development?"},
+ {t:"Society",d:"25/10",c:"IDP NEU",p:"The population of many cities is growing rapidly. What are the effects on people living in these cities? What can be done to maintain their quality of life?"},
+ {t:"Society",d:"24/10",c:"IDP Ngọc Khánh",p:"People often rely on their cars for daily, work-related and personal travel. However, the increasing number of private cars has led to several problems. What are these problems, and what solutions can be suggested?"},
+ {t:"Education",d:"01/11",c:"IDP Hai Bà Trưng",p:"The values that we learn from our parents and family have a greater influence on our future success than the knowledge and skills we learn at school. To what extent do you agree or disagree?"}
+];
+const TOPICS=[["Education","Giáo dục"],["Work","Công việc"],["Culture","Văn hoá"]];
+
+const DESCRIPTORS=`IELTS Writing Band Descriptors (May 2023), key lines.
+TASK ACHIEVEMENT (Task 1): 9 all requirements fully and appropriately satisfied; extremely rare lapses. 8 key features skilfully selected, clearly presented, highlighted and illustrated; occasional omissions or lapses. 7 clear overview, data appropriately categorised, main trends/differences identified; key features covered and clearly highlighted but could be more fully or appropriately illustrated or extended; content relevant and accurate, a few omissions or lapses. 6 relevant overview attempted; key features adequately highlighted; some irrelevant, inappropriate or inaccurate information in areas of detail. 5 no clear overview; key features not adequately covered; may focus on details; may be inaccurate data.
+TASK RESPONSE (Task 2): 9 prompt explored in depth; clear, fully developed position; ideas relevant, fully extended and well supported. 8 prompt sufficiently addressed; clear well-developed position; ideas relevant, well extended and supported; occasional omissions or lapses. 7 main parts addressed; clear and developed position; main ideas extended and supported BUT may over-generalise or lack focus and precision in supporting ideas. 6 main parts addressed though some more fully than others; position relevant although conclusions may be unclear, unjustified or repetitive; main ideas relevant but some insufficiently developed or lack clarity; some supporting arguments less relevant or inadequate. 5 main parts incompletely addressed; position not always clearly developed; some main ideas limited and not sufficiently developed.
+COHERENCE & COHESION: 9 followed effortlessly; cohesion rarely attracts attention. 8 followed with ease; logically sequenced; cohesion well managed; occasional lapses. 7 logically organised with clear progression; a few minor lapses; range of cohesive devices incl. reference and substitution used flexibly with some inaccuracies or over/under use. 6 generally coherent with clear overall progression; cohesive devices used to some good effect but cohesion within/between sentences may be faulty or mechanical; reference and substitution may lack flexibility or clarity. 5 organisation evident but not wholly logical; sentences not fluently linked.
+LEXICAL RESOURCE: 9 full flexibility and precise use; sophisticated control. 8 wide resource used fluently and flexibly for precise meanings; skilful use of uncommon/idiomatic items; occasional inaccuracies in word choice and collocation. 7 sufficient for some flexibility and precision; some less common items; awareness of style and collocation though inappropriacies occur; only a few spelling/word-formation errors. 6 generally adequate; meaning generally clear despite restricted range or lack of precision; risk-takers show wider range with higher inaccuracy; some spelling/word-formation errors that do not impede. 5 limited but minimally adequate; frequent lapses in appropriacy.
+GRAMMATICAL RANGE & ACCURACY: 9 wide range with full flexibility and control; minor errors extremely rare. 8 wide range flexibly and accurately used; majority of sentences error-free; occasional non-systematic errors. 7 variety of complex structures with some flexibility and accuracy; grammar generally well controlled, error-free sentences frequent; a few errors persist. 6 mix of simple and complex forms with limited flexibility; complex structures less accurate than simple ones; errors occur but rarely impede. 5 limited, repetitive range; complex sentences tend to be faulty.`;
+
+/* ---------------- HỒ SƠ LỖI CÁ NHÂN (từ các bài đã chữa: WT2 #1–#12, mock, WT1 #1–#8) ---------------- */
+const MYERR=[
+ {id:"stophalf",t:[2],c:"TR",n:"Thân bài dừng giữa chừng",r:"Luận điểm chưa đi tới hệ quả mà đề hỏi. Hỏi “Vậy thì sao?” cho tới khi câu cuối chạm đúng từ khoá của đề.",ex:"“…more favorable collaborations.” (dừng) → … → attract investment, create jobs → positive for the economy",src:"WT2 #12, Tuition fees",w:3},
+ {id:"leap",t:[2],c:"TR",n:"Nhảy cóc từ nhóm nhỏ lên cả xã hội / bỏ qua cơ chế",r:"Từ một nhóm (doanh nhân, nhà khoa học, học sinh) lên cả quốc gia phải có bước lan toả; từ nguyên nhân tới kết quả phải nói cơ chế cụ thể.",ex:"doanh nhân học văn hoá đối tác → (thiếu: lan ra công chúng, nhất là giới trẻ) → quốc gia mất bản sắc",src:"WT2 #12, WT2 #6, Tuition fees",w:3},
+ {id:"misread",t:[2],c:"TR",n:"Paraphrase lệch nghĩa đề / lái sang khái niệm rộng hơn",r:"Gạch chân cụm danh từ chính của đề; bản paraphrase phải giữ đúng NGHĨA, và dùng đúng khái niệm đó xuyên suốt.",ex:"business contact between countries ≠ the number of businesses · reoffending ≠ crime in general",src:"WT2 #12, Recidivism, WT2 #1",w:3},
+ {id:"offpoint",t:[2],c:"CC",n:"Câu tự phản biện / mượn ý của luận điểm kia giữa đoạn",r:"Một đoạn chỉ phục vụ một luận điểm. Nhượng bộ chỉ đặt ở cuối và phải có because đi kèm, không để câu “However…” trơ trọi giữa đoạn.",ex:"đoạn “waste of time” chèn “However, it can equip students…” · đoạn lợi ích công việc lại nói “social lives”",src:"WT2 #1, WT2 #8, WT2 #2",w:2},
+ {id:"newconc",t:[2],c:"TR",n:"Kết bài đưa ý mới",r:"Kết bài chỉ diễn đạt lại thesis và 2 luận điểm, không thêm ý chưa có ở thân bài.",ex:"thêm “literacy, distinguish between rights and wrongs” ở kết bài",src:"WT2 #12",w:1},
+ {id:"solcover",t:[2],c:"TR",n:"Giải pháp không phủ hết nguyên nhân",r:"Dạng causes–solutions: mỗi nguyên nhân phải có giải pháp tương ứng, phủ đủ phạm vi.",ex:"nguyên nhân: tâm lý + thiếu kĩ năng → giải pháp chỉ có campaign nâng nhận thức",src:"Recidivism",w:1},
+ {id:"hedge",t:[2],c:"TR",n:"Lạm dụng may/might, rào đón chồng",r:"Chỉ rào đón ở câu thật sự cần (view phản đối). Câu nêu quan điểm của mình thì khẳng định thẳng. Không chồng “might often”.",ex:"9 lần may/might trong 225 từ · might often → often",src:"WT2 #12, WT2 #8",w:2,count:{re:"\\b(may|might)\\b",min:5}},
+ {id:"linker",t:[1,2],c:"CC",n:"Từ nối sai chức năng hoặc lặp",r:"Therefore = hệ quả; chuyển sang ý đối lập dùng However/Nevertheless/That said. As a matter of fact = nhấn mạnh điều bất ngờ, không thay cho “As a result”.",ex:"Therefore (mở view đối lập) → Nevertheless · However ×2 trong một đoạn → That said",src:"WT2 #12, WT2 #8, WT2 #6, Mock #1",w:2,re:"\\bas a matter of fact\\b",count:{re:"\\btherefore\\b",min:2}},
+ {id:"term",t:[1,2],c:"CC",n:"Gọi một khái niệm bằng nhiều tên",r:"Chọn một thuật ngữ và giữ nguyên; thay bằng this quality / this trend / it, không đổi sang “gần đồng nghĩa”.",ex:"emotional quotient → emotional competence → empathy · working laws / labor laws · genres → kinds",src:"WT2 #4, Mock #1, WT1 pie charts",w:2},
+ {id:"uncount",t:[1,2],c:"LR",n:"Danh từ không đếm được bị thêm -s",r:"funding, legislation, research, software, information, evidence, advice, knowledge, equipment, labour (= workers thì dùng workers).",ex:"fundings → funding · legislations → legislation · researches → research · labors → workers",src:"Tuition fees, Recidivism, WT2 #3, WT1 #6",w:3,re:"\\b(fundings|legislations|researches|softwares|informations|evidences|advices|knowledges|equipments|feedbacks|labors|labours)\\b"},
+ {id:"compound",t:[1,2],c:"LR",n:"Danh từ ghép chia số nhiều ở từ đầu",r:"Từ đứng trước làm tính từ luôn ở số ít: job search, job opportunities, relationship-building.",ex:"jobs opportunities → job opportunities",src:"WT2 #2, WT2 #4",w:2,re:"\\b(jobs (search|opportunit\\w*|market|seekers?|security|hunting)|relationships building|students loans?)\\b"},
+ {id:"million",t:[1],c:"LR",n:"“millions” sau con số",r:"Sau con số: 5 million tonnes, không thêm -s (tương tự thousand, hundred, billion).",ex:"5 millions tonnes → 5 million tonnes",src:"Waste table (8 lần)",w:3,re:"\\d[\\d.,]*\\s*(millions|billions|thousands|hundreds)\\b"},
+ {id:"wordform",t:[1,2],c:"LR",n:"Sai từ loại",r:"Danh từ ↔ tính từ ↔ trạng từ: intensity, intelligence, productive, German (tính từ), separate (tính từ).",ex:"the intense of → the intensity of · capital → capitalist · Germany universities → German universities",src:"WT2 #2, #4, #6, Mock #1, Tuition",w:2,re:"\\bthe intense of\\b|\\bmore productively\\b"},
+ {id:"prep",t:[1,2],c:"LR",n:"Giới từ / cấu trúc cố định",r:"tendency TO do · rates IN + nước · provide sb WITH sth · lie IN · avoid + N (không có from).",ex:"tendency of avoiding → tendency to avoid · rates from Germany → rates in Germany",src:"Mock #1, WT1 #2, WT2 #3, WT2 #1",w:3,re:"\\btendency of \\w+ing\\b|\\b(rates?|percentages?|proportions?|figures?) from [A-Z]\\w+|\\bavoid from\\b|\\blies? on (the|a)\\b"},
+ {id:"spell",t:[1,2],c:"LR",n:"Chính tả, viết tắt, dạng quá khứ bất quy tắc",r:"Rà 2–3 phút trước khi nộp. Không viết tắt it's/don't. borned → born, striked → struck, leting → letting.",ex:"phylosophy · accessary · techonology · claimning",src:"WT2 #2, #3, #4, #6, Tuition",w:2,re:"\\b(it's|don't|can't|doesn't|isn't|won't|aren't)\\b|\\bborned\\b|\\bstriked\\b|\\bleting\\b|\\bphylosophy\\b|\\btechonology\\b"},
+ {id:"caps",t:[1],c:"LR",n:"Viết hoa danh từ chung",r:"Chỉ viết hoa tên riêng (Egypt) hoặc nhãn trích nguyên văn trong ngoặc kép.",ex:"Fresh water, Ice and Glaciers, Industry sector → viết thường",src:"WT1 #8 (9 lần)",w:2},
+ {id:"agree",t:[1,2],c:"GRA",n:"Hoà hợp đại từ / chủ–vị",r:"Hai nước trở lên → their; innovations → they; Ice and glaciers ARE.",ex:"Canada and Turkey … its → their · innovations … it → they",src:"WT1 #2, WT2 #3, WT2 #1, WT1 #8",w:2,re:"\\band \\w+ \\w*\\s?(its)\\b"},
+ {id:"tense",t:[1],c:"GRA",n:"Lệch thì trong Task 1",r:"Số liệu quá khứ: quá khứ đơn xuyên suốt; quá khứ hoàn thành chỉ dùng với By + năm.",ex:"had been rated → was rated · maintain → maintained",src:"WT1 Mock #1, WT1 #2",w:2},
+ {id:"withving",t:[1],c:"GRA",n:"with + N + động từ chia thì",r:"Sau with dùng V-ing: with X remaining / rising.",ex:"with males remained → with males remaining",src:"WT1 #6",w:1,re:"\\bwith (the )?[a-z]+( [a-z]+)? (remained|rose|fell|increased|decreased|stayed|reached|grew|dropped)\\b"},
+ {id:"intrans",t:[1],c:"GRA",n:"maintain/remain dùng sai",r:"maintain cần tân ngữ (maintained its ranking); remain không có tân ngữ (remained stable).",ex:"the growth did not maintain → was not sustained · remained its ranking → maintained its ranking",src:"WT1 pie charts, WT1 #4",w:1,re:"\\bremained (its|their)\\b|\\b(did not|didn't) maintain\\b"},
+ {id:"modal",t:[2],c:"GRA",n:"Chồng hai modal",r:"Một động từ chỉ đi với một modal.",ex:"should and may → should",src:"WT2 #2",w:1,re:"\\b(should|may|might|can|could|will|would|must) and (should|may|might|can|could|will|would|must)\\b"},
+ {id:"splice",t:[1,2],c:"GRA",n:"Comma splice / câu dồn quá nhiều mệnh đề",r:"Hai mệnh đề độc lập không nối bằng dấu phẩy; quá 3 mệnh đề phụ trước động từ chính thì tách câu.",ex:"…, it is the individuals' responsibility… → Although …, it is …",src:"WT2 #12, WT2 #3",w:2},
+ {id:"t1time",t:[1],c:"TA",n:"Mốc thời gian mơ hồ / thiếu năm của đỉnh",r:"Mỗi mức tăng giảm phải rõ từ năm nào đến năm nào; đỉnh và đáy luôn kèm năm.",ex:"“climbed by about 3%” (không rõ giai đoạn) → from 1986 to 1996",src:"WT1 #6, Waste table",w:2},
+ {id:"t1tone",t:[1],c:"TA",n:"Giọng kể chuyện trong Task 1",r:"Báo cáo khách quan, không nhân hoá, không phỏng đoán (it was considered to…).",ex:"most patients saying … → with X being …",src:"WT1 Mock #1, WT1 #4",w:1}
+];
+function errById(id){return MYERR.find(e=>e.id===id)}
+function lintText(text,task){
+  const out=[]; const s=String(text||"");
+  MYERR.filter(e=>e.t.includes(task)).forEach(e=>{
+    if(e.re){ const m=s.match(new RegExp(e.re,"gi")); if(m) out.push({e,hit:[...new Set(m.map(x=>x.trim()))].slice(0,3).join(", ")}); }
+    if(e.count){ const m=s.match(new RegExp(e.count.re,"gi")); if(m&&m.length>=e.count.min&&!out.some(o=>o.e===e)) out.push({e,hit:`${m.length} lần “${m[0].toLowerCase()}”`}); }
+  });
+  return out;
+}
+function renderLint(el,text,task){
+  if(!el) return; const L=lintText(text,task);
+  el.innerHTML=L.length?`<div class="lint"><b>Bẫy cũ của bạn đang xuất hiện:</b><ul>${L.map(o=>`<li><b>${esc(o.hit)}</b> · ${esc(o.e.n)}: ${esc(o.e.r)}</li>`).join("")}</ul></div>`:"";
+}
+function topTraps(task,part){
+  const hits=prog.patHits||{};
+  let list=MYERR.filter(e=>e.t.includes(task));
+  if(part==="thesis") list=list.filter(e=>["misread","hedge"].includes(e.id));
+  else if(part==="body") list=list.filter(e=>["stophalf","leap","misread","offpoint"].concat(PROMPTS[pIdx]&&qType(PROMPTS[pIdx].p)==="problem"?["solcover"]:[]).includes(e.id));
+  else if(part==="essay") list=list.filter(e=>!["solcover"].includes(e.id));
+  return list.sort((a,b)=>((hits[b.id]||0)*2+b.w)-((hits[a.id]||0)*2+a.w));
+}
+function trapsList(task,part,n){
+  const hits=prog.patHits||{};
+  return `<ul class="traplist">${topTraps(task,part).slice(0,n||6).map(e=>`<li><b>${esc(e.n)}</b>${hits[e.id]?` <span class="meta">· tái phạm ${hits[e.id]} lần ở đây</span>`:""}<br><span class="small">${esc(e.r)} <i>VD: ${esc(e.ex)}</i></span></li>`).join("")}</ul>`;
+}
+function trapsHTML(task,part,n){return `<details class="fw"><summary>Bẫy quen thuộc của bạn</summary>${trapsList(task,part,n)}</details>`}
+function profileBlock(task){
+  const hits=prog.patHits||{};
+  const list=MYERR.filter(e=>e.t.includes(task)).sort((a,b)=>((hits[b.id]||0)+b.w)-((hits[a.id]||0)+a.w));
+  return `THIS STUDENT'S RECURRING ERRORS (from their past corrected essays; ids in brackets):
+${list.map(e=>`[${e.id}] ${e.n} — ${e.ex}`).join("\n")}
+Check the current text specifically for these. Add a field "repeat": an array of ids from the list above that the CURRENT text actually repeats (empty array if none). Each repeated error must also appear in "errors" as usual. Do not report an id unless it really occurs.`;
+}
+function countRepeats(r){
+  if(!r||!Array.isArray(r.repeat)) return;
+  prog.patHits=prog.patHits||{};
+  [...new Set(r.repeat)].filter(id=>errById(id)).forEach(id=>{prog.patHits[id]=(prog.patHits[id]||0)+1});
+}
+function renderProfile(){
+  const el=$("#profile"); if(!el) return; const hits=prog.patHits||{};
+  const groups=[["Task 2 · lập luận (TR/CC)",e=>e.t.includes(2)&&["TR","CC"].includes(e.c)],["Từ vựng (LR)",e=>e.c==="LR"],["Ngữ pháp (GRA)",e=>e.c==="GRA"],["Task 1 · TA",e=>e.c==="TA"]];
+  el.innerHTML=groups.map(([g,f])=>{const L=MYERR.filter(f).sort((a,b)=>((hits[b.id]||0)*2+b.w)-((hits[a.id]||0)*2+a.w));
+    return `<div class="pgroup"><h3>${g}</h3><ul class="err-list">${L.map(e=>`<li><span class="crit">${e.w>=3?"Ưu tiên":e.c}</span><div><b>${esc(e.n)}</b>${hits[e.id]?` <span class="meta">· tái phạm ${hits[e.id]} lần trên trang</span>`:""}<br><span class="small">${esc(e.r)}</span><br><span class="small"><i>${esc(e.ex)}</i> · gặp ở: ${esc(e.src)}</span></div></li>`).join("")}</ul></div>`}).join("");
+}
+
+const TEACHER=`Teacher's framework and this student's known habits:
+- Task 1 is a REPORT: precise reporting verbs (account for, register, generate, commence, see an increase); no racing/ranking language (first place, rank, surpass, dominant); few phrasal verbs; no bracketed side notes.
+- Mix "interpretation first, data after" with "data, then result" (e.g. "By 2000, Ireland's waste production had risen to 5 million tonnes, matching Portugal's output").
+- Attach figures with non-finite clauses (V-ing), referencing and substitution; "million" never takes -s before a noun; changes in a percentage are "percentage points".
+- Task 2: build a logical chain (big idea -> sub-ideas that each support it); never start from a claim most readers would not accept; explain every step instead of letting the reader infer it; thesis states the essay's message, not just "I agree"; objective phrasing, no "I" outside the conclusion; complex sentences rather than a rigid point-explain-example pattern.
+- Recurring student errors: subject–verb agreement with plural subjects, comma splices in conclusions, "human's", uncountable nouns with -s (legislation, funding), skipping steps in arguments, underdeveloped main paragraph.`;
+const SIMON=`Model style to follow when correcting and rewriting: Simon (ielts-simon.com, ex-IELTS examiner).
+- "Difficult" words are not the secret to band 7-9: use clear, natural, precise vocabulary in the right context; unnatural or misused "advanced" words lower the score.
+- Task 2 introduction = 2 sentences: paraphrase the topic, then state the answer/opinion clearly. Conclusion = 1-2 sentences repeating the position, no new ideas.
+- Body paragraph = topic sentence stating the main idea -> explanation, often by looking at the issue from different perspectives (personal/individual, economic, societal) -> a specific example ("For example, ...") -> a closing sentence linking back to the position ("Therefore, in my view, ...").
+- Simple organising language (Firstly, Secondly, Finally, In spite of the arguments above, It is true that ...); depth comes from explaining ideas fully, not from memorised phrases. Use the second conditional to imagine situations.
+- Short sample of the style: "It is true that video surveillance has become commonplace in many cities in recent years. While I understand that critics may see this as an invasion of privacy, I believe that the benefits do outweigh the drawbacks."
+- Task 1: report the most significant figures and comparisons in clear, accurate, simple sentences.`;
+
+
+/* ---------------- CHART DRAWING (SVG, theme tokens) ---------------- */
+function fmt(n){return n>=1000?n.toLocaleString("en-US"):String(n)}
+function drawPanels(v,c){
+  v.innerHTML="";
+  c.panels.forEach(p=>{
+    const W=640,H=300,L=58,R=14,T=14,B=p.type==="bar"?62:40, iw=W-L-R, ih=H-T-B;
+    const min=p.min||0,max=p.max, steps=p.type==="bar"&&p.min?8:(max%5===0&&max<=100?(max/10>8?max/20:max/10):6);
+    const y=val=>T+ih-(val-min)/(max-min)*ih;
+    let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(p.title)}" style="width:100%;height:auto;display:block">`;
+    for(let i=0;i<=steps;i++){const val=min+(max-min)*i/steps, yy=y(val); s+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="var(--line)" stroke-width="1"/><text x="${L-8}" y="${yy+4}" text-anchor="end" font-size="11" fill="var(--muted)" font-family="IBM Plex Mono, monospace">${fmt(Math.round(val*10)/10)}${p.unit}</text>`}
+    const n=p.labels.length;
+    if(p.type==="line"){
+      const x=i=>L+ (n===1?iw/2: i*iw/(n-1));
+      p.labels.forEach((lb,i)=>{s+=`<text x="${x(i)}" y="${H-B+18}" text-anchor="middle" font-size="11.5" fill="var(--muted)">${esc(lb)}</text>`});
+      if(p.xTitle) s+=`<text x="${L+iw/2}" y="${H-6}" text-anchor="middle" font-size="11.5" fill="var(--muted)">${esc(p.xTitle)}</text>`;
+      p.series.forEach((se,si)=>{
+        const col=`var(--s${si+1})`;
+        s+=`<polyline fill="none" stroke="${col}" stroke-width="2.4" ${si%2?'stroke-dasharray="6 4"':""} points="${se.data.map((d,i)=>x(i)+","+y(d)).join(" ")}"/>`;
+        se.data.forEach((d,i)=>{s+=`<circle cx="${x(i)}" cy="${y(d)}" r="3.2" fill="${col}"/>`});
+      });
+    } else {
+      const gw=iw/n, k=p.series.length, bw=Math.min(26,(gw*0.7)/k);
+      p.labels.forEach((lb,i)=>{
+        const cx=L+gw*i+gw/2;
+        p.series.forEach((se,si)=>{const d=se.data[i], bx=cx-(k*bw)/2+si*bw, yy=y(d); s+=`<rect x="${bx}" y="${yy}" width="${bw-2}" height="${y(min)-yy}" fill="var(--s${si+1})" rx="2"/><text x="${bx+(bw-2)/2}" y="${yy-4}" text-anchor="middle" font-size="10" fill="var(--ink)" font-family="IBM Plex Mono, monospace">${fmt(d)}</text>`});
+        const words=String(lb).split(" "); const lines=words.length>1&&lb.length>11?[words.slice(0,Math.ceil(words.length/2)).join(" "),words.slice(Math.ceil(words.length/2)).join(" ")]:[lb];
+        lines.forEach((ln,li)=>{s+=`<text x="${cx}" y="${H-B+18+li*14}" text-anchor="middle" font-size="11.5" fill="var(--muted)">${esc(ln)}</text>`});
+      });
+    }
+    s+=`<line x1="${L}" x2="${W-R}" y1="${y(min)}" y2="${y(min)}" stroke="var(--muted)"/></svg>`;
+    const legend=`<div class="row" style="gap:14px">${p.series.map((se,si)=>`<span class="small" style="display:inline-flex;align-items:center;gap:6px"><span style="width:14px;height:${p.type==="line"?3:10}px;background:var(--s${si+1});border-radius:2px;display:inline-block"></span>${esc(se.name)}</span>`).join("")}</div>`;
+    const fig=document.createElement("figure");
+    fig.innerHTML=`<figcaption style="font-weight:600;color:var(--ink);font-size:13.5px">${esc(p.title)}</figcaption><div class="tablewrap" style="background:var(--bg);border-radius:8px;padding:8px">${s}</div>${legend}`;
+    v.append(fig);
+  });
+  const cap=document.createElement("p"); cap.className="small"; cap.style.margin="0"; cap.textContent="Vẽ lại từ đề thi "+c.date+". Số liệu đọc từ hình gốc, là số ước lượng.";
+  v.append(cap);
+}
+
+/* ---------------- MÁY CHẤM NGAY TRÊN WEB (luật chấm, không dùng AI) ---------------- */
+const STOPW=new Set(("a an the and or but of to in on at for with by from as is are was were be been being this that these those it its they them their there which who whom whose what when while than then so such into over under between during about more most less least very also can could will would should may might must not no have has had do does did i we you he she his her our your my me us one ones some any each every all both other another same own just only even because if up down out off again once here why how where after before since until though although whereas however therefore thus ultimately result example admittedly believe means mean way ways lot lots get gets got make makes made people thing things much many well").split(" "));
+function stem(w){w=String(w).toLowerCase().replace(/['’]s$/,"");if(w.length>5)w=w.replace(/(ations?|ments?|ness|ities|ity|ings?|ed|es|ly|ers?|s)$/,"");else if(w.length>3)w=w.replace(/s$/,"");return w}
+function wlist(t){return String(t||"").match(/[A-Za-z][A-Za-z'’-]*/g)||[]}
+function cwords(t){return wlist(t).map(w=>w.toLowerCase()).filter(w=>w.length>2&&!STOPW.has(w))}
+function stems(t){return new Set(cwords(t).map(stem))}
+function shared(from,to){const A=stems(from);return [...new Set(cwords(to).filter(w=>A.has(stem(w))))]}
+function nW(t){return (String(t||"").trim().match(/\S+/g)||[]).length}
+function sents(t){return String(t||"").replace(/\s+/g," ").trim().split(/(?<=[.!?])\s+(?=["“(A-Z0-9])/).filter(s=>s.trim())}
+function cap1(s){s=String(s||"").trim();return s?s[0].toUpperCase()+s.slice(1):s}
+function low1(s){s=String(s||"").trim();return s&&!/^(I\b|[A-Z]{2,})/.test(s)?s[0].toLowerCase()+s.slice(1):s}
+function endDot(s){s=String(s||"").trim();return s&&!/[.!?]["”’)]*$/.test(s)?s+".":s}
+const clampB=b=>Math.max(4,Math.min(9,Math.round(b)));
+
+/* từ điển chính tả: words.txt của web */
+let DICT=null,dictP=null;
+function loadDict(){if(DICT)return Promise.resolve(DICT);if(!dictP)dictP=fetch("words.txt?v=1").then(r=>r.ok?r.text():"").then(t=>{DICT=t?new Set(t.split("\n").map(x=>x.trim())):new Set();return DICT}).catch(()=>{DICT=new Set();return DICT});return dictP}
+const KNOWNW=new Set("ok covid tiktok facebook youtube internet email online smartphone percent etc vs hanoi vietnam singapore london ielts eu uk usa".split(" "));
+function knownW(w){
+  if(!DICT||!DICT.size) return true; w=w.toLowerCase().replace(/’/g,"'");
+  if(w.length<=2||KNOWNW.has(w)||DICT.has(w)) return true;
+  if(/'(s|t|re|ve|ll|d|m)$/.test(w)) return knownW(w.replace(/'.*$/,""));
+  const alt=[w.replace(/is(e|ed|es|ing|ation|ations)$/,"iz$1"),w.replace(/our(s|ed|ing|ful)?$/,"or$1"),w.replace(/tre(s)?$/,"ter$1"),w.replace(/ll(ed|ing|er|ers)$/,"l$1"),w.replace(/yse(d|s)?$/,"yze$1"),w.replace(/ogue(s)?$/,"og$1")];
+  if(alt.some(x=>x!==w&&DICT.has(x))) return true;
+  if(w.includes("-")) return w.split("-").every(x=>!x||knownW(x));
+  return false;
+}
+function editD(a,b){if(Math.abs(a.length-b.length)>2)return 9;const d=[];for(let i=0;i<=a.length;i++){d[i]=[i];for(let j=1;j<=b.length;j++)d[i][j]=i?Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1),(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])?d[i-2][j-2]+1:9):j}return d[a.length][b.length]}
+function suggestW(w){
+  if(!DICT||!DICT.size) return null; w=w.toLowerCase(); let best=null,bd=3;
+  for(const x of DICT){ if(!x||x[0]!==w[0]||Math.abs(x.length-w.length)>2) continue; const e=editD(w,x); if(e<bd){bd=e;best=x;if(e===1)break} }
+  return best;
+}
+
+/* lỗi tự sửa được: [regex, thay bằng (chuỗi / hàm), tiêu chí, giải thích, chỉ Task] */
+const PAST={increases:"increased",rises:"rose",falls:"fell",decreases:"decreased",remains:"remained",grows:"grew",drops:"dropped",reaches:"reached",sees:"saw",records:"recorded",registers:"registered",accounts:"accounted",doubles:"doubled",peaks:"peaked",climbs:"climbed",declines:"declined",stays:"stayed",fluctuates:"fluctuated",overtakes:"overtook",exceeds:"exceeded",stands:"stood",makes:"made",is:"was",are:"were",has:"had",increase:"increased",rise:"rose",fall:"fell",decrease:"decreased",remain:"remained",grow:"grew",drop:"dropped",reach:"reached"};
+const ING={remained:"remaining",rose:"rising",fell:"falling",increased:"increasing",decreased:"decreasing",stayed:"staying",reached:"reaching",grew:"growing",dropped:"dropping",climbed:"climbing",declined:"declining",accounted:"accounting"};
+const UNC={fundings:"funding",legislations:"legislation",researches:"research",softwares:"software",informations:"information",evidences:"evidence",advices:"advice",knowledges:"knowledge",equipments:"equipment",feedbacks:"feedback",labors:"workers",labours:"workers",homeworks:"homework",furnitures:"furniture",traffics:"traffic",pollutions:"pollution"};
+const CONTR={"it's":"it is","don't":"do not","can't":"cannot","doesn't":"does not","isn't":"is not","won't":"will not","aren't":"are not","didn't":"did not","wasn't":"was not","weren't":"were not","hasn't":"has not","haven't":"have not","shouldn't":"should not","wouldn't":"would not","couldn't":"could not","they're":"they are","there's":"there is","that's":"that is"};
+const RACE={"first place":"the largest share","the first place":"the largest share","ranked first":"was the highest","ranked second":"was the second highest","ranked last":"was the lowest","surpassed":"overtook","surpass":"overtake","dominant":"largest","dominated":"accounted for the largest share of"};
+const FIXES=[
+ [/\b(fundings|legislations|researches|softwares|informations|evidences|advices|knowledges|equipments|feedbacks|labors|labours|homeworks|furnitures|traffics|pollutions)\b/gi,m=>UNC[m.toLowerCase()],"LR","Danh từ không đếm được, không thêm -s.",0],
+ [/(\d[\d.,]*\s*)(millions|billions|thousands|hundreds)\b/gi,(m,a,b)=>a+b.slice(0,-1),"LR","Sau con số, million / thousand / hundred không thêm -s.",0],
+ [/\bjobs (search|opportunit\w*|market|seekers?|security)\b/gi,(m,a)=>"job "+a,"LR","Danh từ đứng trước làm tính từ thì để số ít.",0],
+ [/\b(it's|don't|can't|doesn't|isn't|won't|aren't|didn't|wasn't|weren't|hasn't|haven't|shouldn't|wouldn't|couldn't|they're|there's|that's)\b/gi,m=>{const r=CONTR[m.toLowerCase()];return /^[A-Z]/.test(m)?cap1(r):r},"LR","Bài thi viết không dùng dạng viết tắt.",0],
+ [/\bborned\b/gi,"born","GRA","Quá khứ phân từ của bear là born.",0],[/\bstriked\b/gi,"struck","GRA","Quá khứ của strike là struck.",0],[/\bleting\b/gi,"letting","LR","Chính tả: letting.",0],
+ [/\btendency of (\w+)ing\b/gi,(m,a)=>"tendency to "+a,"LR","tendency TO + động từ nguyên mẫu.",0],
+ [/\bavoid from\b/gi,"avoid","LR","avoid + danh từ / V-ing, không có from.",0],
+ [/\b(rates?|percentages?|proportions?|figures?) from ([A-Z]\w+)/g,(m,a,b)=>a+" in "+b,"LR","Số liệu của một nước dùng giới từ in.",0],
+ [/\bthe intense of\b/gi,"the intensity of","LR","Cần danh từ: intensity.",0],
+ [/\b(should|may|might|can|could|will|would|must) and (should|may|might|can|could|will|would|must)\b/gi,(m,a)=>a,"GRA","Một động từ chỉ đi với một modal.",0],
+ [/\bremained (its|their)\b/gi,(m,a)=>"maintained "+a,"GRA","remain không có tân ngữ; giữ thứ hạng là maintain.",0],
+ [/\bhuman's\b/gi,"people's","LR","Dùng people's (hoặc humans') thay cho human's.",0],
+ [/\bin the year of (\d{4})\b/gi,(m,a)=>"in "+a,"LR","Viết gọn: in + năm.",0],
+ [/\b(the (?:number|percentage|proportion|amount|figure|rate|share) of [\w\s'’-]{1,40}?) (are|were|have)\b/gi,(m,a,b)=>a+" "+({are:"is",were:"was",have:"has"})[b.toLowerCase()],"GRA","Chủ ngữ là the number / percentage of… nên động từ chia số ít.",0],
+ [/\bwith (the )?([a-z]+(?: [a-z]+)?) (remained|rose|fell|increased|decreased|stayed|reached|grew|dropped|climbed|declined|accounted)\b/gi,(m,a,b,c)=>"with "+(a||"")+b+" "+ING[c.toLowerCase()],"GRA","Sau with + danh từ dùng V-ing.",0],
+ [/\b(first place|the first place|ranked first|ranked second|ranked last|surpassed|surpass|dominant|dominated)\b/gi,m=>RACE[m.toLowerCase()],"LR","Task 1 là báo cáo: không dùng ngôn ngữ xếp hạng, đua xe.",1],
+ [/\b(increases|rises|falls|decreases|remains|grows|drops|reaches|sees|records|registers|accounts|doubles|peaks|climbs|declines|stays|fluctuates|overtakes|exceeds|stands)\b/gi,m=>PAST[m.toLowerCase()],"GRA","Số liệu đã qua: dùng quá khứ đơn.",1],
+ [/\b(had) (risen|fallen|grown|increased|decreased|dropped|declined|remained|reached)\b/gi,(m,a,b)=>({risen:"rose",fallen:"fell",grown:"grew"})[b.toLowerCase()]||b,"GRA","Quá khứ hoàn thành chỉ dùng với By + năm; ở đây dùng quá khứ đơn.",1,"nobyyear"],
+ [/,\s+(it|this|they|there|he|she) (is|was|are|were|has|had)\b/g,(m,a,b)=>"; "+a+" "+b,"GRA","Hai mệnh đề độc lập không nối bằng dấu phẩy (comma splice).",0],
+ [/(^|[.!?]\s+)([a-z])/g,(m,a,b)=>a+b.toUpperCase(),"GRA","Đầu câu viết hoa.",0],
+ [/\bi\b/g,"I","GRA","Đại từ I viết hoa.",0]
+];
+function collectFixes(text,task,ctx){
+  const out=[]; const s=String(text||"");
+  FIXES.forEach(([re,rep,c,why,t,flag])=>{
+    if(t&&t!==task) return;
+    if(flag==="nobyyear"&&/\bby (the end of )?\d{4}\b/i.test(s)) return;
+    re.lastIndex=0; let m;
+    while((m=re.exec(s))){ if(!m[0]){re.lastIndex++;continue}
+      const to=typeof rep==="function"?rep(...m):rep; if(to==null||to===m[0]) continue;
+      out.push({s:m.index,e:m.index+m[0].length,original:m[0],fix:to,criterion:c,why});
+    }
+  });
+  if(ctx&&ctx.unit==="%"){ const re=/\bby (about |around |nearly |almost |roughly )?(\d+(?:\.\d+)?)\s*(%|percent|per cent)/gi; let m; while((m=re.exec(s))) out.push({s:m.index,e:m.index+m[0].length,original:m[0],fix:"by "+(m[1]||"")+m[2]+" percentage points",criterion:"LR",why:"Mức thay đổi của một tỉ lệ % dùng percentage points."}); }
+  /* chính tả */
+  const rx=/[A-Za-z][A-Za-z'’-]*/g; let m;
+  while((m=rx.exec(s))){ const w=m[0]; if(/[A-Z]/.test(w.slice(1))) continue; const start=m.index===0||/[.!?]\s*$/.test(s.slice(0,m.index)); if(/^[A-Z]/.test(w)&&!start) continue;
+    if(!knownW(w)){ const sug=suggestW(w); out.push({s:m.index,e:m.index+w.length,original:w,fix:sug?(start?cap1(sug):sug):w,criterion:"LR",why:sug?"Có thể sai chính tả.":"Từ này không có trong từ điển: kiểm tra lại chính tả.",spell:!sug}); } }
+  out.sort((a,b)=>a.s-b.s||b.e-a.e); const keep=[]; out.forEach(f=>{if(!keep.some(k=>f.s<k.e&&k.s<f.e)) keep.push(f)});
+  let fixed=s; [...keep].sort((a,b)=>b.s-a.s).forEach(f=>{fixed=fixed.slice(0,f.s)+f.fix+fixed.slice(f.e)});
+  return {list:keep,fixed};
+}
+const errOut=L=>L.map(f=>({original:f.original,fix:f.spell?"(kiểm tra chính tả)":f.fix,criterion:f.criterion,why:f.why}));
+const DESC={
+ TA:{9:"all requirements fully and appropriately satisfied",8:"key features skilfully selected, clearly presented, highlighted and illustrated",7:"key features covered and clearly highlighted",6:"key features adequately highlighted; some inaccurate information in areas of detail",5:"key features not adequately covered; may be inaccurate data",4:"few key features presented; may be irrelevant or inaccurate"},
+ TR:{9:"prompt explored in depth; ideas fully extended and well supported",8:"ideas relevant, well extended and supported",7:"main ideas extended and supported",6:"main ideas relevant but some insufficiently developed or lack clarity",5:"some main ideas limited and not sufficiently developed",4:"main ideas difficult to identify or not relevant"},
+ CC:{9:"followed effortlessly; cohesion rarely attracts attention",8:"followed with ease; logically sequenced",7:"logically organised with clear progression",6:"generally coherent; cohesion within or between sentences may be faulty or mechanical",5:"organisation evident but not wholly logical",4:"not arranged coherently"},
+ LR:{9:"full flexibility and precise use",8:"wide resource used fluently and flexibly for precise meanings",7:"some less common items; awareness of style and collocation",6:"generally adequate; meaning generally clear despite lack of precision",5:"limited but minimally adequate; frequent lapses in appropriacy",4:"limited and inadequate"},
+ GRA:{9:"wide range with full flexibility and control",8:"wide range flexibly and accurately used",7:"variety of complex structures; error-free sentences frequent",6:"mix of simple and complex forms; complex structures less accurate",5:"limited range; complex sentences tend to be faulty",4:"very limited range; errors predominate"}};
+function bandObj(k,b,why){b=clampB(b);return {band:b,descriptor:DESC[k][b],why:why}}
+
+/* ---- ngữ pháp bắt buộc ---- */
+const GDET={
+ ving:/^\s*(\w+ing)\b/i, despite:/^\s*(despite|in spite of)\b/i, however:/\w,\s*however,\s*\w/i, mpc:/,\s*(?!including\b)\w+ing\b/i,
+ pastperf:/\bby (the end of |the age of |age )?\d{2,4}\b[^.]*?\bhad (been )?\w+(ed|en|wn|t|n)\b/i, whereas:/\b(whereas|while)\b/i, with:/\bwith (the )?[\w\s'’–-]{1,40}?\b\w+ing\b/i,
+ istrue:/\bit is true that\b/i, while:/\bwhile I (understand|accept|agree|admit)\b[^.]*\bI\b/i, cond2:/\bif\b[^.]{2,80}?\b(were|was|had|\w+ed|did|could)\b[^.]{0,80}?\bwould\b/i,
+ inspite:/\b(in spite of|despite) (the|these|this|those) [\w\s]*?(mentioned|above|arguments?|drawbacks?|problems?|points?)\b/i, having:/\bhaving (been )?\w+(ed|en|wn|t)\b/i, meaning:/,\s*meaning that\b/i,
+ persp:/\bfrom an? \w+ (perspective|point of view|standpoint)\b/i, likely:/\b(is|are|was|were|be) (more |less |very |highly )?(likely|unlikely) to\b/i};
+const SFDET={recorded:/\b(recorded|registered|saw|experienced|witnessed|generated|produced)\b/i,accounted:/\b(accounted? for|made up|comprised)\b/i,interms:/^\s*in terms of\b/i,rate:/\bthe (rate|share|number|proportion|percentage|amount|level|figure)s? of\b/i,poss:/\b\w+['’]s (share|output|figure|number|proportion|percentage|sales|production|total|workforce|participation)\b/i,there:/^\s*there (was|were)\b/i};
+function gramCheck(g,text,errs){
+  const used=GDET[g.id]?GDET[g.id].test(text):false;
+  const bad=used&&errs.some(e=>e.criterion==="GRA");
+  return {name:g.name,used,correct:used&&!bad,note:used?(bad?"Có dùng cấu trúc này nhưng câu còn lỗi ngữ pháp, xem danh sách lỗi.":"Đã dùng đúng cấu trúc."):"Chưa thấy cấu trúc này trong câu. Dạng cần có: "+g.pattern,example:g.ex};
+}
+function frameCheck(s,text){
+  const used=SFDET[s.id]?SFDET[s.id].test(text):false;
+  return {name:s.name,used,correct:used,note:used?"Đã gọi đối tượng theo đúng khung.":"Chưa dùng khung gọi đối tượng này. Dạng cần có: "+s.pattern,example:s.ex};
+}
+function framesIn(t){return Object.keys(SFDET).filter(k=>SFDET[k].test(t))}
+
+/* ---- Task 1: khoá đối tượng của từng câu luyện ---- */
+const DK={
+ marathon:[{k:"18\\s*[–-]\\s*39|young",s:0,r:[0,4]},{k:"\\b40\\b|older|over-40",s:1,r:[0,4]},{k:"total|overall|participants|runners|people",s:2,r:[0,4]},{k:"18\\s*[–-]\\s*39|young|\\b40\\b|older|both|two (age )?groups"},{k:"\\b40\\b|older",s:1,r:[3,4]}],
+ sports:[{k:"rugby",s:3,r:[0,4]},{k:"tennis",s:2,r:[0,4]},{k:"tennis|rugby"},{k:"badminton"},{k:"basketball"},{k:"rugby"}],
+ emp:[{k:"wom[ae]n|female",s:2,r:[0,8]},{k:"wom[ae]n|female",s:3,r:[0,8]},{k:"\\bm[ae]n\\b|male",s:1,r:[0,2]},{k:"\\bm[ae]n\\b|male",s:0,r:[2,8]},{k:"\\bm[ae]n\\b|wom[ae]n|male|female|both"},{k:"wom[ae]n|female"}],
+ carsales:[{k:"south america",s:0,r:[0,4]},{k:"europe",s:2,r:[0,4]},{k:"north america"},{k:"asia"},{k:"south america|north america"},{k:"south america"}],
+ workforce:[{k:"service",s:0,r:[0,5]},{k:"manufactur",s:1,r:[0,5]},{k:"mining",s:4,r:[0,5]},{k:"construction"},{k:"agricultur",s:2,r:[0,5]},{k:"manufactur|construction"}]};
+function chartSeries(c){
+  if(c.panels) return c.panels[0].series.map(s=>s.data.slice());
+  const rows=c.table.rows; return c.table.head.slice(1).map((h,i)=>rows.map(r=>+String(r[i+1]).replace(/,/g,"")));
+}
+function chartLabels(c){return c.panels?c.panels[0].labels:c.table.rows.map(r=>r[0])}
+function okNumbers(c){
+  const S=chartSeries(c), set=[]; S.forEach(se=>{se.forEach(v=>set.push(v)); for(let i=0;i<se.length;i++)for(let j=i+1;j<se.length;j++){set.push(Math.abs(se[j]-se[i])); if(se[i]) set.push(Math.abs((se[j]-se[i])/se[i]*100)); if(se[j]) set.push(Math.abs((se[i]-se[j])/se[j]*100));}});
+  if(c.table){ const n=S[0].length,last=S[S.length-1]; for(let r=0;r<n;r++) S.slice(0,-1).forEach(se=>{if(last[r]) set.push(se[r]/last[r]*100)}); }
+  return set;
+}
+const RISE=/\b(rose|rise|rises|risen|rising|increas\w*|grew|grow\w*|climb\w*|went up|doubled|surg\w*|soar\w*|upward|jump\w*|expand\w*)\b/i;
+const FALL=/\b(fell|fall\w*|declin\w*|decreas\w*|dropp?\w*|plummet\w*|plung\w*|downward|shr[ai]nk\w*|halved|dwindl\w*|slump\w*)\b/i;
+const STAB=/\b(stable|steady|unchanged|remain\w*|flat|level(l)?ed off|plateau\w*|constant)\b/i;
+const INTERP=new RegExp(RISE.source.slice(2,-2)+"|"+FALL.source.slice(2,-2)+"|"+STAB.source.slice(2,-2)+"|\\b(than|highest|largest|lowest|smallest|most|least|majority|minority|share|overt[oa]ok|exceed\\w*|same|equal|met|cross\\w*|similar|peak\\w*|fluctuat\\w*|consistently|always|throughout|biggest|popular|half|twice|double|significant\\w*|sharp\\w*|gradual\\w*|dramatic\\w*|considerabl\\w*|slight\\w*|reverse|opposite|contrast|compared)\\b","i");
+function numsIn(t,labels){
+  const L=new Set(labels.map(x=>String(x))); const out=[];
+  (String(t).match(/\d[\d,]*(\.\d+)?/g)||[]).forEach(x=>{const v=+x.replace(/,/g,""); if(L.has(x.replace(/,/g,""))) return; if(v>=1900&&v<=2100&&/^\d{4}$/.test(x)) return; out.push({raw:x,v})});
+  return out;
+}
+function gradeT1(ch,dr,c,d,cur,hist){
+  const full=(c+" "+d).replace(/\s+/g," ").trim(), labels=chartLabels(ch), unit=ch.panels?ch.panels[0].unit:"";
+  const di=cur.drill, key=(DK[ch.id]||[])[di]||{k:"."};
+  const F=collectFixes(full,1,{unit}); const errs=errOut(F.list);
+  const notes=[]; let TA=8,CC=7,LR=7,GRA=7; const capT=[];
+  /* đối tượng */
+  const subjOk=new RegExp(key.k,"i").test(full);
+  if(!subjOk){capT.push(5); errs.unshift({original:full.split(" ").slice(0,6).join(" "),fix:"nêu rõ đối tượng: "+dr[0],criterion:"TA",why:"Câu phải nói về đúng đối tượng được giao."}); notes.push("chưa nêu rõ đối tượng của câu luyện")}
+  /* số liệu */
+  const okN=okNumbers(ch), dn=numsIn(d,labels), cn=numsIn(c,labels);
+  let badN=0; [...cn,...dn].forEach(n=>{ if(!okN.some(v=>Math.abs(v-n.v)<=Math.max(2,Math.abs(v)*0.03))){badN++; errs.push({original:n.raw,fix:"đối chiếu lại với biểu đồ",criterion:"TA",why:"Con số này không khớp số liệu nào trên biểu đồ (kể cả chênh lệch, % thay đổi)."})} });
+  if(badN) {capT.push(badN>=2?5:6); notes.push(badN>=2?"nhiều số liệu sai":"có số liệu sai")}
+  if(!dn.length){capT.push(6); notes.push("phần số liệu chưa có con số")}
+  /* mốc thời gian / tuổi */
+  const timeOk=labels.some(l=>new RegExp("\\b"+String(l).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b").test(full))||/\b(over the (whole )?period|throughout|between|from|during|by the end)\b/i.test(full);
+  if(!timeOk){capT.push(6); errs.push({original:full.split(" ").slice(-5).join(" "),fix:"thêm mốc: in / from … to / by + năm",criterion:"TA",why:"Mỗi xu hướng hay số liệu cần rõ năm (hoặc độ tuổi) đi kèm."}); notes.push("thiếu mốc thời gian")}
+  /* nhận xét có diễn giải không */
+  const interp=INTERP.test(c);
+  if(!interp){capT.push(6); notes.push("phần nhận xét chưa diễn giải (xu hướng / so sánh)")}
+  /* đúng xu hướng */
+  if(key.s!=null&&key.r){ const se=chartSeries(ch)[key.s], a=se[key.r[0]], b=se[key.r[1]], ch_=(b-a)/(a||1);
+    const act=ch_>0.08?"rise":ch_<-0.08?"fall":"stable", r=RISE.test(c), f=FALL.test(c), s=STAB.test(c);
+    const wrong=(act==="rise"&&f&&!r)||(act==="fall"&&r&&!f)||(act==="stable"&&(r||f)&&!s&&Math.abs(ch_)<0.04);
+    if(wrong){capT.push(5); errs.push({original:(c.match(act==="rise"?FALL:RISE)||[c.split(" ").slice(0,5).join(" ")])[0],fix:act==="rise"?"rose / increased":act==="fall"?"fell / declined":"remained stable",criterion:"TA",why:"Xu hướng mô tả ngược với biểu đồ ("+a+" → "+b+")."}); notes.push("mô tả sai xu hướng")} }
+  const formulaOk=!cn.length&&!!dn.length&&interp;
+  if(!formulaOk) CC=Math.min(CC,6);
+  /* mạch câu */
+  const nS=sents(full).length; if(nS>1){CC=Math.min(CC,6); notes.push("viết thành "+nS+" câu, bài luyện yêu cầu một câu")}
+  const linkD=/^\s*,?\s*(\w+ing|with|at|from|to|reaching|standing|compared|which|while|whereas|and|before|after|by|rising|falling|accounting|in|of|around|about|nearly|almost|just|only|a|an)\b/i.test(d);
+  if(!linkD&&/^\s*[A-Z]/.test(d)&&!/[.!?]\s*$/.test(c.trim())){CC=Math.min(CC,6); errs.push({original:d.split(" ").slice(0,4).join(" "),fix:", "+low1(d.split(" ").slice(0,4).join(" ")).replace(/^(it|this|they) (was|were|is|are) /i,"standing at ")+" …",criterion:"CC",why:"Phần số liệu nên gắn vào phần nhận xét bằng V-ing / with / at…, không mở thêm một câu đơn."})}
+  else if(linkD&&formulaOk&&/\b(whereas|while|however|despite|compared|in contrast|which)\b|,\s*\w+ing\b/i.test(full)) CC=8;
+  /* từ vựng */
+  const lr=F.list.filter(f=>f.criterion==="LR"), race=lr.some(f=>/xếp hạng/.test(f.why)), formErr=lr.some(f=>/đếm được|million|số ít|danh từ/.test(f.why));
+  if(lr.length===0&&/\b(accounted for|registered|recorded|generated|witnessed|experienced|commenced|stood at|peaked|represented|made up|steadily|sharply|significantly|marginally|substantially|considerably|gradually|dramatically)\b/i.test(full)) LR=8;
+  if(lr.length===1) LR=7; if(lr.length===2) LR=6; if(lr.length>=3) LR=5; if(race||formErr) LR=Math.min(LR,6);
+  /* ngữ pháp */
+  const gr=F.list.filter(f=>f.criterion==="GRA").length+errs.filter(e=>e.criterion==="CC").length*0;
+  if(gr===0&&/,\s*\w+ing\b|\b(whereas|while|which|despite|although|by \d{4}[^.]*had)\b/i.test(full)) GRA=8;
+  if(gr===1) GRA=6; if(gr>=2) GRA=5;
+  /* thói quen gọi đối tượng */
+  const curF=framesIn(full), past=(hist||[]).filter(h=>h.task===1&&h.text).slice(0,12); let habit={found:false};
+  curF.forEach(f=>{const n=past.filter(h=>framesIn(h.text).includes(f)).length; if(n>=3&&!habit.found){habit={found:true,pattern:(SF.find(s=>s.id===f)||{}).name||f,count:n,note:"Bạn dùng lại cách gọi đối tượng này ở nhiều câu gần đây: vốn từ trông hẹp. Thử khung khác.",alternatives:SF.filter(s=>s.id!==f).slice(0,4).map(s=>s.pattern),frames:SF.filter(s=>s.id!==f).slice(0,2).map(s=>s.id)}; LR=Math.min(LR,7)}});
+  if(capT.length) TA=Math.min(TA,...capT); else if(!(dn.length>=2)) TA=7;
+  const g=gById(G1,cur.g), s=sfObj(cur.sf);
+  const grammar=[gramCheck(g,full,errs),frameCheck(s,full)];
+  const repeat=lintText(full,1).map(o=>o.e.id);
+  let improved=endDot(cap1(F.fixed.replace(/\s+/g," ").trim()));
+  const B={TA:bandObj("TA",TA,notes.length?"Còn: "+notes.join("; ")+".":"Đối tượng, số liệu và mốc thời gian đều rõ."+(TA<9?" Lên band cao hơn cần chọn và so sánh số liệu sắc hơn.":"")),
+   CC:bandObj("CC",CC,!formulaOk?"Công thức nhận xét → số liệu chưa đúng nên mạch câu chưa rõ.":CC>=8?"Nhận xét và số liệu nối liền mạch bằng mệnh đề phụ / đối chiếu.":"Nhận xét trước, số liệu sau; nối thêm bằng V-ing hoặc whereas để lên 8."),
+   LR:bandObj("LR",LR,lr.length?lr.length+" lỗi dùng từ / chính tả"+(race?", có ngôn ngữ xếp hạng":"")+".":LR>=8?"Động từ báo cáo chính xác, không lỗi từ.":"Từ đúng; thêm động từ báo cáo chính xác (account for, register…) để lên 8."),
+   GRA:bandObj("GRA",GRA,gr?gr+" lỗi ngữ pháp trong câu.":GRA>=8?"Câu phức, không lỗi.":"Không lỗi; dùng thêm mệnh đề V-ing / whereas để lên 8.")};
+  const verdict=(notes.length?"Câu còn: "+notes.join("; ")+". ":"Câu đúng đối tượng, đúng số liệu và có mốc thời gian. ")+(grammar.every(x=>x.used&&x.correct)?"Đã dùng đủ hai yêu cầu bắt buộc.":"Chưa dùng đủ hai yêu cầu bắt buộc, xem mục ngữ pháp bên dưới.");
+  return {verdict,errors:errs.slice(0,8),improved,bands:B,formula:{ok:formulaOk,note:formulaOk?"Nhận xét đứng trước, chưa đưa số; số liệu theo sau.":(cn.length?"Phần nhận xét đã có số; đưa số sang ô số liệu.":!dn.length?"Ô số liệu chưa có con số.":"Phần nhận xét mới lặp lại số, chưa diễn giải xu hướng / so sánh.")},grammar,habit,repeat,logic:""};
+}
+
+/* ---- Task 2 ---- */
+const GENERIC=/^(people|everyone|someone|somebody|they|individuals?|persons?|humans?|society|everybody|others)$/i;
+const ROLES=/\b(students?|pupils?|learners?|workers?|employees?|staff|parents?|child(ren)?|kids?|teenagers?|youngsters?|young people|adults?|the elderly|elderly|older people|retirees?|graduates?|teachers?|lecturers?|doctors?|nurses?|patients?|companies|company|businesses|business owners?|firms?|employers?|managers?|governments?|authorities|police|customers?|consumers?|shoppers?|users?|drivers?|commuters?|residents?|citizens?|locals?|tourists?|visitors?|travell?ers?|families|family|farmers?|engineers?|hackers?|banks?|advertisers?|influencers?|celebrities|fathers?|mothers?|women|men|criminals?|offenders?|immigrants?|scientists?|researchers?|athletes?|players?|investors?|landlords?|tenants?|robots?|machines?|developers?|journalists?|artists?|musicians?|cashiers?|salespeople|sales staff|agents?|universit(y|ies)|schools?|colleges?|cities|villagers?|communities|community)\b/i;
+const ABSTRACT=/\b(improve[sd]?|improving|develop(s|ed|ing)?|benefit(s|ed|ing)?|affect(s|ed|ing)?|impact(s|ed|ing)?|influence[sd]?|enhance[sd]?|boost(s|ed|ing)?|help(s|ed|ing)?|contribute[sd]?|promote[sd]?|support(s|ed|ing)?|make[s]? .* better)\b/i;
+const CHANGE=/\b(ris(e|es|ing)|rose|fall(s|ing)?|fell|increas\w*|decreas\w*|more|less|fewer|lose|loses|lost|gain\w*|save[sd]?|saving|spend\w*|spent|earn\w*|find|found|become[s]?|became|start\w*|stop\w*|leave[s]?|left|double[sd]?|half|faster|cheaper|higher|lower|number|%|\d|within|after|longer|shorter|quit\w*|drop\w*|grow\w*|grew|reach\w*|cut\w*|pay\w*|paid|move[sd]?|hire[sd]?|fire[sd]?|join\w*|buy\w*|bought|sell\w*|sold|use[sd]?|using|stay\w*|go(es)?|went|get(s)?|got|can|able)\b/i;
+const TIMEW=/\b(within|after|over|by|in \d+|years?|months?|weeks?|days?|soon|immediately|eventually|later|gradually|long[- ]term|short[- ]term|overnight|quickly|instantly|decade)\b/i;
+const EVAL=/\b(positive|negative|beneficial|detrimental|outweigh\w*|advantages?|disadvantages?|benefits?|drawbacks?|agree|disagree|better|worse|good|bad|harmful|important|essential|necessary|successful|success|solution|solve|tackle|cause[sd]?|reason|effects?|problems?|threat|risk|valuable|useful)\b/i;
+function qKeys(p){const k=cwords(p).filter(w=>!/^(people|think|believe|agree|disagree|extent|discuss|views|opinion|give|your|own|both|what|reasons?|positive|negative|development|advantages|disadvantages|outweigh|some|others|other|today|nowadays|many|more|most|this|these|statement|trend|think|thinks|whether|would|always|while|choose)$/.test(w));return [...new Set(k)]}
+function hitKeys(p,t){const S=stems(t);return qKeys(p).filter(w=>S.has(stem(w)))}
+function stripLink(t){return String(t||"").trim().replace(/^(this is because|in other words|as a result|this means that|ultimately|therefore|consequently|in practice,? this means that|for example|for instance|admittedly|this is why i believe that|this is why)\s*,?\s*/i,"")}
+const LINKERS={mech:/^(this is because|in other words|in practice|because|this means that people)\b/i,near:/^(as a result|this means that|consequently|therefore|so|in turn|over time)\b/i,fin:/^(ultimately|therefore|thus|hence|in the end|as a result)\b/i};
+function withLinker(t,kind){const s=String(t||"").trim(); if(!s) return s; if(LINKERS[kind].test(s)) return endDot(cap1(s)); const L={mech:"This is because ",near:"As a result, ",fin:"Ultimately, "}[kind]; return endDot(L+low1(s))}
+function lintBands(text){
+  const F=collectFixes(text,2), lr=F.list.filter(f=>f.criterion==="LR").length, gr=F.list.filter(f=>f.criterion==="GRA").length, n=Math.max(nW(text),20);
+  const dl=lr/n*100, dg=gr/n*100;
+  const LR=dl>8?5:dl>4||lr>=4?6:7, GRA=dg>8?5:dg>4||gr>=4?6:(gr===0&&/\b(which|because|although|while|whereas|if|unless|when)\b|,\s*\w+ing\b/i.test(text)?8:7);
+  return {F,LR,GRA,lr,gr};
+}
+function thesisCheck(P,t){
+  const q=qType(P.p), x=String(t||"").trim(), miss=[];
+  const pos=/\b(I (completely |strongly |partly |totally |firmly |fully |largely |do not |don't )?(agree|disagree|believe|think|would argue|support|oppose)|in my (opinion|view)|it seems to me|this is (a |an )?(largely |mainly |mostly )?(positive|negative)|(benefits?|advantages?|drawbacks?|disadvantages?) (clearly |far )?(outweigh|are greater))/i.test(x);
+  if(!pos) miss.push("chưa nêu rõ quan điểm (I believe / I agree / this is a positive development…)");
+  const need={discuss:[/\b(while|although|whereas|despite|some people|others|both)\b/i,"chưa nhắc cả hai quan điểm"],outweigh:[/\b(outweigh|benefits?|advantages?|drawbacks?|disadvantages?)\b/i,"chưa trả lời lợi có hơn hại không"],posneg:[/\b(positive|negative|beneficial|detrimental|good|bad)\b/i,"chưa nói tích cực hay tiêu cực"],twopart:[/\b(and|;)\b[^.]*\b(positive|negative|important|because|good|bad)\b/i,"chưa trả lời đủ cả hai câu hỏi của đề"],cause_adv:[/\b(because|due to|reason|caused?)\b[^.]*\b(outweigh|benefits?|advantages?|drawbacks?|disadvantages?)\b|\b(outweigh|benefits?|drawbacks?)\b[^.]*\b(because|due to|reason)\b/i,"chưa trả lời cả nguyên nhân lẫn lợi/hại"],problem:[/\b(because|due to|reason|caused?|problems?|effects?)\b[^.]*\b(solutions?|solve|tackle|address|should|can be|measures?|steps?)\b|\b(solutions?|tackle|measures?)\b/i,"chưa nêu cả vấn đề và giải pháp"],opinion:[/./,""]}[q];
+  if(need&&!need[0].test(x)) miss.push(need[1]);
+  if(nW(x)<12||!/\b(that|because|since|as|while|although|which)\b|,/.test(x)) miss.push("thesis quá ngắn: nói rõ bài sẽ chứng minh điều gì, không chỉ “tôi đồng ý”");
+  const keys=hitKeys(P.p,x); if(keys.length<2) miss.push("chưa bám từ khoá của đề");
+  return {q,miss,pos,keys};
+}
+function gradeThesis(P,t){
+  const T=thesisCheck(P,t), L=lintBands(t);
+  const TR=!T.pos?5:T.miss.length>=2?6:T.miss.length===1?6:7, CC=/\b(while|although|whereas)\b/i.test(t)&&nW(t)<=40?8:7;
+  const fixed=endDot(cap1(L.F.fixed.trim()));
+  const note=(T.miss.length?"Còn: "+T.miss.join("; ")+".":"Quan điểm rõ, trả lời đủ các vế của đề.")+(T.miss.length?" Khung câu gợi ý: "+FW_INTRO[T.q][1]:"");
+  return {ok:!T.miss.length,note,improved:fixed!==endDot(cap1(String(t).trim()))?fixed:"",bands:{TR:bandObj("TR",TR,T.miss.length?T.miss[0]+".":"Quan điểm rõ và bám đề; lên 8 khi thesis nói rõ hướng lập luận của cả bài."),CC:bandObj("CC",CC,CC>=8?"Thesis gọn, có vế nhượng bộ rõ.":"Rõ ý; thêm vế While I understand that… để nhấn quan điểm."),LR:bandObj("LR",L.LR,L.lr?L.lr+" lỗi dùng từ / chính tả.":"Từ dùng đúng."),GRA:bandObj("GRA",L.GRA,L.gr?L.gr+" lỗi ngữ pháp.":"Không lỗi ngữ pháp.")}};
+}
+function chainCheck(list){
+  const P=PROMPTS[pIdx]; const T=thesisCheck(P,st.thesis||"");
+  const bodies=list.map(bi=>{
+    const b=st.bodies[bi], C=b.chain.map(x=>String(x||"").trim()), L=C.length, links=[];
+    for(let i=1;i<L;i++){
+      const from=C[i-1], to=C[i]; let status="ok",kind="",issue="";
+      if(!to){status="gap";kind="missing";issue="Ô này đang trống."}
+      else{
+        if(i===1){ const who=ROLES.test(to)||/\b[A-Z][a-z]{2,}/.test(to.replace(/^\w+/,"")); const words=wlist(stripLink(to)).map(w=>w.toLowerCase()); const onlyGeneric=!who;
+          const realAct=words.some(w=>!STOPW.has(w)&&!ABSTRACT.test(w)&&/[a-z]{3,}/.test(w)&&!GENERIC.test(w)) && !(ABSTRACT.test(to)&&!CHANGE.test(to)&&words.length<9);
+          if(onlyGeneric){status="gap";kind="vague";issue="Thiếu AI: nêu một nhóm cụ thể (vd: new sales staff, university students), không chỉ “people”."}
+          else if(!realAct){status="gap";kind="vague";issue="Thiếu hành động thực tế: họ làm gì nhìn thấy được, không chỉ improve / develop / benefit."}
+        } else if(i<L-1){ if(!CHANGE.test(stripLink(to))||(ABSTRACT.test(to)&&!/\d|more|less|fewer|faster|cheaper|higher|lower|save|lose|earn|spend/i.test(to))){status="gap";kind="vague";issue="Thiếu thay đổi nhìn thấy được: điều gì thay đổi, ở ai, sau bao lâu?"} }
+        if(status==="ok"){ const sh=i===1?["(cơ chế)"]:shared(C.slice(0,i).join(" "),to), ref=/^\s*(this is because|in other words|as a result|this means|ultimately|therefore|consequently|in practice)?\s*,?\s*(this|these|that|such|they|it|their|its|those)\b/i.test(to);
+          if(!sh.length&&!ref){status="gap";kind="missing";issue="Hai ô không có ý nào chung: người đọc phải tự đoán bước ở giữa. Bấm “+ thêm mắt xích” và viết bước nối."}
+          const indiv=/\b(student|worker|employee|person|individual|child|parent|customer|user|teenager|graduate)s?\b/i.test(from), soc=/\b(society|country|nation|economy|world|whole population|the public)\b/i.test(to), spread=/\b(more and more|many|widespread|spread|as a whole|millions|thousands|most|across)\b/i.test(to);
+          if(status==="ok"&&indiv&&soc&&!spread){status="gap";kind="missing";issue="Nhảy từ một nhóm nhỏ lên cả xã hội: thiếu bước lan toả (nhiều người như vậy thì cả xã hội thay đổi thế nào)."}
+          if(status==="ok"&&/\b(may|might|could)\b/i.test(from)&&/\b(will|definitely|always|certainly)\b/i.test(to)){status="gap";kind="missing";issue="Ô trên chỉ là “may/might”, ô này lại khẳng định chắc chắn: thiếu bước giải thích vì sao khả năng đó xảy ra."}
+        }
+      }
+      links.push({from:String.fromCharCode(64+i),to:String.fromCharCode(65+i),status,kind,issue,suggested_link:""});
+    }
+    const last=C[L-1]||"", keys=hitKeys(P.p,last), answers=!!last&&(keys.length>=1||EVAL.test(last));
+    const ex=String(b.ex||"").trim(), con=String(b.con||"").trim(), end=String(b.end||"").trim();
+    const nt=[];
+    if(!answers) nt.push("Ô cuối chưa quay về câu hỏi của đề: dùng lại từ khoá của đề ("+qKeys(P.p).slice(0,4).join(", ")+").");
+    if(ex){ const sh=shared(C.slice(1,-1).join(" "),ex); nt.push(sh.length?"Ví dụ đi lại được chuỗi (chung: "+sh.slice(0,3).join(", ")+").":"Ví dụ chưa đi lại chuỗi Cơ chế → Hệ quả: dùng lại đúng nhóm người và hành động ở trên."); } else nt.push("Chưa có ví dụ; phần sửa gợi ý cách viết.");
+    if(con&&!/\bhowever\b/i.test(con)) nt.push("Ô nhượng bộ cần “However…” kèm lí do lật lại.");
+    if(end){ const newW=cwords(end).filter(w=>!stems(C.join(" ")+" "+P.p).has(stem(w))); if(newW.length>3) nt.push("Câu chốt đang thêm ý mới ("+newW.slice(0,3).join(", ")+"): chỉ quay về luận điểm A."); }
+    const gaps=links.filter(l=>l.status==="gap").length, leaps=links.filter(l=>l.kind==="missing").length;
+    let TR=answers&&!gaps?(ex&&shared(C.slice(1,-1).join(" "),ex).length?8:7):!answers&&gaps>=2?5:6; if(gaps>=3) TR=Math.min(TR,5);
+    const CC=leaps>=3?5:leaps>=1?6:7; const LB=lintBands(C.join(". ")+". "+ex+" "+con+" "+end);
+    const fixed=[]; C.forEach((t,i)=>{ const role=i===0?"A · Topic sentence":i===L-1?String.fromCharCode(65+i)+" · Hệ quả cuối":i===1?"B · Cơ chế":String.fromCharCode(65+i)+" · Hệ quả gần";
+      const kind=i===0?null:i===L-1?"fin":i===1?"mech":"near"; let txt=kind?withLinker(t,kind):endDot(cap1(t)); const F=collectFixes(txt,2); txt=F.fixed;
+      const lk=links[i-1]; const why=(lk&&lk.status==="gap"?lk.issue+" ":"")+(F.list.length?F.list.map(f=>f.why).slice(0,2).join(" "):"");
+      fixed.push({slot:String.fromCharCode(65+i),label:role,text:txt,source:txt===String(t).trim()?"kept":"fixed",why:why.trim()}); });
+    fixed.push({slot:"Ví dụ",label:"Ví dụ",text:ex?endDot(cap1(collectFixes(/^for (example|instance)/i.test(ex)?ex:"For example, "+low1(ex),2).fixed)):"(Gợi ý) For example, + một người hoặc tình huống cụ thể đi lại đúng chuỗi: "+stripLink(C[1]||"").replace(/[.!?]+$/,"").split(" ").slice(0,8).join(" ")+" …",source:ex?"kept":"added"});
+    if(con) fixed.push({slot:"Tuỳ chọn",label:"Tuỳ chọn",text:endDot(cap1(collectFixes(con,2).fixed)),source:"kept"});
+    fixed.push({slot:"Chốt",label:"Chốt",text:end?endDot(cap1(collectFixes(end,2).fixed)):"This is why I believe that "+low1(stripLink(C[0]).replace(/[.!?]+$/,""))+".",source:end?"kept":"added"});
+    return {links,answers_question:answers,note:nt.join(" "),fixed,bands:{TR:bandObj("TR",TR,!answers?"Chuỗi chưa chạm tới câu hỏi của đề.":gaps?gaps+" chỗ nhảy cóc / chưa cụ thể.":"Một ý, đi tới hệ quả trả lời đề."),CC:bandObj("CC",CC,leaps?leaps+" chỗ thiếu mắt xích nối giữa hai ô.":"Các ô nối nhau, không nhảy cóc."),LR:bandObj("LR",LB.LR,LB.lr?LB.lr+" lỗi dùng từ / chính tả.":"Từ dùng đúng (ghi chú dạng nháp không bị trừ)."),GRA:bandObj("GRA",LB.GRA,LB.gr?LB.gr+" lỗi ngữ pháp.":"Không lỗi ngữ pháp đáng kể.")}};
+  });
+  return {thesis:st.thesis.trim()?(T.miss.length?"Thesis còn: "+T.miss.join("; ")+".":"Thesis rõ quan điểm và trả lời đủ đề."):"Chưa có thesis.",bodies};
+}
+function quoteRole(role,text,prev,first,P){
+  const t=String(text||""), body=stripLink(t), A=stripLink(first||"");
+  const who=(body.match(ROLES)||[])[0]||(body.replace(/^\S+\s*/,"").match(/\b[A-Z][a-z]{2,}(?: [A-Z][a-z]+)*/)||[])[0]||"";
+  const verbPart=who?body.slice(body.toLowerCase().indexOf(who.toLowerCase())+who.length).trim().split(/[,.;]/)[0]:body.split(/[,.;]/)[0];
+  const sh=prev?shared(prev,t).slice(0,3).join(", "):"";
+  const chg=(body.match(CHANGE)||[])[0]?body.split(/[,.;]/).find(x=>CHANGE.test(x))||"":"", tim=(body.match(new RegExp("[^,.;]*"+TIMEW.source+"[^,.;]*","i"))||[""])[0].trim();
+  const qa={"Ý duy nhất là gì?":body.split(/[,;]/)[0],"Người đọc sẽ hỏi “tại sao” điều gì?":body.replace(/[.!?]+$/,""),
+   "Nối từ A (cụm ở ô trên)?":sh,"Ai?":who,"Làm gì trong thực tế?":verbPart,"Nếu bạn là họ, bạn làm / cảm thấy gì?":verbPart,
+   "Cơ chế (ô trên) là gì?":stripLink(prev||"").split(/[,.;]/)[0],"Thay đổi điều gì?":chg.trim(),"Ở ai?":who,"Sau bao lâu?":tim,
+   "Nối từ hệ quả gần nào (ô trên)?":sh,"Từ khoá của đề được dùng lại?":hitKeys(P.p,t).join(", "),"Trả lời câu hỏi đề thế nào?":(t.match(new RegExp("[^,.;]*"+EVAL.source+"[^,.;]*","i"))||[""])[0].trim(),
+   "Ai cụ thể?":who,"Đi qua Cơ chế thế nào?":sh,"Đi qua Hệ quả thế nào?":sh,
+   "Thừa nhận giới hạn gì?":(t.match(/admittedly,?\s*([^.]*?)(?:\.|however|$)/i)||["",""])[1].trim(),"Lật lại bằng lí do gì?":(t.match(/however,?\s*([^.]*)/i)||["",""])[1].trim(),
+   "Quay về A bằng cụm nào?":shared(A,t).slice(0,4).join(", "),
+   "Trả lời đủ mọi vế của đề chưa?":hitKeys(P.p,t).join(", "),"Quan điểm cả bài là gì?":(t.match(/\b(I (?:\w+ )?(?:believe|agree|disagree|think|argue)[^.]*|in my (?:opinion|view)[^.]*)/i)||[""])[0]};
+  return (slotQs(role)||[]).map(q=>({q,a:qa[q]||""}));
+}
+function explainLocal(k){
+  const slots=partSlots(k)||[], P=PROMPTS[pIdx];
+  const own=k==="thesis"?st.thesis:(()=>{const b=st.bodies[+k.slice(1)];return b.chain.join(" ")+" "+(b.ex||"")+" "+(b.con||"")+" "+(b.end||"")})();
+  const ownS=stems(own); let first="";
+  return {items:slots.map((s,i)=>{ const role=k==="thesis"?"Thesis":/topic|^a\b/i.test(s.label)?"A":/cơ chế/i.test(s.label)?"Cơ chế":/hệ quả gần/i.test(s.label)?"Hệ quả gần":/hệ quả cuối/i.test(s.label)?"Hệ quả cuối":/ví dụ/i.test(s.label)?"Ví dụ":/tuỳ chọn|tùy chọn/i.test(s.label)?"Tuỳ chọn":/chốt/i.test(s.label)?"Chốt":s.label;
+    if(i===0) first=s.text; const prev=i?slots[i-1].text:"";
+    const checks=quoteRole(role,s.text,prev,first,P).map(c=>({q:c.q,a:c.a,added:!!c.a&&cwords(c.a).some(w=>!ownS.has(stem(w)))}));
+    return {slot:role,checks}; })};
+}
+const BODYSLOTS=[["A",null],["Cơ chế",/^(this is because|in other words|in practice|because)\b/i],["Hệ quả gần",/^(as a result|this means that|consequently|in turn|over time)\b/i],["Hệ quả cuối",/^(ultimately|therefore|thus|hence|in the end)\b/i],["Ví dụ",/^(for example|for instance)\b/i],["Tuỳ chọn",/^(admittedly|it is true that|of course)\b/i],["Chốt",/^(this is why|that is why|for these reasons|in short)\b/i]];
+function gradeEssay(text){
+  const P=PROMPTS[pIdx], paras=text.split(/\n\s*\n|\n/).map(x=>x.trim()).filter(x=>nW(x)>3);
+  const errs=[], slots=[]; let missEx=false,missFin=false,orderBad=false,leaps=0;
+  const L=lintBands(text); errOut(L.F.list).slice(0,6).forEach(e=>errs.push(e));
+  const bodyParas=paras.filter(p=>nW(p)>=25&&!/^(in conclusion|to conclude|to sum up)/i.test(p)&&!(paras.length>=3&&p===paras[0]));
+  const intro=paras.length>=3?paras[0]:"", concl=paras.length>=3&&/^(in conclusion|to conclude|to sum up)/i.test(paras[paras.length-1])?paras[paras.length-1]:"";
+  if(intro) slots.push({slot:"Intro",para:0,text:collectFixes(intro,2).fixed,source:collectFixes(intro,2).list.length?"fixed":"kept"});
+  (bodyParas.length?bodyParas:[text]).forEach((p,pi)=>{
+    const S=sents(p), got={}; let lastIdx=0;
+    S.forEach((s,si)=>{ let idx=si===0?0:BODYSLOTS.findIndex(([n,re])=>re&&re.test(s.trim())); if(idx<0) return; if(idx<lastIdx&&idx!==5) orderBad=true; lastIdx=Math.max(lastIdx,idx); if(!got[idx]) got[idx]=s; });
+    for(let i=1;i<S.length;i++){ if(/^(this is because|in other words|in practice|for example|for instance|admittedly|this is why)\b/i.test(S[i].trim())) continue; const sh=shared(S.slice(0,i).join(" "),S[i]), ref=/^\s*(\w+,\s*)?(this|these|that|such|they|it|their|its|those|he|she|his|her)\b/i.test(S[i].replace(/^(this is because|as a result|ultimately|therefore|for example|consequently|in other words|this means that)\s*,?\s*/i,"")); if(!sh.length&&!ref&&nW(S[i])>5){leaps++; if(leaps<=2) errs.push({original:S[i].split(" ").slice(0,8).join(" "),fix:"thêm bước nối với câu trước",criterion:"TR",why:"Câu này không nối gì với câu trước: người đọc phải tự đoán bước ở giữa (nhảy cóc)."})} }
+    const plan=st.bodies[pi]||{chain:[]}, C=plan.chain||[];
+    BODYSLOTS.forEach(([name],i)=>{
+      if(got[i]!=null){ const F=collectFixes(got[i],2); slots.push({slot:name,para:pi+1,text:F.fixed,source:F.list.length?"fixed":"kept"}); return; }
+      const planText=i===0?C[0]:i===1?C[1]:i===2?C[2]:i===3?C[C.length-1]:i===4?plan.ex:i===5?plan.con:plan.end;
+      if(i===5&&!planText) return;
+      if(i===1||i===3||i===4){ if(i===4) missEx=true; if(i===3) missFin=true; errs.push({original:(S[S.length-1]||p).split(" ").slice(0,8).join(" "),fix:i===1?"This is because …":i===3?"Ultimately, …":"For example, …",criterion:i===4||i===3?"TR":"CC",why:"Đoạn "+(pi+1)+" thiếu ô "+name+"."}); }
+      if(planText&&String(planText).trim()){ const kind=i===1?"mech":i===2?"near":i===3?"fin":null; let tx=kind?withLinker(planText,kind):endDot(cap1(planText)); if(i===4&&!/^for (example|instance)/i.test(tx)) tx="For example, "+low1(tx); slots.push({slot:name,para:pi+1,text:collectFixes(tx,2).fixed,source:"from_plan"}); }
+      else if(i===6&&got[0]) slots.push({slot:name,para:pi+1,text:"This is why I believe that "+low1(stripLink(got[0]).replace(/[.!?]+$/,""))+".",source:"added"});
+    });
+  });
+  if(concl) slots.push({slot:"Conclusion",para:0,text:collectFixes(concl,2).fixed,source:collectFixes(concl,2).list.length?"fixed":"kept"});
+  if(orderBad) errs.push({original:"(thứ tự các ô)",fix:"A → Cơ chế → Hệ quả gần → Hệ quả cuối → Ví dụ → Chốt",criterion:"CC",why:"Các ô trong đoạn đang sai thứ tự."});
+  const keys=hitKeys(P.p,text), answers=keys.length>=2;
+  if(!answers) errs.push({original:text.split(" ").slice(0,8).join(" "),fix:"dùng lại từ khoá của đề",criterion:"TR",why:"Đoạn chưa bám từ khoá của đề nên chưa rõ đang trả lời câu hỏi."});
+  let TR=7; if(missFin||missEx||!answers||leaps>=2) TR=6; if((missFin&&missEx)||leaps>=4) TR=5;
+  if(TR===7&&leaps===0&&nW(text)>=120&&!orderBad) TR=8;
+  let CC=7; if(orderBad||leaps>=1) CC=6; if(leaps>=3) CC=5;
+  const reused=(prog.cur2&&prog.cur2.g?prog.cur2.g:[]).map(id=>gramCheck(gById(G2,id),text,errOut(L.F.list)));
+  const improved=[]; let lastPara=-1; slots.forEach(s=>{ if(s.para!==lastPara&&improved.length) improved.push("\n\n"); else if(improved.length) improved.push(" "); improved.push(s.text); lastPara=s.para; });
+  const verdict=(answers?"Đoạn văn bám đề.":"Đoạn văn chưa bám rõ câu hỏi của đề.")+(leaps?" Có "+leaps+" chỗ câu sau không nối với câu trước.":" Các câu nối nhau mạch lạc.")+(missEx||missFin?" Còn thiếu ô bắt buộc (ví dụ / hệ quả cuối).":"")+" Bản sửa bên dưới ghép lại theo khung, lấy từ chính bài và dàn ý của bạn.";
+  return {verdict,errors:errs.slice(0,8),slots,improved:improved.join(""),grammar:reused,repeat:lintText(text,2).map(o=>o.e.id),
+    bands:{TR:bandObj("TR",TR,TR>=8?"Một ý, đi tới cùng, đủ các ô.":(missFin||missEx)?"Thiếu hệ quả cuối hoặc ví dụ nên ý chưa được phát triển trọn.":leaps?"Có chỗ nhảy cóc giữa các câu.":"Ý rõ và bám đề; viết dài hơn, chi tiết hơn để lên 8."),CC:bandObj("CC",CC,orderBad?"Các ô sai thứ tự.":leaps?"Một số câu không nối với câu trước.":"Mạch lạc, câu sau nối câu trước."),LR:bandObj("LR",L.LR,L.lr?L.lr+" lỗi dùng từ / chính tả.":"Dùng từ đúng."),GRA:bandObj("GRA",L.GRA,L.gr?L.gr+" lỗi ngữ pháp.":"Không lỗi ngữ pháp đáng kể.")}};
+}
+async function runLocal(fn,statusEl,btn){
+  btn.disabled=true; statusEl.className="status"; statusEl.textContent="Đang chấm…";
+  try{ await loadDict(); const r=fn(); statusEl.textContent=""; return r; }
+  catch(e){ console.error(e); statusEl.className="status err"; statusEl.textContent="Máy chấm gặp lỗi, thử bấm lại."; return null; }
+  finally{ btn.disabled=false; }
+}
+loadDict();
+
+const JSON_SPEC=`Return ONLY one JSON object, no prose, with exactly these fields:
+{"verdict": "2-3 sentence overall comment in Vietnamese",
+ "errors": [{"original": "exact words copied from the student's text", "fix": "corrected/upgraded wording in English, max 8 words", "criterion": "TA|TR|CC|LR|GRA", "why": "Vietnamese explanation, 1-2 sentences"}],
+ "improved": "the upgraded version in English: keep the student's own ideas, structure, examples and correct wording, and change only what is needed to reach band 9 (follow any build rules given above; clear, natural style as in SIMON)",
+ "bands": {"<TA or TR>": {"band": number, "descriptor": "short phrase quoted from the descriptors that decided the band", "why": "Vietnamese reason incl. why not one band higher"}, "CC": {...}, "LR": {...}, "GRA": {...}},
+ "logic": "Vietnamese explanation of why the improved version is logically sound, step by step"}
+Keep the whole JSON compact: at most 6 entries in "errors"; every "why"/"note" at most 30 words; "logic" at most 70 words; output valid JSON only (double quotes, no trailing commas, no comments).
+Rules for "errors":
+- List ONLY real mistakes: wrong grammar, wrong word or collocation, inaccurate data, unclear or illogical meaning, wrong register (e.g. ranking/racing language in Task 1), a missing logical step, or a missing required element. If a word or phrase is already correct and natural, do NOT list it and do NOT swap it for a synonym (e.g. "increased" -> "rose" is not a correction).
+- Correct as close to the student's own words as possible: change the fewest words needed, keep their structure and vocabulary, and copy "original" exactly from their text.
+- Ignore spacing, line breaks and capitalisation slips caused by typing; never report extra spaces as an error.
+- If the text has no real mistakes, return an empty "errors" array.
+- "improved" may go beyond the minimal fixes to show band 9, but it must stay recognisably the student's sentence.
+Rules for bands: grade the student's ORIGINAL text at its true level, not harsher because you can imagine a better version and not more lenient to be kind. Bands are whole numbers 4-9 (half bands allowed only for an overall). The chart values are themselves estimates read from the image, so a figure within about 2 units of the given value (or rounded with "about/around/almost/nearly") is accurate, not an error. Grade like a real examiner: holistic best fit, not rigid; approximate figures written with "around/about/roughly" are acceptable within about one unit; do not penalise a correct idea just because you would argue it differently.`;
+
+function renderResult(r,el,first){
+  if(!r||typeof r!=="object"){el.innerHTML="";return}
+  if(first==="TA"&&typeof r.improved==="string"){const m=r.improved.trim().match(/^[\s\S]*?[.!?](?=\s+[A-Z"“(])/); if(m) r.improved=m[0].trim();}
+  const errs=Array.isArray(r.errors)?r.errors:[];
+  const bands=r.bands&&typeof r.bands==="object"?r.bands:{};
+  const order=[first,"CC","LR","GRA"];
+  el.innerHTML=`
+   ${r.verdict?`<div class="verdict">${esc(r.verdict)}</div>`:""}
+   ${r.grammar?(Array.isArray(r.grammar)?r.grammar:[r.grammar]).map(g=>`<div class="verdict" style="background:${g.used&&g.correct?"var(--green-soft)":"var(--red-soft)"}"><b>Ngữ pháp bắt buộc · ${esc(g.name)}:</b> ${g.used?(g.correct?"dùng đúng.":"có dùng nhưng sai."):"chưa dùng."} ${esc(g.note||"")}${g.example?`<br><span class="small">Câu đúng: <i>${esc(g.example)}</i></span>`:""}</div>`).join(""):""}
+   ${r.habit&&r.habit.found?`<div class="verdict" style="background:var(--amber-soft)"><b>Thói quen lặp lại:</b> <i>${esc(r.habit.pattern||"")}</i>${r.habit.count?` (đã gặp trong ${esc(r.habit.count)} bài trước)`:""}. ${esc(r.habit.note||"")}${Array.isArray(r.habit.alternatives)&&r.habit.alternatives.length?`<br><span class="small">Cách gọi khác: ${r.habit.alternatives.map(a=>`<i>${esc(a)}</i>`).join(" · ")}</span>`:""}</div>`:""}
+   ${Array.isArray(r.repeat)&&r.repeat.filter(errById).length?`<div class="verdict" style="background:var(--red-soft)"><b>Tái phạm lỗi cũ:</b> ${r.repeat.filter(errById).map(id=>esc(errById(id).n)).join(" · ")}. Xem lại mục “Lỗi hay mắc” ở tab Tiến độ.</div>`:""}
+   ${r.formula?`<div class="verdict" style="background:${r.formula.ok?"var(--green-soft)":"var(--red-soft)"}"><b>Công thức nhận xét → số liệu:</b> ${r.formula.ok?"đúng thứ tự.":"chưa đúng."} ${esc(r.formula.note||"")}</div>`:""}
+   <div><h3 style="margin-bottom:8px">Lỗi và cách sửa (${errs.length})</h3>
+   <ul class="err-list">${errs.map(e=>`<li><span class="crit">${esc(e.criterion)}</span><div><span class="orig">${esc(e.original)}</span> → <span class="fix">${esc(e.fix)}</span></div><span class="small">${esc(e.why)}</span></li>`).join("")||`<li class="small">Không có lỗi đáng kể.</li>`}</ul></div>
+   ${Array.isArray(r.slots)&&r.slots.length?`<div><h3 style="margin-bottom:8px">Bản nâng cấp theo khung</h3><ul class="slotlist">${r.slots.map(s=>{const src={kept:["Giữ nguyên","var(--green)"],fixed:["Sửa lỗi","var(--accent)"],from_plan:["Lấy từ dàn ý của bạn","var(--amber)"],added:["Thêm mới","var(--red)"]}[s.source]||["",""];return `<li><span class="crit">${esc((s.para?"Đ"+s.para+" · ":"")+s.slot)}</span><div>${esc(s.text)}${src[0]?` <span class="srcb" style="color:${src[1]};border-color:${src[1]}">${src[0]}</span>`:""}</div></li>`}).join("")}</ul><p class="small" style="margin:6px 0 0">Ô nào “Thêm mới” là chỗ bài và dàn ý của bạn đều chưa có.</p></div>`:(r.improved?`<div><h3 style="margin-bottom:8px">Bản nâng cấp</h3><p class="improved">${esc(r.improved)}</p></div>`:"")}
+   <div><h3 style="margin-bottom:8px">Chấm theo band descriptors</h3><div class="bands">${order.map(k=>{const b=bands[k]||bands[k==="TA"?"TR":k==="TR"?"TA":k];if(!b)return"";return `<div class="band"><span class="meta">${k}</span><span class="n">${esc(b.band)}</span>${b.descriptor?`<q>${esc(b.descriptor)}</q>`:""}<p>${esc(b.why)}</p></div>`}).join("")}</div></div>
+   ${r.logic?`<div><h3 style="margin-bottom:8px">Vì sao logic này hợp lý</h3><p style="margin:0">${esc(r.logic)}</p></div>`:""}`;
+}
+
+$("#grade1").onclick=async()=>{
+  const c=$("#cmt").value.replace(/\s+/g," ").trim(), d=$("#dat").value.replace(/\s+/g," ").trim();
+  if(!c||!d){$("#st1").className="status err";$("#st1").textContent="Điền đủ cả hai ô: nhận xét và số liệu.";return}
+  const cu=cur1(); if(!cu) return; const ch=cu.c, dr=cu.d;
+  if(!prog.cur1.submitted){ if(prog.cur1.started&&Date.now()>prog.cur1.deadline){timeout1();return} prog.cur1.submitted=true; saveProg(); stopTimer(); lock1(true); $("#timer1").textContent="Đã nộp"; $("#tbar").style.width="0%"; }
+const r=await runLocal(()=>gradeT1(ch,dr,c,d,prog.cur1,prog.history),$("#st1"),$("#grade1"));
+  if(r&&prog.cur1){ countRepeats(r); renderResult(r,$("#out1"),"TA"); prog.cur1.graded=r; prog.cur1.pass=passed(r,"TA")&&gramPass(r); if(r.habit&&r.habit.found){const ids=[...(Array.isArray(r.habit.frames)?r.habit.frames:[]),...(Array.isArray(r.habit.alternatives)?r.habit.alternatives.map(frameFromText):[])].filter(id=>id&&SF.some(s=>s.id===id)); if(ids.length) prog.habitFrames=[...new Set(ids)];} saveProg(); showFinish1(); $("#grade1").hidden=true; }
+};
+
+function chainText(){
+  return st.bodies.map((b,bi)=>bodyText(b,bi)).join("\n");
+}
+$("#checkChain").onclick=async()=>{
+  const filled=st.bodies.some(b=>b.chain.some(t=>t.trim()));
+  if(!filled){$("#stc").className="status err";$("#stc").textContent="Điền ít nhất một chuỗi ý trước đã.";return}
+  const thin=st.bodies.map((b,i)=>b.chain.some(x=>x.trim())&&bodyMissing(b).length?`Thân bài ${i+1} thiếu: ${bodyMissing(b).join(", ")}`:"").filter(Boolean);
+  if(thin.length){$("#stc").className="status err";$("#stc").textContent=thin.join(" · ")+".";return}
+  st.bodies.forEach((b,bi)=>{if(b.chain.some(x=>x.trim())) stopPart("b"+bi)});
+  const P=PROMPTS[pIdx];
+const r=await runLocal(()=>chainCheck(st.bodies.map((b,bi)=>bi)),$("#stc"),$("#checkChain"));
+  if(!r) return;
+  st.res=st.res||{}; (r.bodies||[]).forEach((b,i)=>{if(b){st.res["b"+i]=b; resetCopy("b"+i);}}); save();
+  renderBodies(); for(let i=0;i<(r.bodies||[]).length;i++) await autoExplain("b"+i,$("#stc"));
+  const out=$("#chainOut");
+  out.innerHTML=r.thesis?`<div class="verdict"><b>Thesis:</b> ${esc(r.thesis)}</div>`:"";
+};
+
+$("#grade2").onclick=async()=>{
+  const text=$("#essay").value.replace(/[ \t]+/g," ").trim();
+  if((text.match(/\S+/g)||[]).length<25){$("#st2").className="status err";$("#st2").textContent="Viết ít nhất một đoạn (khoảng 25 từ trở lên) rồi chấm.";return}
+  stopPart("essay");
+  const P=PROMPTS[pIdx];
+const r=await runLocal(()=>gradeEssay(text),$("#st2"),$("#grade2"));
+  if(r&&prog.cur2){ countRepeats(r); renderResult(r,$("#out2"),"TR"); prog.cur2.graded=r; prog.cur2.pass=passed(r,"TR")&&gramPass(r); if(r.habit&&r.habit.found&&Array.isArray(r.habit.alternatives)){prog.habitAlts2=r.habit.alternatives.filter(x=>typeof x==="string").slice(0,6);} saveProg(); showFinish2(); }
+};
+/* ---------------- PROGRESS (db per viewer, browser fallback) ---------------- */
+const PROG0={t1Done:[],t2Done:[],cur1:null,cur2:null,round1:1,round2:1,history:[]};
+let prog=Object.assign({},PROG0,store.get("wmx.prog",{}));
+function migrate(){ if(prog.habitAlts){ prog.habitFrames=[...new Set(prog.habitAlts.map(frameFromText).filter(Boolean))]; delete prog.habitAlts; } if(prog.cur1&&prog.cur1.sf&&typeof prog.cur1.sf==="object"){ prog.cur1.sf=frameFromText(prog.cur1.sf.custom)||"rate"; }  if(prog.pver!==2){ prog.t2Done=[]; prog.cur2=null; prog.lastKey2=null; prog.pver=2; } const ids=CHARTS.map(c=>c.id); prog.t1Done=(prog.t1Done||[]).filter(k=>ids.includes(k.split(":")[0])); if(prog.cur1&&!ids.includes(prog.cur1.chart)) prog.cur1=null; }
+migrate(); store.set("wmx.prog",prog);
+let progRef=null, saveTimer=null, syncNote="Tiến độ đang lưu trong trình duyệt này.";
+function saveProg(){
+  store.set("wmx.prog",prog);
+  if(progRef){clearTimeout(saveTimer);saveTimer=setTimeout(()=>{progRef.set(prog).catch(()=>{})},500)}
+}
+const CFG={apiKey:"AIzaSyCrUQBQ9dtM8T7iy56qH9FzBKdpqmQtf7A",authDomain:"ielts-ocean.firebaseapp.com",projectId:"ielts-ocean",storageBucket:"ielts-ocean.firebasestorage.app",messagingSenderId:"830064496932",appId:"1:830064496932:web:e78765efd093d62024a3b1"};
+async function initDb(){
+  try{
+    const FB="https://www.gstatic.com/firebasejs/10.12.2/";
+    const [A,U,F]=await Promise.all([import(FB+"firebase-app.js"),import(FB+"firebase-auth.js"),import(FB+"firebase-firestore.js")]);
+    const app=A.initializeApp(CFG), auth=U.getAuth(app), db=F.getFirestore(app);
+    U.onAuthStateChanged(auth,async u=>{
+      const who=document.getElementById("mxWho");
+      if(!u){progRef=null; syncNote="Tiến độ đang lưu trong trình duyệt này. Đăng nhập ở trang chính Mossy English để lưu vào tài khoản."; if(who) who.textContent="Chưa đăng nhập: tiến độ chỉ lưu trên máy này"; return}
+      if(who) who.textContent=u.email||"Đã đăng nhập";
+      try{
+        const ref=F.doc(db,"users",u.uid), snap=await F.getDoc(ref);
+        const remote=snap.exists()&&snap.data().wmx?JSON.parse(JSON.stringify(snap.data().wmx)):null;
+        if(remote) prog=Object.assign({},PROG0,(remote.history||[]).length>=(prog.history||[]).length?remote:prog);
+        migrate();
+        progRef={set:p=>F.setDoc(ref,{wmx:JSON.parse(JSON.stringify(p))},{mergeFields:["wmx"]})};
+        syncNote="Tiến độ được lưu vào tài khoản "+(u.email||"")+", mở ở máy khác vẫn còn.";
+        await progRef.set(prog); store.set("wmx.prog",prog);
+        renderT1(); renderT2(); renderProgress();
+      }catch(e){ console.warn("wmx sync",e); syncNote="Chưa lưu được lên tài khoản, tiến độ vẫn lưu trong trình duyệt này."; }
+    });
+  }catch(e){}
+}
+
+/* ---------------- GRAMMAR TARGETS (from Simon's model answers + teacher's framework) ---------------- */
+const G1=[
+ {id:"ving",name:"Câu mở đầu bằng V-ing",pattern:"V-ing / Starting at …, S + V …",ex:"Starting at 52%, the share of the workforce in services rose steadily to 78% by 2012."},
+ {id:"despite",name:"Despite ở đầu câu",pattern:"Despite + N / V-ing, S + V …",ex:"Despite being the most popular sport in 1985, rugby attracted only about 50 participants by 2005."},
+ {id:"however",name:"X, however, …",pattern:"S, however, + V … (however chen giữa câu; đối chiếu 2 giai đoạn hoặc với đối tượng khác)",ex:"Manufacturing remained at 25% until 1972; its share, however, then fell steadily to about 10%."},
+ {id:"mpc",name:"MPC: mệnh đề chính + V-ing",pattern:"S + V …, V-ing … (rising to / reaching / accounting for …)",ex:"Tennis became the most popular sport, climbing from 150 to about 225 participants."},
+ {id:"pastperf",name:"By + năm + quá khứ hoàn thành",pattern:"By + year, S + had + V3 …",ex:"By 2000, Ireland's waste production had risen to 5 million tonnes."},
+ {id:"whereas",name:"Đối chiếu với whereas / while",pattern:"X + V …, whereas/while [X ở mốc khác hoặc Y] + V …",ex:"Services employed just over half of the workforce in 1962, whereas this figure had climbed to 78% by 2012."},
+ {id:"with",name:"with + N + V-ing",pattern:"…, with + N + V-ing …",ex:"Participation rose in both age groups, with the 18–39 group always accounting for the majority."}];
+const G2=[
+ {id:"istrue",name:"It is true that …",pattern:"It is true that + clause, but/while …",ex:"It is true that online courses are becoming common, but they cannot fully replace classroom learning."},
+ {id:"while",name:"While I understand that …, I believe …",pattern:"While I understand that …, I believe that …",ex:"While I understand that critics see this as costly, I believe the benefits outweigh the drawbacks."},
+ {id:"cond2",name:"Câu điều kiện loại 2 để tưởng tượng",pattern:"If + past simple, S + would + V",ex:"If university were free, more talented students from poor families would be able to enrol."},
+ {id:"inspite",name:"In spite of / Despite the … mentioned above",pattern:"In spite of the arguments mentioned above, I believe …",ex:"In spite of the drawbacks mentioned above, I believe that this trend is positive."},
+ {id:"having",name:"Having + V3, …",pattern:"Having + V3 …, S + V …",ex:"Having worked part-time during university, many graduates enter the job market with practical skills."},
+ {id:"meaning",name:"…, meaning that …",pattern:"Clause, meaning that + clause",ex:"Online courses allow learners to study at their own pace, meaning that they can combine work and study."},
+ {id:"persp",name:"From a/an … perspective, …",pattern:"From an economic / a personal / a social perspective, …",ex:"From an economic perspective, a skilled workforce attracts foreign investment."},
+ {id:"likely",name:"S + is likely to + V",pattern:"This is likely to + V / S + are less likely to + V",ex:"Children who are given clear boundaries are less likely to become impulsive adults."}];
+
+function pastTexts(task,n){return (prog.history||[]).filter(h=>h.task===task&&h.text).slice(0,n).map((h,i)=>`(${i+1}) ${h.text}`).join("\n")}
+function repeatBlock(task){
+  const past=pastTexts(task,task===1?12:5);
+  return `STUDENT'S PREVIOUS ANSWERS (most recent first, for spotting habits only — do not grade them):
+${past||"(none yet)"}
+Habit check: compare how the student refers to the subject/data in the CURRENT text with the previous answers (e.g. always "the figure for X", "the percentage of X", "the proportion of X", "X's figure", or always starting with the same subject frame). If the current text reuses a subject/paraphrase pattern that also appears repeatedly in the previous answers, treat it as limited range under LR: mention it in the LR band reason, and add one entry to "errors" with criterion "LR" whose "original" is that phrase in the CURRENT text and whose "fix" is a different, natural way to refer to the same subject (keep it as close to the student's sentence as possible). Do not flag it when the pattern appears only once overall.
+Also add a field "habit": {"found": true|false, "pattern": "the repeated pattern, quoted", "count": number of previous answers that use it, "note": "Vietnamese explanation", "alternatives": ["3-4 short English alternatives for referring to this kind of subject"], "frames": ["1-3 ids, chosen ONLY from: recorded (X recorded/registered/saw + N), accounted (N in X accounted for …), interms (In terms of N, X had …), rate (The rate/share/number of N in X was …), poss (X's share of N …), there (There was/were + figure + N …) — the general frames the student should practise instead"]}.`;
+}
+
+const SF=[
+ {id:"recorded",name:"Đối tượng làm chủ ngữ + động từ báo cáo",pattern:"X recorded / registered / saw + N …",ex:"South America recorded the largest share of the company's sales in 2010, at 50%."},
+ {id:"accounted",name:"Số liệu làm chủ ngữ + account for",pattern:"N in X accounted for …",ex:"Sales in Europe accounted for only 9% of the total by 2010."},
+ {id:"interms",name:"In terms of …, X had …",pattern:"In terms of + N, X had / was …",ex:"In terms of milk output, the Netherlands had the highest figure in 2010."},
+ {id:"rate",name:"The rate / share / number of N in X",pattern:"The rate / share / number of N in X was …",ex:"The number of marathon runners aged 40 and over was 800 in 2008."},
+ {id:"poss",name:"Sở hữu cách: X's share of N",pattern:"X's share / output / figure of N …",ex:"Comedy's share of ticket sales climbed to almost 23%."},
+ {id:"there",name:"There was / were + N",pattern:"There was / were + số liệu + N in X …",ex:"There were 2,800 marathon participants in total in 2012."}];
+function frameFromText(s){
+  s=String(s||"").toLowerCase();
+  if(/^there (was|were|is|are)\b/.test(s)) return "there";
+  if(/^in terms of\b/.test(s)) return "interms";
+  if(/accounted? for|made up|comprised/.test(s)) return "accounted";
+  if(/^the (rate|share|number|proportion|percentage|amount|level|figure)s? of\b/.test(s)) return "rate";
+  if(/[a-z]'s\b|s' /.test(s)) return "poss";
+  if(/recorded|registered|saw|experienced|witnessed|generated|produced/.test(s)) return "recorded";
+  return null;
+}
+function sfObj(v){ if(!v) return SF[0]; if(typeof v==="object"&&v.custom){ const id=frameFromText(v.custom); return SF.find(s=>s.id===id)||SF[0]; } return SF.find(s=>s.id===v)||SF[0]}
+const CLASH={ving:["there","interms"],despite:["interms"],pastperf:["interms"]};
+function pickSF(g){ const bad=CLASH[g]||[]; const fr=(prog.habitFrames||[]).filter(id=>SF.some(s=>s.id===id)&&!bad.includes(id)); if(fr.length&&Math.random()<0.5) return pick(fr); return pick(SF.filter(s=>!bad.includes(s.id))).id }
+function pickG1(){return pick(["ving","despite","however","mpc","ving","despite","however","mpc","pastperf","whereas","with"])}
+function gById(list,id){return list.find(g=>g.id===id)||list[0]}
+function gramBox(gs){return gs.map(g=>`<div class="gram"><span class="gname">${esc(g.name)}</span><code>${esc(g.pattern)}</code><details><summary class="small">Xem câu mẫu</summary><p class="small"><i>${esc(g.ex)}</i></p></details></div>`).join("")}
+function gramPass(r){const g=r&&r.grammar; if(!g) return false; const arr=Array.isArray(g)?g:[g]; return arr.length>0&&arr.every(x=>x&&x.used&&x.correct)}
+
+
+/* ---------------- TODAY'S PACK (14 câu T1 + 4 đề T2, ưu tiên đi qua hết) ---------------- */
+// gói 15/11: ưu tiên dạng IDP đang ra nhiều (bảng nhiều số liệu, việc làm theo giới / theo ngành, so sánh nhiều đối tượng)
+const PACK1=[["marathon:3","emp:4","workforce:5","carsales:4","sports:2"],["marathon:2","emp:5","emp:1","workforce:1","carsales:0","sports:1"],["marathon:0","emp:0","workforce:0","carsales:1","sports:0"]];
+const PACK1ALL=PACK1.flat();
+const PACK2=[12,11,13,14,15,16,17,1]; // gói 15/11: theo social listening đề IDP cuối 10–11/2026 // 10/10 NEU (Work), 04/10 NEU (Culture), 04/11 PBC (Education), 10/11 PBC (đề IDP mới nhất)
+function pk(n){const k="pk"+n; if(!prog[k]) prog[k]={tried:[],pass:[]}; return prog[k]}
+function pool1(){
+  const P=pk(1);
+  for(const tier of PACK1){const a=tier.filter(k=>!P.tried.includes(k)); if(a.length) return {pool:a,mode:"pack"}}
+  const retry=PACK1ALL.filter(k=>!P.pass.includes(k)); if(retry.length) return {pool:retry,mode:"retry"};
+  return {pool:null,mode:"free"};
+}
+function pool2(){
+  const P=pk(2);
+  for(const tier of [[12,11],[13,14],[15,16],[17,1]]){const a=tier.filter(i=>!P.tried.includes(i)); if(a.length) return {pool:a,mode:"pack"}}
+  const retry=PACK2.filter(i=>!P.pass.includes(i)); if(retry.length) return {pool:retry,mode:"retry"};
+  return {pool:null,mode:"free"};
+}
+function markPack(n,key,ok){const P=pk(n); if(!P.tried.includes(key)) P.tried.push(key); if(ok&&!P.pass.includes(key)) P.pass.push(key)}
+
+
+/* ---------------- RETYPE THE UPGRADE ---------------- */
+function normTxt(s){return String(s||"").toLowerCase().replace(/[\u2018\u2019]/g,"'").replace(/[^a-z0-9%]+/g,"")}
+function copyState(n){
+  const cur=n===1?prog.cur1:prog.cur2; const g=cur&&cur.graded; const target=g&&g.improved?String(g.improved):"";
+  const box=$("#copy"+n); box.hidden=!target;
+  if(!target) return true;
+  $("#copyTarget"+n).textContent=target;
+  const key="wmx.copy"+n+"."+(n===1?cur.chart+":"+cur.drill:cur.p)+"."+(cur.at||0);
+  const inp=$("#copyIn"+n);
+  if(inp.dataset.key!==key){inp.dataset.key=key; inp.value=store.get(key,"");}
+  const a=normTxt(inp.value), b=normTxt(target);
+  let i=0; while(i<a.length&&i<b.length&&a[i]===b[i]) i++;
+  const ok=a===b;
+  $("#copyBar"+n).style.width=(b.length?Math.round(i/b.length*100):0)+"%";
+  let msg=ok?"Đã gõ khớp. Có thể sang tiếp.":`Khớp ${Math.round(i/b.length*100)}%`;
+  if(!ok&&a.length>i){
+    const tw=String(target).split(/\s+/).filter(Boolean), uw=String(inp.value).split(/\s+/).filter(Boolean);
+    let k=0; while(k<tw.length&&k<uw.length&&normTxt(tw[k])===normTxt(uw[k])) k++;
+    msg+=` · Gõ lệch ở từ thứ ${k+1}: bạn gõ “${uw[k]||""}”, bản nâng cấp là “${tw[k]||""}”.`;
+  }
+  $("#copyStat"+n).textContent=msg;
+  inp.readOnly=ok;
+  return ok;
+}
+[1,2].forEach(n=>{
+  const inp=$("#copyIn"+n);
+  ["paste","drop"].forEach(ev=>inp.addEventListener(ev,e=>{e.preventDefault();$("#copyStat"+n).textContent="Không dán được, hãy tự gõ."}));
+  inp.addEventListener("input",()=>{store.set(inp.dataset.key,inp.value); (n===1?showFinish1:showFinish2)();});
+});
+
+/* ---------------- ROUTING ---------------- */
+function route(){
+  const h=(location.hash||"#task1").slice(1);
+  const v=h==="task2"?2:h==="progress"?3:1;
+  $("#v1").hidden=v!==1; $("#v2").hidden=v!==2; $("#v3").hidden=v!==3;
+  $("#nav1").setAttribute("aria-current",v===1?"page":"false");
+  $("#nav2").setAttribute("aria-current",v===2?"page":"false");
+  $("#nav3").setAttribute("aria-current",v===3?"page":"false");
+  if(v===3) renderProgress();
+}
+addEventListener("hashchange",route);
+
+/* ---------------- TASK 1 ---------------- */
+const ALL1=[]; CHARTS.forEach((c,ci)=>c.drills.forEach((d,di)=>ALL1.push(c.id+":"+di)));
+const LIMIT=70;
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)]}
+function passed(r,first){const b=bandsOf(r);const ks=[first,"CC","LR","GRA"];return ks.every(k=>typeof b[k]==="number"&&b[k]>=7)}
+function draw1(){
+  const last=prog.cur1?prog.cur1.chart+":"+prog.cur1.drill:prog.lastKey1;
+  let pool=pool1().pool;
+  if(!pool){ pool=ALL1.filter(k=>!prog.t1Done.includes(k));
+    if(!pool.length){prog.t1Done=[];prog.round1=(prog.round1||1)+1;pool=ALL1.slice()} }
+  if(pool.length>1) pool=pool.filter(k=>k!==last);
+  const k=pick(pool); const [cid,di]=k.split(":");
+  store.set("wmx.t1."+cid+"."+di,{c:"",d:""});
+  const g1=pickG1(); prog.cur1={chart:cid,drill:+di,g:g1,sf:pickSF(g1),at:Date.now(),started:false,deadline:null,submitted:false,graded:null,pass:null}; saveProg(); renderT1();
+}
+function cur1(){if(!prog.cur1) return null; const c=CHARTS.find(x=>x.id===prog.cur1.chart); if(!c||!c.drills[prog.cur1.drill]) return null; return {c,di:prog.cur1.drill,d:c.drills[prog.cur1.drill]}}
+let tick=null;
+function stopTimer(){clearInterval(tick);tick=null}
+function lock1(on){$("#cmt").readOnly=on;$("#dat").readOnly=on}
+function startTimer(){
+  stopTimer();
+  const el=$("#timer1"), bar=$("#tbar");
+  const step=()=>{
+    if(!prog.cur1||prog.cur1.submitted){stopTimer();return}
+    if(!prog.cur1.started){stopTimer();showWaiting();return}
+    const left=Math.max(0,Math.ceil((prog.cur1.deadline-Date.now())/1000));
+    el.textContent=left+" giây"; el.className="timer"+(left<=10?" warn":"");
+    bar.style.width=(left/LIMIT*100)+"%";
+    if(left<=0){stopTimer();timeout1()}
+  };
+  step(); tick=setInterval(step,250);
+}
+function record1(status){
+  const cu=cur1(); if(!cu) return;
+  prog.history.unshift({at:Date.now(),task:1,status,label:cu.c.chip+" · "+cu.d[0],bands:prog.cur1.graded?bandsOf(prog.cur1.graded):{},text:($("#cmt").value+" "+$("#dat").value).trim().slice(0,400)});
+  prog.history=prog.history.slice(0,300);
+  prog.lastKey1=cu.c.id+":"+cu.di; markPack(1,cu.c.id+":"+cu.di,status==="done");
+}
+function timeout1(){
+  if(!prog.cur1||prog.cur1.submitted) return;
+  record1("timeout");
+  prog.cur1=null; saveProg();
+  $("#flash1").textContent="Hết 70 giây mà chưa nộp: câu này tính là chưa hoàn thành, chuyển sang câu khác.";
+  $("#flash1").hidden=false;
+  draw1();
+}
+function showFinish1(){
+  const p=prog.cur1&&prog.cur1.pass;
+  const b=$("#finish1");
+  b.hidden=!(prog.cur1&&prog.cur1.graded); const copied1=copyState(1); b.disabled=!copied1;
+  b.textContent=p?"Hoàn thành, bốc câu tiếp":"Chưa đạt, sang câu khác";
+  b.className=p?"btn":"btn danger";
+  $("#passNote1").textContent=prog.cur1&&prog.cur1.graded?(p?"Mọi tiêu chí từ 7 trở lên và dùng đúng cả hai yêu cầu bắt buộc: câu này được tính là hoàn thành.":"Còn tiêu chí ở band 6 trở xuống hoặc chưa dùng đúng ngữ pháp bắt buộc: câu này chưa hoàn thành và sẽ được bốc lại ở lượt sau."):"";
+}
+function renderT1(){
+  const done=prog.t1Done.length;
+  { const P=pk(1), m=pool1().mode, n=PACK1ALL.length, tr=P.tried.filter(k=>PACK1ALL.includes(k)).length, ps=P.pass.filter(k=>PACK1ALL.includes(k)).length;
+    if(m!=="free"){ $("#p1").textContent=m==="pack"?`Gói hôm nay · đã làm ${tr}/${n} câu · đạt ${ps}`:`Đã đi hết ${n} câu · đạt ${ps}/${n} · đang làm lại câu chưa đạt`; $("#bar1").style.width=(tr/n*100)+"%"; }
+    else { $("#p1").textContent=`Xong gói hôm nay (${ps}/${n} đạt) · luyện thêm: đã xong ${done}/${ALL1.length} câu`; $("#bar1").style.width=(done/ALL1.length*100)+"%"; } }
+  const cu=cur1();
+  $("#t1empty").hidden=!!cu; $("#t1work").hidden=!cu;
+  if(!cu){stopTimer();return}
+  const {c,di,d}=cu;
+  if(prog.cur1.started&&!isFinite(Number(prog.cur1.deadline))){prog.cur1=Object.assign({},prog.cur1,{deadline:Date.now()+LIMIT*1000});saveProg();}
+  if(prog.cur1.graded&&!prog.cur1.submitted){prog.cur1=Object.assign({},prog.cur1,{submitted:true});saveProg();}
+  $("#t1date").textContent="Đề "+c.date;
+  $("#t1prompt").textContent=c.prompt;
+  const v=$("#t1visual");
+  if(c.panels){drawPanels(v,c);}
+  else{const t=c.table;v.innerHTML=`<div class="tablewrap"><table><thead><tr>${t.head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${t.rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div><p class="small" style="margin:6px 0 0">${t.note}.</p>`;}
+  $("#drillText").textContent=d[0];
+  if(prog.cur1.g&&(CLASH[prog.cur1.g]||[]).includes(prog.cur1.sf)){prog.cur1=Object.assign({},prog.cur1,{sf:pickSF(prog.cur1.g),started:false,deadline:null,submitted:false,graded:null,pass:null});saveProg();}
+  if(!prog.cur1.g||!prog.cur1.sf){prog.cur1=Object.assign({},prog.cur1,{g:prog.cur1.g||pickG1(),sf:prog.cur1.sf||pickSF(prog.cur1.g)});saveProg();}
+  $("#gram1").innerHTML=gramBox([gById(G1,prog.cur1.g),sfObj(prog.cur1.sf)]);
+  $("#drillHint").textContent=d[1]; $("#hintBox").open=false; $("#traps1").innerHTML=trapsHTML(1,"t1",6);
+  const dr=store.get("wmx.t1."+c.id+"."+di,{c:"",d:""});
+  $("#cmt").value=dr.c; $("#dat").value=dr.d; preview();
+  const g=prog.cur1.graded;
+  if(g){renderResult(g,$("#out1"),"TA");} else {$("#out1").innerHTML="";}
+  showFinish1();
+  $("#st1").textContent="";
+  lock1(!!prog.cur1.submitted);
+  $("#grade1").hidden=!!g;
+  if(prog.cur1.submitted){stopTimer();$("#timer1").textContent="Đã nộp";$("#timer1").className="timer";$("#tbar").style.width="0%"}
+  else if(prog.cur1.started) startTimer();
+  else {stopTimer();showWaiting();}
+}
+function showWaiting(){$("#timer1").textContent=LIMIT+" giây · bấm vào ô để bắt đầu";$("#timer1").className="timer idle";$("#tbar").style.width="100%"}
+function beginTyping(){
+  if(!prog.cur1||prog.cur1.started||prog.cur1.submitted) return;
+  prog.cur1=Object.assign({},prog.cur1,{started:true,deadline:Date.now()+LIMIT*1000});
+  saveProg(); startTimer();
+}
+$("#cmt").addEventListener("focus",beginTyping); $("#dat").addEventListener("focus",beginTyping);
+function preview(){
+  const c=$("#cmt").value.trim(), d=$("#dat").value.trim();
+  $("#t1preview").innerHTML = (c||d) ? `<span class="c">${esc(c)}</span>${c&&d?" ":""}<span class="d">${esc(d)}</span>` : `<span class="small">Câu ghép từ hai ô sẽ hiện ở đây: phần nhận xét tô xanh dương, phần số liệu tô xanh lá.</span>`;
+  renderLint($("#lint1"),$("#cmt").value+" "+$("#dat").value,1);
+  const cu=cur1(); if(cu) store.set("wmx.t1."+cu.c.id+"."+cu.di,{c:$("#cmt").value,d:$("#dat").value});
+}
+$("#cmt").addEventListener("input",()=>{preview();$("#flash1").hidden=true}); $("#dat").addEventListener("input",preview);
+$("#draw1").onclick=draw1;
+$("#finish1").onclick=()=>{ if(!copyState(1)) return;
+  const cu=cur1(); if(!cu||!prog.cur1.graded) return;
+  const ok=!!prog.cur1.pass;
+  record1(ok?"done":"fail");
+  const k=cu.c.id+":"+cu.di; if(ok&&!prog.t1Done.includes(k)) prog.t1Done.push(k);
+  $("#flash1").hidden=true;
+  prog.cur1=null; saveProg(); draw1(); scrollTo({top:0,behavior:"smooth"});
+};
+
+/* ---------------- TASK 2 ---------------- */
+function draw2(){
+  let pool=pool2().pool;
+  if(!pool){ pool=PACK2.filter(i=>!prog.t2Done.includes(i));
+    if(!pool.length){prog.t2Done=prog.t2Done.filter(i=>!PACK2.includes(i));prog.round2=(prog.round2||1)+1;pool=PACK2.slice()} }
+  if(pool.length>1) pool=pool.filter(i=>i!==prog.lastKey2);
+  const two=G2.slice().sort(()=>Math.random()-.5).slice(0,2).map(x=>x.id); prog.cur2={p:pick(pool),g:two,at:Date.now(),graded:null}; saveProg();
+  { const k="wmx.t2."+prog.cur2.p, o=store.get(k,null); if(o){o.tm={};o.res={};o.copied={};o.cin={};store.set(k,o)} }
+  renderT2();
+}
+function defaultState(){return {thesis:"",essay:"",bodies:[{chain:["","","",""],ex:"",con:"",end:""},{chain:["","","",""],ex:"",con:"",end:""}],tm:{},res:{}}}
+/* per-part timers (minutes) */
+const PLIM={thesis:3,b0:5,b1:5,essay:12};
+const PNAME={thesis:"Thesis",b0:"Thân bài 1",b1:"Thân bài 2",essay:"Phần viết"};
+function tmOf(k){st.tm=st.tm||{}; return st.tm[k]||(st.tm[k]={s:null,e:null})}
+function startPart(k){const m=tmOf(k); if(!m.s&&!m.e){m.s=Date.now();save();tickParts()}}
+function stopPart(k){const m=tmOf(k); if(!m.s) m.s=Date.now(); if(!m.e){m.e=Date.now();save()} tickParts()}
+function mmss(ms){ms=Math.max(0,Math.round(ms/1000));return Math.floor(ms/60)+":"+String(ms%60).padStart(2,"0")}
+function tickParts(){
+  document.querySelectorAll("[data-timer]").forEach(el=>{
+    const k=el.dataset.timer, lim=(PLIM[k]||5)*60000, m=(st.tm||{})[k]||{};
+    if(!m.s){el.textContent=`⏱ ${PLIM[k]} phút · bấm vào ô để bắt đầu`;el.className="ptime";return}
+    const used=(m.e||Date.now())-m.s;
+    if(m.e){el.textContent=`Đã nộp · dùng ${mmss(used)}`+(used>lim?` (quá ${mmss(used-lim)})`:"");el.className="ptime "+(used>lim?"over":"done");return}
+    el.textContent=used<=lim?`⏱ còn ${mmss(lim-used)}`:`Quá giờ +${mmss(used-lim)}`; el.className="ptime "+(used<=lim?"run":"over");
+  });
+}
+setInterval(()=>{if(!$("#t2work").hidden) tickParts()},1000);
+/* bắt buộc chép lại gợi ý của từng phần */
+function partSlots(k){
+  const r=(st.res||{})[k]; if(!r) return null;
+  if(k==="thesis"){const s=String(r.improved||"").trim(); return s?[{label:"Thesis",text:s,checks:(r.slotChecks||[])[0]}]:null}
+  if(Array.isArray(r.fixed)&&r.fixed.length) return r.fixed.filter(x=>x&&String(x.text||"").trim()).map(x=>({label:x.label||x.slot||"",text:String(x.text).trim(),source:x.source,why:x.why,checks:x.checks}));
+  const s=(r.links||[]).filter(l=>l&&l.status==="gap"&&String(l.suggested_link||"").trim()).map(l=>String(l.suggested_link).trim());
+  return s.length?s.map((x,i)=>({label:"Gợi ý "+(i+1)+((r.slotRoles||[])[i]?" · "+r.slotRoles[i]:""),text:x,checks:(r.slotChecks||[])[i]})):null;
+}
+function partTarget(k){const s=partSlots(k); return s?s.map(x=>x.text).join(" "):""}
+function matchOne(target,val){
+  const a=normTxt(val), b=normTxt(target);
+  let i=0; while(i<a.length&&i<b.length&&a[i]===b[i]) i++;
+  const ok=!!b&&a===b; let msg=ok?"Khớp.":`Khớp ${b.length?Math.round(i/b.length*100):0}%`;
+  if(!ok&&a.length>i){const tw=target.split(/\s+/).filter(Boolean), uw=String(val).split(/\s+/).filter(Boolean); let j=0; while(j<tw.length&&j<uw.length&&normTxt(tw[j])===normTxt(uw[j])) j++; msg+=` · lệch ở từ thứ ${j+1}: bạn gõ “${uw[j]||""}”, gợi ý là “${tw[j]||""}”.`;}
+  return {ok,pct:b.length?Math.round(i/b.length*100):0,msg};
+}
+function pendingPart(){st.copied=st.copied||{}; return ["thesis","b0","b1"].find(k=>partSlots(k)&&!st.copied[k])||null}
+const SLOTQ=[[/topic|^a\b/i,["Ý duy nhất là gì?","Người đọc sẽ hỏi “tại sao” điều gì?"]],[/cơ chế/i,["Nối từ A (cụm ở ô trên)?","Ai?","Làm gì trong thực tế?","Nếu bạn là họ, bạn làm / cảm thấy gì?"]],[/hệ quả gần/i,["Cơ chế (ô trên) là gì?","Thay đổi điều gì?","Ở ai?","Sau bao lâu?"]],[/hệ quả cuối/i,["Nối từ hệ quả gần nào (ô trên)?","Từ khoá của đề được dùng lại?","Trả lời câu hỏi đề thế nào?"]],[/ví dụ/i,["Ai cụ thể?","Đi qua Cơ chế thế nào?","Đi qua Hệ quả thế nào?"]],[/tuỳ chọn|tùy chọn/i,["Thừa nhận giới hạn gì?","Lật lại bằng lí do gì?"]],[/chốt/i,["Quay về A bằng cụm nào?"]],[/thesis/i,["Trả lời đủ mọi vế của đề chưa?","Quan điểm cả bài là gì?"]]];
+function slotQs(label){const m=SLOTQ.find(([re])=>re.test(String(label||"")));return m?m[1]:null}
+function checksHTML(s){
+  if(Array.isArray(s.checks)&&s.checks.length) return `<ul class="checks">${s.checks.map(c=>`<li><span class="q">${esc(c.q)}</span><span class="a">${c.a?`“${esc(c.a)}”`:"<i>chưa có</i>"}${c.added?` <span class="newb">mới thêm</span>`:""}</span></li>`).join("")}</ul>`;
+  const qs=slotQs(s.label); return qs?`<ul class="checks pending">${qs.map(q=>`<li><span class="q">${esc(q)}</span><span class="a"><i>đang chờ giải thích…</i></span></li>`).join("")}</ul>`:"";
+}
+const ROLEQ=`A: "Ý duy nhất là gì?" | "Người đọc sẽ hỏi “tại sao” điều gì?"
+Cơ chế: "Nối từ A (cụm ở ô trên)?" | "Ai?" | "Làm gì trong thực tế?" | "Nếu bạn là họ, bạn làm / cảm thấy gì?"
+Hệ quả gần: "Cơ chế (ô trên) là gì?" | "Thay đổi điều gì?" | "Ở ai?" | "Sau bao lâu?"
+Hệ quả cuối: "Nối từ hệ quả gần nào (ô trên)?" | "Từ khoá của đề được dùng lại?" | "Trả lời câu hỏi đề thế nào?"
+Ví dụ: "Ai cụ thể?" | "Đi qua Cơ chế thế nào?" | "Đi qua Hệ quả thế nào?"
+Tuỳ chọn: "Thừa nhận giới hạn gì?" | "Lật lại bằng lí do gì?"
+Chốt: "Quay về A bằng cụm nào?"
+Thesis: "Trả lời đủ mọi vế của đề chưa?" | "Quan điểm cả bài là gì?"`;
+const explaining=new Set(), explainTried=new Set();
+async function autoExplain(k,stEl){
+  if(explaining.has(k)) return;
+  const s=partSlots(k); if(!s||!s.some(x=>!(Array.isArray(x.checks)&&x.checks.length))) return;
+  if(k!=="thesis"&&!Array.isArray(((st.res||{})[k]||{}).fixed)) return;
+  explaining.add(k);
+  try{ await explainSlots(k,{disabled:false},stEl||{textContent:"",className:""}); } finally { explaining.delete(k); }
+}
+async function explainSlots(k,btn,stEl){
+  const slots=partSlots(k); if(!slots) return;
+  const own=k==="thesis"?`Student's thesis: ${st.thesis.trim()}`:bodyText(st.bodies[+k.slice(1)],+k.slice(1));
+  const r=await runLocal(()=>explainLocal(k),stEl,btn);
+  if(!r||!Array.isArray(r.items)) return;
+  const res=st.res[k];
+  if(Array.isArray(res.fixed)){ let j=0; res.fixed.forEach(x=>{ if(x&&String(x.text||"").trim()){ const it=r.items[j++]; if(it&&Array.isArray(it.checks)) x.checks=it.checks; } }); }
+  else { res.slotChecks=r.items.map(it=>it&&it.checks||null); res.slotRoles=r.items.map(it=>it&&it.slot||""); }
+  save(); if(k==="thesis") renderThesisRes(); else renderBodies();
+}
+const SRCN={kept:["Giữ nguyên","var(--green)"],fixed:["Sửa","var(--accent)"],added:["Thêm mới","var(--red)"]};
+function buildPartCopy(k,holder){
+  holder.innerHTML=""; const slots=partSlots(k); if(!slots) return;
+  st.cin=st.cin||{}; st.copied=st.copied||{};
+  let cin=st.cin[k]; if(!Array.isArray(cin)) cin=st.cin[k]=slots.map(()=>"");
+  while(cin.length<slots.length) cin.push("");
+  const box=document.createElement("div"); box.className="copybox";
+  const oldStyle=k!=="thesis"&&!Array.isArray(((st.res||{})[k]||{}).fixed);
+  if(oldStyle){
+    const box=document.createElement("div"); box.className="copybox";
+    box.innerHTML=`<h3>Chép lại bản sửa theo từng ô (bắt buộc trước khi làm phần khác)</h3><p class="small" style="margin:0">Kết quả này được chấm theo kiểu cũ, chỉ có ${slots.length} gợi ý cho chỗ nhảy cóc, chưa đủ các ô của khung. Bấm nút dưới để tạo bản sửa đủ <b>A · B Cơ chế · C Hệ quả gần · D Hệ quả cuối · Ví dụ · Chốt</b> từ chính dàn ý của bạn, kèm giải thích từng ô. Không tính lại giờ.</p><div class="row"><button type="button" class="btn">Tạo bản sửa đủ các ô</button><span class="status" aria-live="polite"></span></div>`;
+    const bt=box.querySelector("button"), stx=box.querySelector(".status");
+    bt.onclick=async()=>{const bi=+k.slice(1); const r=await runLocal(()=>chainCheck([bi]),stx,bt); if(!r||!Array.isArray(r.bodies)||!r.bodies[0]) return; st.res[k]=r.bodies[0]; resetCopy(k); save(); renderBodies(); await autoExplain(k);};
+    holder.append(box); return;
+  }
+  const needExplain=slots.some(s=>!(Array.isArray(s.checks)&&s.checks.length));
+  box.innerHTML=`<h3>Chép lại bản sửa theo từng ô (bắt buộc trước khi làm phần khác)</h3><p class="small" style="margin:0">Đọc bảng <b>câu hỏi → cụm trả lời</b> của từng ô rồi tự gõ lại. <span style="color:var(--red);font-weight:600">mới thêm</span> = phần câu gốc của bạn còn thiếu.</p><div class="row"><button type="button" class="btn ghost explain">${needExplain?"Giải thích từng ô":"Giải thích lại từng ô"}</button><span class="status" aria-live="polite"></span></div>`;
+  const exb=box.querySelector(".explain"); if(exb) exb.onclick=()=>explainSlots(k,exb,box.querySelector(".status"));
+  if(needExplain&&!explaining.has(k)&&!explainTried.has(k+JSON.stringify(slots.map(s=>s.text)).length)){ explainTried.add(k+JSON.stringify(slots.map(s=>s.text)).length); const sx=box.querySelector(".status"); sx.textContent="Đang giải thích từng ô…"; setTimeout(()=>autoExplain(k,sx),300); }
+  const rows=slots.map((s,i)=>{
+    const noType=/ví dụ|chốt/i.test(String(s.label||""));
+    const row=document.createElement("div"); row.className="crow";
+    const src=SRCN[s.source];
+    row.innerHTML=`<div class="crow-h"><span class="crit">${esc(s.label)}</span>${src?`<span class="srcb" style="color:${src[1]};border-color:${src[1]}">${src[0]}</span>`:""}</div><p class="improved"></p>${s.why?`<span class="small">${esc(s.why)}</span>`:""}${checksHTML(s)}${noType?`<span class="small cst">Ô này chỉ cần đọc, không phải gõ lại.</span>`:`<textarea spellcheck="false" autocomplete="off" placeholder="Gõ lại ô này…" aria-label="Gõ lại ô ${esc(s.label)}"></textarea><span class="small cst"></span>`}`;
+    row.querySelector(".improved").textContent=s.text;
+    const inp=row.querySelector("textarea"), stx=row.querySelector(".cst");
+    if(inp){ inp.value=cin[i]||"";
+      ["paste","drop"].forEach(ev=>inp.addEventListener(ev,e=>{e.preventDefault();stx.textContent="Không dán được, hãy tự gõ."})); }
+    box.append(row); return {s,inp,stx,i,noType};
+  });
+  const tail=document.createElement("div"); tail.innerHTML=`<div class="track"><div class="fill"></div></div><span class="small tot"></span>`+(k!=="thesis"&&Array.isArray(((st.res||{})[k]||{}).fixed)?`<div class="row" style="margin-top:6px"><button type="button" class="btn ghost apply" hidden>Đưa bản sửa vào các ô của dàn ý</button></div>`:"");
+  box.append(tail);
+  const bar=tail.querySelector(".fill"), tot=tail.querySelector(".tot"), apply=tail.querySelector(".apply");
+  const upd=()=>{
+    let done=0;
+    rows.forEach(r=>{ if(r.noType){done++;return}
+      const m=matchOne(r.s.text,r.inp.value); r.stx.textContent=m.msg; r.inp.readOnly=m.ok; r.inp.classList.toggle("okd",m.ok); cin[r.i]=r.inp.value; if(m.ok) done++;});
+    const all=done===rows.length; const nT=rows.filter(r=>!r.noType).length, dT=done-(rows.length-nT); bar.style.width=Math.round(dT/Math.max(1,nT)*100)+"%";
+    tot.textContent=all?"Đã chép khớp tất cả các ô. Có thể làm phần khác.":`Đã khớp ${dT}/${nT} ô cần gõ.`;
+    if(apply){ apply.hidden=!all||!!((st.res||{})[k]||{}).applied; }
+    if(all&&((st.res||{})[k]||{}).applied) tot.textContent="Đã chép khớp và đã đưa bản sửa vào dàn ý.";
+    st.cin[k]=cin; const was=!!st.copied[k]; st.copied[k]=all; save(); if(was!==all){ applyLock(); updSkip2(); }
+  };
+  rows.forEach(r=>{ if(r.inp) r.inp.addEventListener("input",upd); });
+  if(apply) apply.onclick=()=>{
+    const bi=+k.slice(1), b=st.bodies[bi], fx=st.res[k].fixed, L=b.chain.length;
+    const chainFx=fx.filter(x=>/^[A-Z]$/.test(String(x.slot||"").trim()));
+    if(chainFx.length){ const arr=chainFx.map(x=>String(x.text||"").trim()); while(arr.length<4) arr.splice(arr.length-1,0,""); b.chain=arr; }
+    const pick=re=>{const f=fx.find(x=>re.test(String(x.slot||"")+" "+String(x.label||""))); return f?String(f.text||"").trim():null};
+    const ex=pick(/ví dụ|example/i), con=pick(/tuỳ chọn|tùy chọn|concession|admittedly/i), end=pick(/chốt|closing/i);
+    if(ex!=null) b.ex=ex; if(con!=null) b.con=con; if(end!=null) b.end=end;
+    st.res[k].links=[]; st.res[k].applied=true;
+    save(); renderBodies();
+  };
+  holder.append(box); upd();
+}
+function resetCopy(k){st.copied=st.copied||{}; st.cin=st.cin||{}; st.copied[k]=false; st.cin[k]=null; save()}
+function applyLock(){
+  const pend=pendingPart();
+  document.querySelectorAll("#t2work [data-part]").forEach(part=>{
+    const lock=!!pend&&part.dataset.part!==pend;
+    part.querySelectorAll("textarea,input,button").forEach(el=>{ if(el.closest(".copybox")) return; el.disabled=lock; });
+    let m=part.querySelector(":scope > .lockmsg");
+    if(lock&&!m){m=document.createElement("div");m.className="lockmsg";part.prepend(m)}
+    if(m){ if(lock) m.textContent=`Đang khoá: chép lại gợi ý của ${PNAME[pend]} trước đã.`; else m.remove(); }
+  });
+  ["#checkChain","#grade2","#skip2"].forEach(s=>{const b=$(s); if(b) b.disabled=!!pend;});
+}
+document.addEventListener("focusin",e=>{const part=e.target.closest&&e.target.closest("[data-part]"); if(part&&!$("#t2work").hidden&&/TEXTAREA|INPUT/.test(e.target.tagName)) startPart(part.dataset.part)});
+let st=defaultState(), pIdx=-1;
+function load(){st=store.get("wmx.t2."+pIdx,null)||defaultState(); (st.bodies||[]).forEach(b=>{while(b.chain.length<4) b.chain.splice(b.chain.length-1,0,"")})}
+const MINMID=2;
+function midsFilled(b){return b.chain.slice(1,-1).filter(x=>x.trim()).length}
+function slotName(ci,len){ if(ci===0) return "Topic sentence"; if(ci===len-1) return "Final consequence"; if(ci===1) return "Mechanism"; return len>4?`Near consequence ${ci-1}`:"Near consequence"; }
+function bodyText(b,bi){ const L=b.chain.length;
+  return `Body ${bi+1}: `+b.chain.map((t,i)=>`[${String.fromCharCode(65+i)} = ${slotName(i,L)}] ${t.trim()||"(empty)"}`).join(" -> ")+` | [Example] ${(b.ex||"").trim()||"(none)"} | [Concession, optional] ${(b.con||"").trim()||"(none)"} | [Closing] ${(b.end||"").trim()||"(none)"}`; }
+function bodyMissing(b){ const m=[]; const L=b.chain.length;
+  b.chain.forEach((x,i)=>{ if(!x.trim()) m.push(slotName(i,L)==="Topic sentence"?"A":slotName(i,L)==="Mechanism"?"Cơ chế":slotName(i,L)==="Final consequence"?"Hệ quả cuối":"Hệ quả gần"); });
+  return [...new Set(m)]; }
+function save(){if(pIdx>=0) store.set("wmx.t2."+pIdx,st)}
+const PH=[
+ ["Luận điểm: một ý duy nhất của đoạn","Một câu, một ý…"],
+ ["Mắt xích","Vì sao ô trên dẫn tới đây? Chỉ một bước…"],
+ ["Kết quả: quay về câu hỏi của đề","Trả lời đề bằng từ khoá của đề…"]];
+function boxGuide(ci,len){
+  if(ci===0) return "Một câu, một ý. Đọc xong người ta hỏi được: “Tại sao?”";
+  if(ci===len-1) return "Hệ quả cuối cùng, dùng lại từ khoá của đề (positive / agree / advantages…).";
+  if(ci===1) return "Ai? (nhóm cụ thể, không phải “people”) · Họ làm gì trong thực tế, hành động nhìn thấy được? · Nếu bạn là họ, bạn sẽ làm / cảm thấy gì?";
+  return "Việc ở ô trên thay đổi điều gì nhìn thấy / đếm được? · Ở ai, sau bao lâu? · Vì sao gần như chắc chắn?";
+}
+function boxLabel(ci,len){
+  const L=String.fromCharCode(65+ci)+" · ";
+  if(ci===0) return L+"Topic sentence: one clear claim";
+  if(ci===len-1) return L+"Hệ quả cuối · Ultimately, / Therefore, …";
+  if(ci===1) return L+"Cơ chế · This is because / In other words, …";
+  return L+(len>4?`Hệ quả gần ${ci-1}`:"Hệ quả gần")+" · As a result, / This means that …";
+}
+function boxPH(ci,len){
+  if(ci===0) return "Competition pushes individuals to improve themselves.";
+  if(ci===1) return "Ai + làm gì cụ thể… (vd: new sales staff compare their weekly figures with the top seller's)";
+  if(ci===len-1) return "Trả lời đề bằng từ khoá của đề…";
+  return "Thay đổi nhìn thấy được… (vd: their conversion rate rises within a few months)";
+}
+function renderBodies(){
+  st.res=st.res||{};
+  const gaps=st.bodies.map((b,bi)=>{const r=st.res["b"+bi]; return r&&Array.isArray(r.links)?r.links:null});
+  const wrap=$("#bodies"); wrap.innerHTML="";
+  st.bodies.forEach((b,bi)=>{
+    const blk=document.createElement("div"); blk.className="body-block"; blk.dataset.part="b"+bi;
+    blk.innerHTML=`<div class="parthead"><h3>Thân bài ${bi+1} · ${b.chain.length} ô</h3><span class="ptime" data-timer="b${bi}"></span></div>`;
+    const fwh=document.createElement("div"); fwh.className="fwslot"; fwh.dataset.fw="b"+bi; blk.append(fwh); fillFW(fwh);
+    const ch=document.createElement("div"); ch.className="chain";
+    b.chain.forEach((txt,ci)=>{
+      const last=ci===b.chain.length-1, first=ci===0;
+      const lab= boxLabel(ci,b.chain.length);
+      const ph = boxPH(ci,b.chain.length);
+      const g = gaps && gaps[bi] && gaps[bi][ci-1];
+      if(ci>0){
+        const j=document.createElement("div"); j.className="joint";
+        j.innerHTML=`<span class="line"></span><button type="button" class="plus" aria-label="Thêm mắt xích giữa ô ${ci} và ô ${ci+1}">+ thêm mắt xích</button><span class="line"></span>`;
+        j.querySelector("button").onclick=()=>{b.chain.splice(ci,0,"");save();renderBodies();focusBox(bi,ci)};
+        ch.append(j);
+        if(g && g.status==="gap"){
+          const n=document.createElement("div"); n.className="note-gap";
+          const vague=g.kind==="vague";
+          n.innerHTML=`${vague?"Chưa đủ cụ thể":"Nhảy cóc"}: ${esc(g.issue)}`+(g.suggested_link?`<div class="suggest">${vague?"Gợi ý viết lại ô dưới":"Gợi ý mắt xích"}: <i>${esc(g.suggested_link)}</i><button type="button">${vague?"Thay ô này":"Chèn vào"}</button></div>`:"");
+          const btn=n.querySelector(".suggest button"); if(btn) btn.onclick=()=>{ if(vague) b.chain[ci]=g.suggested_link; else b.chain.splice(ci,0,g.suggested_link); save();renderBodies()};
+          ch.append(n);
+        }
+      }
+      const box=document.createElement("div"); box.className="link"+(g&&g.status==="gap"?" gap":"");
+      const id=`b${bi}c${ci}`;
+      box.innerHTML=`<div class="link-head"><label class="tag" for="${id}">${esc(lab)}</label>${(!first&&!last&&b.chain.length>2+MINMID)?`<button type="button" class="x" aria-label="Xoá ô này">Xoá</button>`:""}</div><span class="guide">${esc(boxGuide(ci,b.chain.length))}</span><textarea id="${id}" placeholder="${esc(ph)}"></textarea>`;
+      const ta=box.querySelector("textarea"); ta.value=txt; ta.oninput=()=>{b.chain[ci]=ta.value;save()};
+      const x=box.querySelector(".x"); if(x) x.onclick=()=>{b.chain.splice(ci,1);save();renderBodies()};
+      ch.append(box);
+    });
+    blk.append(ch);
+    [["ex","Ví dụ · For example, … (tuỳ chọn)","Một người / tình huống cụ thể đi lại đúng chuỗi trên: ai → làm gì → thay đổi gì.","For example, …"],
+     ["con","Tuỳ chọn · Admittedly, … However, …","Thừa nhận một giới hạn rồi lật lại ngay, có lí do đi kèm. Bỏ trống nếu không cần.","Admittedly, … However, …"],
+     ["end","Chốt · This is why I believe that … (tuỳ chọn)","Quay về luận điểm A và câu hỏi của đề, không thêm ý mới.","This is why I believe that …"]].forEach(([key,lab,guide,ph])=>{
+      const box=document.createElement("div"); box.className="link opt";
+      box.innerHTML=`<div class="link-head"><label class="tag" for="${key}${bi}">${esc(lab)}</label></div><span class="guide">${esc(guide)}</span><textarea id="${key}${bi}" placeholder="${esc(ph)}"></textarea>`;
+      const ta=box.querySelector("textarea"); ta.value=b[key]||""; ta.oninput=()=>{b[key]=ta.value;save()};
+      blk.append(box);
+    });
+    const foot=document.createElement("div"); foot.className="partfoot";
+    foot.innerHTML=`<button class="btn ghost" type="button">Nộp thân bài ${bi+1}</button><span class="status" aria-live="polite"></span>`;
+    foot.querySelector("button").onclick=()=>submitBody(bi,foot.querySelector("button"),foot.querySelector(".status"));
+    blk.append(foot);
+    const r=st.res["b"+bi];
+    if(r){const o=document.createElement("div"); o.className="verdict"; o.style.background=r.answers_question?"var(--green-soft)":"var(--amber-soft)";
+      o.innerHTML=`<b>Thân bài ${bi+1}:</b> ${r.answers_question?"chuỗi đã quay về câu hỏi của đề.":"chuỗi chưa trả lời thẳng câu hỏi của đề."} ${esc(r.note||"")}`+((r.links||[]).some(l=>l.status==="gap")?" Các chỗ nhảy cóc được tô đỏ ở trên.":""); blk.append(o);
+      if(r.bands){const bd=document.createElement("div"); bd.innerHTML=partBandsHTML(r.bands); blk.append(bd);}
+      const h=document.createElement("div"); blk.append(h); buildPartCopy("b"+bi,h);}
+    wrap.append(blk);
+  });
+  tickParts(); applyLock(); updSkip2();
+}
+const ONEIDEA=`STUDENT'S APPROACH: the student develops ONE idea per body paragraph, fully, as a step-by-step chain. Do NOT ask for more ideas, more perspectives or a list of reasons, and do NOT penalise having a single idea. Judge depth: is every step explained so that a reader can follow without supplying a hidden assumption? Typical leaps to look for: jumping from the individual to society without the middle step; skipping the mechanism (what actually happens); turning "may" into "will"; generalising from one example; a final step that does not use the question's key words. When you report a gap, name which of these it is.`;
+/* ---------------- BÀI MẪU TASK 2 (khung một ý + collocation trong bộ Writing Input) ---------------- */
+const SAMPLES={
+12:{pos:"Tích cực là chính",
+intro:"In recent years, it has become common for people to store their addresses, phone numbers and card details online in order to bank, shop and socialise. In my view, this is largely a positive development, provided that personal data is properly protected.",
+bodies:[[
+["A","The main reason why this trend is positive is that it saves people a great deal of time."],
+["Cơ chế","**This is because** office workers **tend to** pay bills, order groceries and transfer money on their phones during their lunch break instead of queuing at a bank."],
+["Hệ quả gần","**As a result**, they **are more likely to** have their evenings and weekends free for rest and family."],
+["Hệ quả cuối","**Ultimately, this makes** sharing personal details online **a positive development**, because it brings **a tangible benefit** to people's daily lives."],
+["Ví dụ","For example, a young employee in Hanoi who saves her card details in a banking app can pay her rent in under a minute rather than taking half a day off work."],
+["Chốt","This is why I believe that the convenience of this trend is its greatest strength."]],[
+["A","**That said, it is undeniable that** putting private information online makes people more vulnerable to crime."],
+["Cơ chế","**In practice, this means that** hackers **exploit a loophole** in a poorly protected shopping website and steal thousands of card numbers at once."],
+["Hệ quả gần","**As a result**, ordinary users may **fall victim to fraud** and lose part of their savings within hours."],
+["Hệ quả cuối","Ultimately, this is the most serious drawback of the trend."],
+["Ví dụ","For example, an elderly customer who reuses one password for every account can have all of them emptied after a single data leak."],
+["Tuỳ chọn","Admittedly, such cases are frightening. However, they can be prevented if governments **enforce compliance through legislation** and users **take greater personal responsibility for** their passwords."],
+["Chốt","Therefore, this risk **does not necessarily equate to** a reason to stop using online services."]]],
+conc:"In conclusion, although sharing personal information online carries a risk of fraud, I believe that the time and effort it saves make it a positive development overall."},
+
+11:{pos:"Lợi nhiều hơn hại",
+intro:"Nowadays, large internet companies and organisations hold the personal information of millions of users. Although this raises concerns about privacy, I believe that the advantages outweigh the disadvantages.",
+bodies:[[
+["A","The main drawback of this situation is that personal data can be misused."],
+["Cơ chế","**This is because** some companies **tend to** sell users' browsing history and contact details to advertisers without asking for clear permission."],
+["Hệ quả gần","**As a result**, users **are more likely to** receive unwanted calls and targeted advertisements every day."],
+["Hệ quả cuối","Ultimately, this makes people feel that they have lost control over their private lives, which is a genuine disadvantage."],
+["Ví dụ","For example, a student who searches for a laptop once may be followed by laptop advertisements on every website for weeks."],
+["Chốt","This is why critics are right to demand stricter rules."]],[
+["A","However, I believe that this is outweighed by the fact that stored data makes services faster and safer."],
+["Cơ chế","**In practice, this means that** a bank keeps a record of where and how each customer usually spends money."],
+["Hệ quả gần","**As a result**, its system can spot an unusual payment within seconds and block it before the money is lost."],
+["Hệ quả cuối","Ultimately, this helps to **combat cybercrime**, so **the benefits far outweigh the risks**."],
+["Ví dụ","For example, if a stolen card is suddenly used abroad, the bank can freeze it and text the owner immediately."],
+["Tuỳ chọn","Admittedly, this protection depends on companies keeping the data secure. However, this can be ensured if governments **roll out new policies** that punish careless firms."],
+["Chốt","This is why I believe that companies holding our data is, on balance, beneficial."]]],
+conc:"In conclusion, while the misuse of personal data is a real concern, the faster and safer services that stored information makes possible outweigh this drawback."},
+
+13:{pos:"Lợi nhiều hơn hại",
+intro:"Advertising is now everywhere, from our phones to the streets, and its influence on our lives is growing. **On balance, I believe that** its positive effects outweigh the negative ones.",
+bodies:[[
+["A","The main negative effect of advertising is that it encourages people to spend more than they can afford."],
+["Cơ chế","**This is because** young people **tend to** see the same product dozens of times a day on social media, often promoted by influencers they admire."],
+["Hệ quả gần","**As a result**, they **are more likely to** buy things on impulse and use instalment plans."],
+["Hệ quả cuối","Ultimately, this can leave them in debt, which is a clear negative effect on their lives."],
+["Ví dụ","For example, a university student may buy a new phone after watching a celebrity's review, even though her old one still works perfectly."],
+["Chốt","This is why advertising aimed at young people should be controlled more carefully."]],[
+["A","However, I believe that this is outweighed by the role advertising plays in supporting businesses and jobs."],
+["Cơ chế","**In practice, this means that** a small company can pay a modest amount to reach thousands of customers online."],
+["Hệ quả gần","**As a result**, its sales rise and it can hire more staff, creating more **job opportunities** in the local area."],
+["Hệ quả cuối","Ultimately, this **has a knock-on effect** on the whole economy, so the positive effects of advertising are greater."],
+["Ví dụ","For example, a family-run bakery that advertises on Facebook may grow from one shop to three within a few years."],
+["Chốt","This is why I believe that advertising does more good than harm."]]],
+conc:"In conclusion, although advertising can push people to overspend, its contribution to businesses and employment means that its positive effects outweigh the negative ones."},
+
+14:{pos:"Tích cực",
+intro:"Robots are increasingly being used to do tasks at home and in the workplace. Although some people fear this trend, I believe that it is a positive development.",
+bodies:[[
+["A","The main reason why this trend is positive is that robots take over dangerous and repetitive work."],
+["Cơ chế","**This is because** factories **tend to** use robots for jobs such as lifting heavy parts or working with toxic chemicals, which used to be done by people."],
+["Hệ quả gần","**As a result**, workers **are more likely to** stay safe and move into supervising or repairing these machines."],
+["Hệ quả cuối","**Ultimately, this makes** automation **a positive development**, because it improves both safety and **career prospects**."],
+["Ví dụ","For example, a factory worker who once spent eight hours a day packing boxes may be trained to operate the packing robots for a higher salary."],
+["Chốt","This is why I believe that robots at work bring real benefits."]],[
+["A","That said, it is undeniable that some workers will lose their jobs to robots."],
+["Cơ chế","In practice, this means that cashiers and warehouse staff are replaced by self-service machines and automated storage systems."],
+["Hệ quả gần","As a result, these workers may struggle to find new jobs without new skills."],
+["Hệ quả cuối","Ultimately, this is the main drawback of automation."],
+["Ví dụ","For example, a 45-year-old cashier may find it hard to compete with younger applicants in the **labor market**."],
+["Tuỳ chọn","Admittedly, this problem is serious. However, it can be eased if governments **scale up** retraining **initiatives**, because these help workers **compensate for** the jobs they have lost."],
+["Chốt","Therefore, job losses do not outweigh the benefits of robots."]]],
+conc:"In conclusion, although robots may replace some workers, they make work safer and create better jobs, so I believe that this is a positive development."},
+
+15:{pos:"Ảnh hưởng + giải pháp",
+intro:"Many cities are growing rapidly as people move there in search of work. This has a serious effect on residents' quality of life, but there are practical steps that can be taken to maintain it.",
+bodies:[[
+["A","The main effect of rapid population growth is that housing becomes more expensive."],
+["Cơ chế","**This is because** thousands of young workers **tend to** move to the city centre every year to be close to their offices."],
+["Hệ quả gần","**As a result**, landlords raise rents, and many families can only afford small, crowded apartments far from work."],
+["Hệ quả cuối","Ultimately, this lowers the quality of life of people living in these cities, as they spend more money and time just to have a place to live."],
+["Ví dụ","For example, a young couple in Hanoi may spend almost half of their income on rent and two hours a day commuting."],
+["Chốt","This is why housing is the most urgent problem in growing cities."]],[
+["A","The most effective solution would be to build affordable housing near public transport."],
+["Cơ chế","**In practice, this means that** the government **rolls out new policies** that give developers land in return for building low-cost flats next to metro stations."],
+["Hệ quả gần","**As a result**, workers can live further from the centre but still reach their offices in under half an hour."],
+["Hệ quả cuối","Ultimately, this would **ease the burden** of rent and travel and help to maintain residents' quality of life."],
+["Ví dụ","For example, Singapore's public housing estates, built along train lines, allow most residents to own a home and travel to work quickly."],
+["Chốt","This is why I believe that housing policy is the key to keeping crowded cities liveable."]]],
+conc:"In conclusion, rapid population growth makes housing in cities more expensive and crowded, but affordable homes near public transport can help to maintain people's quality of life."},
+
+16:{pos:"Vấn đề + giải pháp",
+intro:"Many people now rely on private cars for almost every journey. This has led to several problems, the most serious of which is traffic congestion, but it can be tackled with better public transport.",
+bodies:[[
+["A","The main problem caused by the growing number of private cars is traffic congestion."],
+["Cơ chế","**This is because** commuters **tend to** drive alone to work at the same hours every morning and evening."],
+["Hệ quả gần","**As a result**, main roads become jammed, and a ten-kilometre journey can take more than an hour."],
+["Hệ quả cuối","Ultimately, this wastes people's time and **further exacerbates the problem** of air pollution in cities."],
+["Ví dụ","For example, an office worker in Ho Chi Minh City may spend two hours a day in traffic, breathing in exhaust fumes."],
+["Chốt","This is why congestion is the most pressing problem caused by private cars."]],[
+["A","The most effective solution would be to make public transport faster and cheaper than driving."],
+["Cơ chế","**In practice, this means that** the government invests in metro lines and dedicated bus lanes so that buses no longer get stuck in traffic."],
+["Hệ quả gần","**As a result**, commuters **are more likely to** leave their cars at home, and the number of cars on the roads falls."],
+["Hệ quả cuối","Ultimately, this would reduce congestion directly, as fewer cars compete for the same road space."],
+["Ví dụ","For example, after London introduced a congestion charge and expanded its bus network, traffic in the centre fell noticeably."],
+["Chốt","This is why I believe that public transport is the key solution."]]],
+conc:"In conclusion, the rise in private cars has caused serious congestion, and the best way to tackle this is to make public transport a faster and cheaper alternative."},
+
+17:{pos:"Đồng ý phần lớn",
+intro:"It is often argued that the values we learn from our families shape our future success more than the knowledge and skills we gain at school. I largely agree with this view.",
+bodies:[[
+["A","The main reason why I believe that family values matter more is that they decide how people use their skills."],
+["Cơ chế","**This is because** children **tend to** copy the habits of their parents, such as working hard, keeping promises and saving money."],
+["Hệ quả gần","**As a result**, they **are more likely to** stay disciplined when they face difficulties at university or at work."],
+["Hệ quả cuối","Ultimately, these values **have a direct bearing on** future success, because skills only bring results when people use them consistently."],
+["Ví dụ","For example, two graduates with the same degree may end up in very different positions if only one of them was raised to keep going after failure."],
+["Chốt","This is why I believe that values from the family are the foundation of success."]],[
+["A","That said, it is undeniable that school knowledge and skills are also necessary."],
+["Cơ chế","In practice, this means that employers check qualifications before they ever see a candidate's character."],
+["Hệ quả gần","As a result, people without the right knowledge may not even get the chance to show their values."],
+["Hệ quả cuối","Ultimately, school knowledge opens the door to success, even if it does not decide how far someone goes."],
+["Ví dụ","For example, an honest and hard-working person cannot become a doctor without years of medical training."],
+["Tuỳ chọn","Admittedly, this shows that knowledge matters. However, it is family values that help students **translate** what they learn **into concrete action**."],
+["Chốt","Therefore, I still believe that values have the greater influence."]]],
+conc:"In conclusion, although school knowledge is necessary to begin a career, I believe that the values we learn from our families have a greater influence on our long-term success."},
+
+1:{pos:"Ủng hộ đại học",
+intro:"People disagree about whether university or starting work straight after school is the better route to a successful career. While there are good arguments for going straight into work, I believe that university study is the better choice for most people.",
+bodies:[[
+["A","Those who prefer starting work straight after school argue that it gives young people practical experience early."],
+["Cơ chế","**This is because** school leavers who join a company **tend to** learn directly from experienced colleagues while doing real tasks."],
+["Hệ quả gần","As a result, by the age of 22 they may already have four years of work experience and a regular income."],
+["Hệ quả cuối","Ultimately, this can give them a head start in their careers compared with graduates."],
+["Ví dụ","For example, a school leaver who joins a hotel as a receptionist may be promoted to supervisor before his friends even graduate."],
+["Chốt","This is why some people see work as a quicker route to success."]],[
+["A","However, I believe that university study is a better route because it teaches students why methods work, not just how to do one job."],
+["Cơ chế","In practice, this means that engineering or business students learn the principles behind the tools they use."],
+["Hệ quả gần","**As a result**, when a new technology appears, they can learn it within months rather than losing their jobs."],
+["Hệ quả cuối","Ultimately, this adaptability **paves the way for** higher-level roles, making university a better route to a successful career."],
+["Ví dụ","For example, a software engineering graduate can master a new programming language quickly, while a worker trained on one old system may struggle when it is **phased out**."],
+["Chốt","This is why I believe that a degree offers better long-term **career prospects**."]]],
+conc:"In conclusion, although starting work early gives young people experience, I believe that university study is the better route because it prepares them to adapt and progress throughout their careers."}
+};
+const SVERB=["store","socialise","misused","sell","spot","block","freeze","overspend","promoted","hire","take over","replaced","struggle","raise","invests","master","copy","shape","steal","emptied","tackled","jammed","demand","punish","spend","settle","compete"];
+const SADJ=["vulnerable","poorly protected","unwanted","targeted","unusual","modest","dangerous","repetitive","toxic","affordable","crowded","low-cost","dedicated","pressing","disciplined","adaptable","liveable","urgent","genuine","family-run","self-service","automated","frightening","honest","hard-working","noticeably","consistently","serious","practical","necessary","careless","exhaust","impulse","regular","experienced"];
+const SRE=(list)=>new RegExp("\\b("+list.map(w=>w.replace(/[-]/g,"\\-")).sort((a,b)=>b.length-a.length).join("|")+")\\b","gi");
+const SVRE=SRE(SVERB), SARE=SRE(SADJ);
+const SICON={
+12:{intro:"🏠📱💳",conc:"⚖️👍",b:[["⏱️✨","👔📱🏦","🛋️👨‍👩‍👧","👍🎁","👩‍💼🏠⚡","💡"],["⚠️🕵️","💻🕳️💳","😱💸","🚨","👵🔑💥","🛡️📜🔐","✅"]]},
+11:{intro:"🏢🗄️👤",conc:"⚖️✅",b:[["⚠️📂","🏢💰📢","📞📢😤","😟🔒","🎓💻🔁","📜"],["🚀🛡️","🏦📊","🚨⛔💳","🛡️👾⚖️","🌍💳❄️📩","🏛️📜","✅"]]},
+13:{intro:"📺📱📢",conc:"⚖️👍",b:[["🛍️💸","🧑‍🎓📱⭐","🛒⚡","💳😰","📱🎥🧑‍🎓","🚦"],["🏪📈","🧁💻📢","📈👷","🌐💹","🥐🏪➡️🏪🏪🏪","👍"]]},
+14:{intro:"🤖🏠🏭",conc:"🤖👍",b:[["🤖🦺","🏭🤖📦☣️","👷🔧","🦺📈","📦👷➡️🎛️💰","👍"],["⚠️👷","🛒🤖🏬","😟📄","⚠️","🧑‍💼4️⃣5️⃣","📚🔁💼","✅"]]},
+15:{intro:"🏙️👥📈",conc:"🏙️🚇🏠",b:[["🏠💸","🧑‍💼🧑‍💼🏙️","📈🏠🏚️","😩⏳","👫🏙️💸🚌","🚨"],["🏗️🚇","🏛️📜🏢🚉","🚇⏱️30'","😌💰","🇸🇬🏢🚆","🔑"]]},
+16:{intro:"🚗🚗🚗",conc:"🚇✅",b:[["🚗🚦🚗","🧑‍💼🚗⏰","🛣️🐢⏳","⏳😷🏭","🏍️🌫️⏱️","🚨"],["🚇💨💰","🏗️🚇🚌","🅿️🚶🚌","🛣️✨","🇬🇧🚌💷","🔑"]]},
+17:{intro:"👨‍👩‍👧🏫🏆",conc:"👨‍👩‍👧🏆",b:[["👨‍👩‍👧💎","👶👀👨","💪📚","🏆","🎓🎓➡️📈📉","🧱"],["🏫📜","🧑‍💼📄✅","🚪❌","🚪🔑","🩺📚","🔁🎯","✅"]]},
+1:{intro:"🎓⚖️💼",conc:"🎓📈",b:[["💼🧑","🏨👨‍🏫🧑","2️⃣2️⃣📅💰","🏁","🏨🛎️➡️🧑‍💼","🏃"],["🎓🧠","⚙️📘","🆕💻⚡","🪜📈","👩‍💻🐍 vs 🖥️🗑️","🎓🚀"]]}
+};
+function sampleHTML(i){
+  const s=SAMPLES[i]; if(!s) return "";
+  const fmt=x=>esc(x).split(/(\*\*.+?\*\*)/g).map(seg=>seg.startsWith("**")?`<mark class="qz">${seg.slice(2,-2)}</mark>`:seg.replace(SVRE,'<mark class="sv">$1</mark>').replace(SARE,'<mark class="sa">$1</mark>')).join("");
+  const IC=SICON[i]||{b:[]};
+  const para=(b,n)=>`<div class="sbody"><h3>Thân bài ${n}</h3><ul class="slotlist ill">${b.map(([k,x],j)=>`<li${k==="A"||k==="Hệ quả cuối"?' class="mainidea"':""}><span class="crit">${esc(k)}</span><div>${fmt(x)}</div><span class="emo" aria-hidden="true">${esc(((IC.b[n-1]||[])[j])||"")}</span></li>`).join("")}</ul></div>`;
+  const words=[s.intro,...s.bodies.flat().map(x=>x[1]),s.conc].join(" ").replace(/\*\*/g,"").split(/\s+/).length;
+  return `<details class="fw sample"><summary>Bài mẫu theo khung (${esc(s.pos)} · khoảng ${words} từ)</summary>
+<p class="small" style="margin:6px 0 0"><b>In đậm</b> = ý chính (luận điểm A và hệ quả cuối của mỗi đoạn) · <mark class="qz">xanh lá</mark> = collocation trong bộ Writing Input của bạn · <mark class="sv">đỏ</mark> = động từ đáng học · <mark class="sa">tím</mark> = tính từ / trạng từ đáng học</p>
+<div class="sbody"><h3>Mở bài</h3><div class="illrow"><p>${fmt(s.intro)}</p><span class="emo" aria-hidden="true">${esc(IC.intro||"")}</span></div></div>${s.bodies.map((b,n)=>para(b,n+1)).join("")}<div class="sbody"><h3>Kết bài</h3><div class="illrow"><p>${fmt(s.conc)}</p><span class="emo" aria-hidden="true">${esc(IC.conc||"")}</span></div></div>
+<div class="sbody"><h3>Đoạn văn liền mạch (để đọc lại trước khi thi)</h3><p>${fmt(s.intro)}</p>${s.bodies.map(b=>`<p>${b.map(([k,x])=>(k==="A"||k==="Hệ quả cuối")?`<b>${fmt(x)}</b>`:fmt(x)).join(" ")}</p>`).join("")}<p>${fmt(s.conc)}</p></div></details>`;
+}
+
+/* gợi ý framework Simon theo từng phần, theo dạng đề */
+function qType(p){
+  p=p.toLowerCase();
+  if(/discuss both/.test(p)) return "discuss";
+  if(/what (could be|are|is) the (reason|cause)|what are the causes/.test(p)&&/outweigh/.test(p)) return "cause_adv";
+  if(/how (does|important)|what could be the reason/.test(p)&&/positive or negative/.test(p)) return "twopart";
+  if(/outweigh/.test(p)) return "outweigh";
+  if(/positive or negative/.test(p)) return "posneg";
+  if(/causes?|problem|solution|measures|what can be done|effects on/.test(p)) return "problem";
+  return "opinion";
+}
+const QTN={discuss:"Discuss both views + opinion",opinion:"Agree / disagree",outweigh:"Advantages outweigh disadvantages?",posneg:"Positive or negative development?",twopart:"Câu hỏi 2 phần (two-part question)",cause_adv:"Hai phần: nguyên nhân + lợi có hơn hại không",problem:"Problem / solution"};
+const FW_INTRO={
+ discuss:["People have different views about + [chủ đề]. / It is true that + [diễn giải đề].","While there are some good arguments in favour of [quan điểm A], I believe that [quan điểm B]."],
+ opinion:["It is true that + [diễn giải đề, phần ai cũng thừa nhận].","Đồng ý hẳn: I completely agree that … / Phản đối hẳn: However, I do not agree that … / Đồng ý một phần: While I agree that …, I believe that …"],
+ outweigh:["It is true that + [hiện tượng trong đề] has become common(place).","While I understand that critics may see this as [mặt hại], I believe that the benefits do outweigh the drawbacks."],
+ posneg:["In recent years it has become far more normal / common for + [hiện tượng].","In my opinion, this is a positive / negative development. (hoặc: this trend is having both positive and negative consequences in equal measure.)"],
+ twopart:["It is true that + [chủ đề trong đề].","Câu 2 trả lời gọn CẢ HAI câu hỏi: [trả lời câu 1 bằng một ý chung], and I believe that this is a positive / negative trend."],
+ cause_adv:["It is true that + [hiện tượng trong đề].","There are several reasons for this, and I believe that the advantages / disadvantages of [hiện tượng] are greater."],
+ problem:["It is true that + [vấn đề] seems to be getting worse.","There are various reasons for this, and [ai đó] need to work together to improve the situation."]};
+const FW_BODY={
+ discuss:[["Quan điểm bạn KHÔNG chọn (một lí do mạnh nhất của phía đó)","Those who believe that … argue that [một lí do]."],["Quan điểm của bạn (một lí do mạnh nhất)","However, I believe that … because [một lí do]."]],
+ opinion:[["Lí do chính của bạn (một lí do, đi đến cùng)","The main reason why I believe that … is that …"],["Lí do thứ hai, hoặc phản bác phía ngược lại (vẫn một ý)","Another reason is that … / Admittedly, … However, …"]],
+ outweigh:[["Mặt hại lớn nhất (thừa nhận trước)","The main drawback of … is that …"],["Mặt lợi lớn nhất (bên thắng)","However, I believe that this is outweighed by the fact that …"]],
+ posneg:[["Mặt tích cực lớn nhất (hoặc lí do chính nếu đi một phía)","The main reason why this trend is positive is that …"],["Mặt tiêu cực lớn nhất (hoặc lí do thứ hai)","On the other hand, the most serious problem is that …"]],
+ twopart:[["Trả lời câu hỏi 1 bằng một ảnh hưởng / lí do chính","The most significant way in which … affects individuals is that …"],["Trả lời câu hỏi 2: tích cực hay tiêu cực, vì một lí do","I believe that this is a positive / negative trend because …"]],
+ cause_adv:[["Trả lời câu hỏi 1: một nguyên nhân chính","The main reason why … has become … is that …"],["Trả lời câu hỏi 2: lợi hay hại hơn, vì một lí do","In my opinion, the drawbacks / benefits are greater because …"]],
+ problem:[["Một nguyên nhân chính","The main cause of this problem is that …"],["Một giải pháp nhắm thẳng vào nguyên nhân đó","The most effective solution would be to …, because …"]]};
+const FW_CONC={discuss:"In conclusion, there are convincing arguments both for and against …, but I believe that …",opinion:"In conclusion, I fully support the view that … (diễn đạt lại câu 2 của mở bài)",outweigh:"In conclusion, it seems to me that we gain more than we lose from …",posneg:"In conclusion, the increase in … will have both beneficial and detrimental effects on … / I believe that this is a positive development overall.",twopart:"In conclusion, … (trả lời lại câu 1), and I believe that this is a positive / negative trend.",cause_adv:"In conclusion, … has become … for several reasons, and I would argue that the drawbacks / benefits outweigh …",problem:"In conclusion, it is clear that there are various reasons for …, and steps need to be taken to tackle this problem."};
+function fwHTML(k){
+  const P=PROMPTS[pIdx]; if(!P) return ""; const q=qType(P.p);
+  if(k==="thesis"){const s=FW_INTRO[q]; return `<p class="small" style="margin:0">Dạng đề: <b>${esc(QTN[q])}</b>. Simon luôn viết mở bài <b>đúng 2 câu</b>: câu 1 diễn đạt lại đề, câu 2 trả lời thẳng câu hỏi. Ô thesis của bạn chính là câu 2.</p>
+<ol><li>Câu 1, giới thiệu chủ đề:<span class="tpl">${esc(s[0])}</span></li><li>Câu 2, quan điểm cho cả bài:<span class="tpl">${esc(s[1])}</span></li></ol>
+<ul class="small"><li>Đề hỏi mấy câu thì câu 2 phải trả lời đủ mấy câu.</li><li>Đề có từ tuyệt đối (best, only, all) thì khó đứng giữa: thường chọn hẳn đồng ý hoặc phản đối.</li><li>Kết bài chỉ cần diễn đạt lại thesis, không thêm ý mới.</li></ul>`}
+  if(k==="essay") return `<p class="small" style="margin:0">Mỗi đoạn thân bài <b>bắt buộc đủ các ô sau, đúng thứ tự</b>. Mỗi ô trong chuỗi bạn đã dựng thành <b>một câu</b>, và phần chấm sẽ báo lỗi nếu thiếu ô hoặc đảo thứ tự.</p>
+<span class="tpl">[A] Topic sentence: one clear claim.
+[Cơ chế] This is because / In other words, …
+[Hệ quả gần] As a result, / This means that …
+[Hệ quả cuối] Ultimately, / Therefore, … (dùng lại từ khoá của đề)
+[Ví dụ] For example, … (đi lại đúng chuỗi trên)
+[Tuỳ chọn] Admittedly, … However, …
+[Chốt] This is why I believe that …</span>
+<ul class="small"><li><b>Nối câu bằng ý, không bằng từ nối:</b> câu sau mở bằng <i>This / These + danh từ</i> để tóm câu trước (<i>This pressure… / These skills…</i>). Không viết được câu như vậy thì khả năng cao chỗ đó đang nhảy cóc.</li><li>Đoạn giữa chuỗi dài hơn 1 hệ quả gần thì mỗi hệ quả là một câu, đừng gộp.</li><li>Thiếu chữ thì kéo dài [Ví dụ] hoặc tách [Cơ chế] thành hai bước, đừng thêm ý thứ hai.</li><li>Từ nối gợi ý ở mỗi ô chỉ để định hướng, đổi được (Consequently, In practice, Over time…) miễn giữ đúng chức năng.</li></ul>
+<p class="small" style="margin:8px 0 0">Kết bài cho dạng này (1–2 câu):</p><span class="tpl">${esc(FW_CONC[q])}</span>`;
+  const bi=+k.slice(1), b=FW_BODY[q][bi]||FW_BODY[q][0];
+  return `<p class="small" style="margin:0">Dạng đề: <b>${esc(QTN[q])}</b>. Thân bài ${bi+1} viết về: <b>${esc(b[0])}</b>. Chỉ một ý, đi đến cùng. Câu mở đoạn gợi ý:</p>
+<span class="tpl">${esc(b[1])}</span>
+<p class="small" style="margin:10px 0 0"><b>Bắt buộc A, B, C, D</b> trong dàn ý. Ví dụ, Tuỳ chọn, Chốt có thể để trống: phần chấm vẫn gợi ý cho bạn đọc. Mỗi ô sẽ thành đúng một câu khi viết:</p>
+<span class="tpl">[A] Topic sentence: one clear claim.
+[Cơ chế] This is because / In other words, …
+[Hệ quả gần] As a result, / This means that …
+[Hệ quả cuối] Ultimately, / Therefore, … (dùng lại từ khoá của đề)
+[Ví dụ] For example, … (đi lại đúng chuỗi trên)
+[Tuỳ chọn] Admittedly, … However, …
+[Chốt] This is why I believe that …</span>
+<p class="small" style="margin:10px 0 0"><b>Mỗi ô phải trả lời được:</b></p>
+<ol class="small">
+<li><b>[A]:</b> một ý duy nhất. Đọc xong người ta hỏi được “Tại sao?”</li>
+<li><b>[Cơ chế]:</b> <u>Ai</u> (nhóm cụ thể, không phải “people”) <u>làm gì trong thực tế</u> (hành động nhìn thấy được)? <u>Nếu bạn là họ</u>, bạn sẽ làm hoặc cảm thấy gì?</li>
+<li><b>[Hệ quả gần]:</b> việc ở [Cơ chế] thay đổi điều gì nhìn thấy / đếm được, ở ai, sau bao lâu?</li>
+<li><b>[Hệ quả cuối]:</b> nối thẳng vào câu hỏi, dùng lại từ khoá của đề.</li>
+<li><b>[Ví dụ]:</b> một người hoặc tình huống đi lại <u>đúng</u> chuỗi Cơ chế → Hệ quả, không phải một ví dụ mới.</li>
+<li><b>[Tuỳ chọn]:</b> thừa nhận một giới hạn rồi lật lại ngay, kèm lí do. Không để “However” trơ trọi.</li>
+<li><b>[Chốt]:</b> quay về [A], không thêm ý mới.</li></ol>
+<p class="small" style="margin:10px 0 0"><b>Thế nào là “đủ cụ thể”? Kiểm tra từng ô bằng 4 câu:</b></p>
+<ul class="small">
+<li><b>Hình dung được như một cảnh phim không?</b> Có người, có hành động, có nơi hoặc lúc.</li>
+<li><b>Còn động từ trừu tượng đứng một mình không?</b> improve, develop, benefit, affect, have an impact… Nếu có, phải nói improve <u>cái gì</u>, thấy bằng gì.</li>
+<li><b>Đọc “ô trên, vì vậy ô này”</b> có phải tự thêm ý trong đầu không? Có thì bấm “+ thêm mắt xích”.</li>
+<li><b>Người không đồng ý với bạn</b> đọc ô này có gật đầu “ừ, đúng là thế” không?</li></ul><p class="small" style="margin:10px 0 0"><b>Ví dụ đủ 7 ô (đề competitiveness):</b></p>
+<span class="tpl">[A] Competition pushes individuals to improve themselves.
+[Cơ chế] ✗ People try harder to be better than others.   (ai? làm gì?)
+         ✓ This is because new sales staff compare their weekly figures with the top seller's and ask how he closes deals.
+[Hệ quả gần] ✗ This develops their skills.               (skill gì? thấy bằng gì?)
+         ✓ As a result, they copy techniques that work, and their conversion rate rises within a few months.
+[Hệ quả cuối] Ultimately, this makes competitiveness a positive quality for individuals, since it turns comparison into measurable progress.
+[Ví dụ] For example, a junior agent at a phone retailer who tracks the leaderboard may double her monthly sales after adopting a colleague's follow-up routine.
+[Tuỳ chọn] Admittedly, constant comparison can be stressful. However, this pressure is short-lived when it leads to visible improvement.
+[Chốt] This is why I believe that competitiveness benefits individuals.</span>`;
+}
+function fillFW(holder){const k=holder.dataset.fw; const h=fwHTML(k); holder.innerHTML=h?`<details class="fw"><summary>Framework + bẫy quen thuộc của bạn</summary>${h}<div class="trapbox"><b>Bẫy bạn hay mắc ở phần này</b>${trapsList(2,k==="thesis"?"thesis":k==="essay"?"essay":"body",k==="essay"?8:5)}</div></details>`:""}
+function renderFW(){document.querySelectorAll('.fwslot[data-fw="thesis"],.fwslot[data-fw="essay"]').forEach(fillFW)}
+function partBandsHTML(b){
+  if(!b||typeof b!=="object") return "";
+  const ks=["TR","CC","LR","GRA"].filter(k=>b[k]&&b[k].band!=null); if(!ks.length) return "";
+  return `<details class="pband"><summary><b>Band ước tính cho phần này:</b> ${ks.map(k=>`${k} <b>${esc(b[k].band)}</b>`).join(" · ")} <span class="small">(bấm để xem lí do)</span></summary><div class="bands" style="margin-top:8px">${ks.map(k=>`<div class="band"><span class="meta">${k}</span><span class="n">${esc(b[k].band)}</span>${b[k].descriptor?`<q>${esc(b[k].descriptor)}</q>`:""}<p>${esc(b[k].why||"")}</p></div>`).join("")}</div><p class="small" style="margin:6px 0 0">Ước tính riêng cho phần này theo band descriptors Task 2; điểm thật tính trên cả bài.</p></details>`;
+}
+function renderThesisRes(){
+  const r=(st.res||{}).thesis, o=$("#thesisOut");
+  buildPartCopy("thesis",$("#pcopy-thesis")); applyLock(); updSkip2();
+  if(!r){o.innerHTML="";return}
+  o.innerHTML=`<div class="verdict" style="background:${r.ok?"var(--green-soft)":"var(--amber-soft)"}"><b>Thesis:</b> ${esc(r.note||"")}</div>`+partBandsHTML(r.bands)+(r.improved?`<div><h3 style="margin-bottom:6px">Thesis gợi ý</h3><p class="improved">${esc(r.improved)}</p></div>`:"");
+}
+$("#subThesis").onclick=async()=>{
+  if(!st.thesis.trim()){$("#stThesis").className="status err";$("#stThesis").textContent="Viết thesis trước đã.";return}
+  stopPart("thesis");
+  const P=PROMPTS[pIdx];
+  const r=await runLocal(()=>gradeThesis(P,st.thesis),$("#stThesis"),$("#subThesis"));
+  if(!r) return; st.res=st.res||{}; st.res.thesis=r; resetCopy("thesis"); save(); renderThesisRes(); await autoExplain("thesis",$("#stThesis"));
+};
+function chainPrompt(list){
+  const P=PROMPTS[pIdx];
+  return `You are an IELTS Writing Task 2 coach checking a student's brainstorm for logical leaps ("nhảy cóc"). Each body paragraph is a chain of boxes A -> B -> ... ; every arrow must be a step most readers would accept without filling in a hidden assumption, and the last box must answer the essay question.
+ESSAY QUESTION: ${P.p}
+THESIS: ${st.thesis.trim()||"(empty)"}
+CHAINS:
+${list.map(bi=>bodyText(st.bodies[bi],bi)).join("\n")}
+
+${TEACHER}
+
+${SIMON}
+
+${ONEIDEA}
+
+Return ONLY JSON:
+{"thesis": "Vietnamese comment on whether the thesis states a clear message that answers every part of the question",
+ "bodies": [{"links": [{"from": "A", "to": "B", "status": "ok" or "gap", "kind": "missing" or "vague" (only when status is gap), "issue": "Vietnamese: what step is missing, or for vague: 'thiếu ai / thiếu hành động thực tế / thiếu thay đổi nhìn thấy được' (empty if ok)", "suggested_link": "English, max 18 words: for missing = the new middle box to insert; for vague = a concrete rewrite of the TO box that keeps the student's idea (empty if ok)"}], "answers_question": true|false, "note": "Vietnamese comment on the chain as a whole, incl. whether the example supports it"}]}
+REQUIRED PARAGRAPH SLOTS: Topic sentence -> Mechanism -> Near consequence(s) -> Final consequence (must reuse the question's key words) -> Example (must retrace the same chain with a specific person/situation) -> optional Concession ("Admittedly…However…", must carry a reason) -> Closing (links back to the topic sentence, no new idea). In "note", say whether the Example really retraces the chain and whether the Closing adds anything new.
+STAY CLOSE TO THE STUDENT: every "suggested_link" must continue the student's own idea using the people, situation and key words already in their neighbouring boxes; for kind "vague", keep their sentence and only add the missing who / real action / observable change. Never swap in a different argument or example.
+CONCRETENESS RULES (this student asked for strict checking): the box right after A must name WHO (a specific group, not just "people"), WHAT they actually do in real life (an observable action), so a reader can picture it as a scene. Every later middle box must state an observable change (what changes, for whom). Abstract verbs on their own (improve, develop, benefit, affect, have an impact) without who/what count as vague. A vague box makes the arrow INTO it a "gap" with kind "vague". A missing step is kind "missing".
+For EACH body also return "fixed": the student's chain rewritten slot by slot so that every slot meets its rule, as close to the student's own words as possible:
+[{"slot": "A" (then "B", "C", … one letter per chain box, same letters and order as the student's chain, including any extra boxes they inserted and any EMPTY boxes — never skip a letter; the last letter is the final consequence), "label": "A · Topic sentence" / "B · Cơ chế" / "C · Hệ quả gần" / "D · Hệ quả cuối" (match the slot's role), "text": "one English sentence starting with the slot's linker (Cơ chế: This is because / In other words; Hệ quả gần: As a result / This means that; Hệ quả cuối: Ultimately / Therefore)", "source": "kept|fixed|added", "why": "Vietnamese, max 20 words: what was changed and which rule it now meets (empty if kept)"},
+ then {"slot":"Ví dụ","label":"Ví dụ","text":"For example, … retracing the same chain"}, then {"slot":"Tuỳ chọn","label":"Tuỳ chọn","text":"Admittedly, … However, …"} ONLY if the student wrote one, then {"slot":"Chốt","label":"Chốt","text":"This is why I believe that …"}].
+Slot rules: A = one single claim; B (Cơ chế) = WHO (specific group) does WHAT observable action in real life; C (Hệ quả gần) = observable change, for whom, roughly when; last chain box = final consequence reusing the question's key words; Ví dụ = one specific person/situation that goes through the same B → C; Tuỳ chọn = admit one limit then turn it back with a reason; Chốt = returns to A, no new idea.
+"kept" = student's box already meets the rule (copy it, only translate to English if they wrote Vietnamese); "fixed" = minimal edit of their box; "added" = their box was empty. Keep the student's people, situation, example and key words; never swap in your own argument.
+Also give each body entry a field "bands": {"TR": {"band": n, "descriptor": "short phrase quoted from the descriptors", "why": "Vietnamese, max 25 words, incl. why not one band higher"}, "CC": {…}, "LR": {…}, "GRA": {…}}: grade THIS body's plan only, as an estimate of the paragraph it would produce, holistic like a real examiner (not rigid). TR = how fully the single idea is extended and supported and whether it reaches the question; CC = logical progression with no leaps, clear referencing; LR and GRA = the English actually written in the boxes (notes, so do not punish missing articles or fragments much). Whole bands 4–9.
+CALIBRATION (do not over-penalise; this student finds the grading too harsh): give the band a real examiner would most likely give, not the lowest defensible one. The coaching checks (concreteness, "Ai? / Sau bao lâu?", optional slots, one missing link) are for feedback and the "fixed" version; they must NOT pull a band down on their own. Rough anchors: a clear single idea with a mechanism and a consequence that reaches the question = TR 7, even if one step could be more specific; TR 6 only if the idea stops short of the question or a major leap makes it unconvincing; TR 5 only if it is off-topic or unclear. For LR/GRA on short notes or one or two sentences, judge only what is there: accurate, natural language = 7+; drop below 7 only for errors that are repeated or that make meaning unclear, and never below 6 for note-style fragments or missing articles alone. When torn between two bands, choose the higher.
+Use these descriptors:
+${DESCRIPTORS}
+One "bodies" entry per body listed above (${list.length}), in order; one "links" entry per arrow, in order. Judge empty boxes as gaps.`;
+}
+async function submitBody(bi,btn,stEl){
+  if(!st.bodies[bi].chain.some(t=>t.trim())){stEl.className="status err";stEl.textContent="Điền chuỗi ý trước đã.";return}
+  const miss=bodyMissing(st.bodies[bi]); if(miss.length){stEl.className="status err";stEl.textContent="Còn thiếu ô bắt buộc: "+miss.join(", ")+".";return}
+  stopPart("b"+bi);
+  const r=await runLocal(()=>chainCheck([bi]),stEl,btn);
+  if(!r||!Array.isArray(r.bodies)||!r.bodies[0]) return;
+  st.res=st.res||{}; st.res["b"+bi]=r.bodies[0]; resetCopy("b"+bi); save(); renderBodies();
+  stEl.className="status"; stEl.textContent="Đang giải thích từng ô…"; await autoExplain("b"+bi,stEl); if(stEl.textContent==="Đang giải thích từng ô…") stEl.textContent="";
+}
+function focusBox(bi,ci){const t=document.getElementById(`b${bi}c${ci}`); if(t) t.focus()}
+function renderT2(){
+  const done=prog.t2Done.length;
+  { const P=pk(2), m=pool2().mode, n=PACK2.length, tr=P.tried.filter(k=>PACK2.includes(k)).length, ps=P.pass.filter(k=>PACK2.includes(k)).length;
+    if(m!=="free"){ $("#p2").textContent=m==="pack"?`Gói hôm nay · đã làm ${tr}/${n} đề · đạt ${ps}`:`Đã đi hết ${n} đề · đạt ${ps}/${n} · đang làm lại đề chưa đạt`; $("#bar2").style.width=(tr/n*100)+"%"; }
+    else { $("#p2").textContent=`Xong gói hôm nay (${ps}/${n} đạt) · luyện thêm: đã xong ${prog.t2Done.filter(i=>PACK2.includes(i)).length}/${PACK2.length} đề`; $("#bar2").style.width=(prog.t2Done.filter(i=>PACK2.includes(i)).length/PACK2.length*100)+"%"; } }
+  const has=!!(prog.cur2&&PROMPTS[prog.cur2.p]);
+  $("#t2empty").hidden=has; $("#t2work").hidden=!has;
+  if(!has) return;
+  pIdx=prog.cur2.p;
+  const P=PROMPTS[pIdx];
+  $("#t2date").textContent="Đề "+P.d+"/2026 · "+(P.c?P.c+" · ":"")+({Education:"Giáo dục",Work:"Công việc",Culture:"Văn hoá",Tech:"Công nghệ",Society:"Xã hội"})[P.t];
+  $("#t2prompt").textContent=P.p; $("#sample2").innerHTML=sampleHTML(pIdx);
+  if(!prog.cur2.g){prog.cur2=Object.assign({},prog.cur2,{g:G2.slice().sort(()=>Math.random()-.5).slice(0,2).map(x=>x.id)});saveProg();}
+  $("#gram2").innerHTML=gramBox(prog.cur2.g.map(id=>gById(G2,id)));
+  load();
+  $("#thesis").value=st.thesis; $("#essay").value=st.essay; wc(); renderLint($("#lint2"),st.essay,2);
+  renderBodies(); renderThesisRes(); renderFW(); $("#stThesis").textContent="";
+  $("#chainOut").innerHTML=""; $("#stc").textContent=""; $("#st2").textContent="";
+  const g=prog.cur2.graded;
+  if(g){renderResult(g,$("#out2"),"TR");} else {$("#out2").innerHTML="";}
+  showFinish2();
+}
+$("#thesis").oninput=e=>{st.thesis=e.target.value;save()};
+function wc(){const n=($("#essay").value.trim().match(/\S+/g)||[]).length;$("#wc").textContent=n+" từ"}
+$("#essay").oninput=e=>{st.essay=e.target.value;save();wc();renderLint($("#lint2"),st.essay,2)};
+$("#draw2").onclick=draw2;
+$("#next2").onclick=()=>{
+  if(!prog.cur2) return;
+  const k=prog.cur2.p; markPack(2,k,false); prog.lastKey2=k;
+  prog.skipped2=[...new Set([...(prog.skipped2||[]),k])];
+  prog.cur2=null; saveProg(); draw2(); scrollTo({top:0,behavior:"smooth"});
+};
+function canSkip2(){ const r=st.res||{}; return !!(r.thesis&&r.b0&&r.b1&&!pendingPart()); }
+function updSkip2(){ const b=$("#skip2"); if(!b) return; b.hidden=!(prog.cur2&&!prog.cur2.graded&&canSkip2()); }
+$("#skip2").onclick=()=>{
+  if(!prog.cur2||!canSkip2()) return;
+  const P=PROMPTS[prog.cur2.p], r=st.res;
+  const ok=!!(r.b0&&r.b0.answers_question&&r.b1&&r.b1.answers_question);
+  prog.history.unshift({at:Date.now(),task:2,status:ok?"done":"fail",label:P.d+" · "+P.p.slice(0,70)+"… (chỉ dàn ý)",bands:{},text:(st.thesis+" | "+st.bodies.map(b=>b.chain.join(" → ")).join(" | ")).slice(0,400)});
+  prog.history=prog.history.slice(0,300);
+  if(ok&&!prog.t2Done.includes(prog.cur2.p)) prog.t2Done.push(prog.cur2.p); markPack(2,prog.cur2.p,ok);
+  prog.lastKey2=prog.cur2.p; prog.cur2=null; saveProg(); draw2(); scrollTo({top:0,behavior:"smooth"});
+};
+function showFinish2(){
+  updSkip2();
+  const g=prog.cur2&&prog.cur2.graded, p=prog.cur2&&prog.cur2.pass;
+  const b=$("#finish2"); b.hidden=!g; const copied2=copyState(2); b.disabled=!copied2;
+  b.textContent=p?"Hoàn thành, bốc đề tiếp":"Chưa đạt, sang đề khác";
+  b.className=p?"btn":"btn danger";
+  $("#passNote2").textContent=g?(p?"Mọi tiêu chí từ 7 trở lên và dùng đúng cả hai ngữ pháp bắt buộc: đề này được tính là hoàn thành.":"Còn tiêu chí ở band 6 trở xuống hoặc chưa dùng đúng ngữ pháp bắt buộc: đề này chưa hoàn thành và sẽ được bốc lại ở lượt sau. Có thể sửa rồi chấm lại trước khi chuyển."):"";
+}
+$("#finish2").onclick=()=>{ if(!copyState(2)) return;
+  if(!prog.cur2||!prog.cur2.graded) return;
+  const P=PROMPTS[prog.cur2.p], ok=!!prog.cur2.pass;
+  prog.history.unshift({at:Date.now(),task:2,status:ok?"done":"fail",label:P.d+" · "+P.p.slice(0,70)+"…",bands:bandsOf(prog.cur2.graded),text:$("#essay").value.trim().slice(0,400)});
+  prog.history=prog.history.slice(0,300);
+  if(ok&&!prog.t2Done.includes(prog.cur2.p)) prog.t2Done.push(prog.cur2.p); markPack(2,prog.cur2.p,ok);
+  prog.lastKey2=prog.cur2.p;
+  prog.cur2=null; saveProg(); draw2(); scrollTo({top:0,behavior:"smooth"});
+};
+
+/* ---------------- PROGRESS VIEW ---------------- */
+function bandsOf(r){const o={};const b=(r&&r.bands)||{};["TA","TR","CC","LR","GRA"].forEach(k=>{if(b[k]&&b[k].band!=null&&!isNaN(+b[k].band)) o[k]=+b[k].band});return o}
+function avg(list,k){const v=list.map(h=>h.bands[k]).filter(x=>typeof x==="number");return v.length?(v.reduce((a,b)=>a+b,0)/v.length):null}
+function renderProgress(){
+  renderProfile();
+  $("#syncNote").textContent=syncNote;
+  const H=prog.history||[];
+  const make=(task,first)=>{const A=H.filter(h=>h.task===task);const L=A.filter(h=>h.status!=="timeout");const nd=A.filter(h=>(h.status||"done")==="done").length,nf=A.filter(h=>h.status==="fail").length,nt=A.filter(h=>h.status==="timeout").length;const ks=[first,"CC","LR","GRA"];
+    return `<div class="band"><span class="meta">Task ${task} · ${nd} đạt · ${nf} chưa đạt${task===1?` · ${nt} hết giờ`:""}</span><div class="avgrow">${ks.map(k=>{const a=avg(L,k);return `<div><span class="meta">${k}</span><span class="n" style="font-size:22px">${a==null?"–":a.toFixed(1)}</span></div>`}).join("")}</div><p class="small">Trung bình 5 bài gần nhất: ${(()=>{const L5=L.slice(0,5);const vals=ks.map(k=>avg(L5,k)).filter(x=>x!=null);return vals.length?(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1):"chưa có"})()}</p></div>`};
+  $("#stats").innerHTML=make(1,"TA")+make(2,"TR");
+  const fmtD=t=>{const d=new Date(t);return d.toLocaleDateString("vi-VN")+" "+d.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})};
+  $("#hist").innerHTML=H.length?H.slice(0,60).map(h=>`<li><div class="row" style="justify-content:space-between"><b>Task ${h.task} <span class="st st-${h.status||"done"}">${({done:"Đạt",fail:"Chưa đạt",timeout:"Hết giờ"})[h.status||"done"]}</span></b><span class="meta">${fmtD(h.at)}</span></div><span>${esc(h.label)}</span><span class="meta">${Object.entries(h.bands).map(([k,v])=>k+" "+v).join(" · ")||"không có band"}</span></li>`).join(""):`<li class="small">Chưa có bài nào. Bốc đề ở tab Task 1 hoặc Task 2 để bắt đầu.</li>`;
+}
+
+renderT1(); renderT2(); route(); initDb();
+
+})();
+</script>
+
+</body></html>
