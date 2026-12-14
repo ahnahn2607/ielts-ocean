@@ -194,7 +194,7 @@ function css(){
 .mc-f input.big{height:auto;border:0;border-bottom:2px solid #E6DAE2;border-radius:0;font:400 21px var(--f-head,'Lexend',sans-serif);padding:4px 2px}
 .mc-f input.big:focus{outline:0;border-bottom-color:#5A2348}
 .mc-f input:focus-visible,.mc-f select:focus-visible{outline:2px solid #5A2348;outline-offset:1px}
-.mc-f .r{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.mc-f .r{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .mc-f label{display:grid;gap:3px;font-size:12px;color:#6E5C66}
 .mc-f .act{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
 .mc-f .act button{height:36px;padding:0 18px;border-radius:999px;border:1px solid #E6DAE2;background:#fff}
@@ -221,7 +221,7 @@ const GCAL_ICON='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" ari
 
 function st(id){return ST[id]||(ST[id]={view:null,cur:day0(new Date()),mini:null,hide:{},pop:null,scroll:null})}
 const absUrl=l=>{try{return new URL(l,location.href).href}catch(e){return l}};
-const nextOn=x=>{const t=day0(new Date());return addD(t,(x.day-wd(t)+7)%7)};
+const nextOn=x=>{if(x.wk)return addD(fromKey(x.wk),x.day);const t=day0(new Date());return addD(t,(x.day-wd(t)+7)%7)};
 const ymd=d=>d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate());
 function detailsOf(x,o){
   const a=[];if(x.note)a.push(x.note);
@@ -233,7 +233,7 @@ function gcalUrl(x,o){
   const d=nextOn(x),s=mins(x.time);let dates;
   if(s==null)dates=ymd(d)+'/'+ymd(addD(d,1));
   else{const e=Math.min(s+durOf(x),1439);dates=ymd(d)+'T'+p2(Math.floor(s/60))+p2(s%60)+'00/'+ymd(d)+'T'+p2(Math.floor(e/60))+p2(e%60)+'00'}
-  const q=new URLSearchParams({action:'TEMPLATE',text:'Mossy · '+(x.task||'Bài cô giao'),dates,ctz:TZ,details:detailsOf(x,o),recur:'RRULE:FREQ=WEEKLY;BYDAY='+BYDAY[x.day]});
+  const q=new URLSearchParams({action:'TEMPLATE',text:'Mossy · '+(x.task||'Bài cô giao'),dates,ctz:TZ,details:detailsOf(x,o)});if(!x.wk)q.set('recur','RRULE:FREQ=WEEKLY;BYDAY='+BYDAY[x.day]);
   return 'https://calendar.google.com/calendar/render?'+q.toString();
 }
 function icsEsc(s){return String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n')}
@@ -248,10 +248,10 @@ function icsOf(items,o,name){
   const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Mossy English//Lich hoc//VI','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:'+icsEsc(name),'X-WR-TIMEZONE:'+TZ,
     'BEGIN:VTIMEZONE','TZID:'+TZ,'BEGIN:STANDARD','DTSTART:19700101T000000','TZOFFSETFROM:+0700','TZOFFSETTO:+0700','TZNAME:+07','END:STANDARD','END:VTIMEZONE'];
   items.forEach(x=>{const d=nextOn(x),s=mins(x.time);
-    L.push('BEGIN:VEVENT','UID:'+x.id+'-'+BYDAY[x.day]+'@mossy-english','DTSTAMP:'+stamp);
+    L.push('BEGIN:VEVENT','UID:'+x.id+'-'+BYDAY[x.day]+(x.wk?'-'+x.wk:'')+'@mossy-english','DTSTAMP:'+stamp);
     if(s==null)L.push('DTSTART;VALUE=DATE:'+ymd(d),'DTEND;VALUE=DATE:'+ymd(addD(d,1)));
     else{const e=Math.min(s+durOf(x),1439);L.push('DTSTART;TZID='+TZ+':'+ymd(d)+'T'+p2(Math.floor(s/60))+p2(s%60)+'00','DTEND;TZID='+TZ+':'+ymd(d)+'T'+p2(Math.floor(e/60))+p2(e%60)+'00')}
-    L.push('RRULE:FREQ=WEEKLY;BYDAY='+BYDAY[x.day],'SUMMARY:'+icsEsc('Mossy · '+(x.task||'Bài cô giao')),'DESCRIPTION:'+icsEsc(detailsOf(x,o)));
+    if(!x.wk)L.push('RRULE:FREQ=WEEKLY;BYDAY='+BYDAY[x.day]);L.push('SUMMARY:'+icsEsc('Mossy · '+(x.task||'Bài cô giao')),'DESCRIPTION:'+icsEsc(detailsOf(x,o)));
     if(x.link)L.push('URL:'+absUrl(x.link));
     L.push('END:VEVENT')});
   L.push('END:VCALENDAR');
@@ -266,7 +266,7 @@ function mount(el,o){
   if(S.pop)reopen(S);
 }
 const shown=(S,x)=>!S.hide[catOf(x).k];
-const onDay=(S,d)=>S.o.items.filter(x=>x.day===wd(d)&&shown(S,x)).sort((a,b)=>(mins(a.time)??-1)-(mins(b.time)??-1));
+const onDay=(S,d)=>S.o.items.filter(x=>x.day===wd(d)&&(!x.wk||x.wk===dk(monOf(d)))&&shown(S,x)).sort((a,b)=>(mins(a.time)??-1)-(mins(b.time)??-1));
 const isDone=(S,d,x)=>!!(S.o.done||{})[S.o.akey(d,x.id)];
 function title(S){
   const c=S.cur;
@@ -433,11 +433,12 @@ function openEdit(S,x0,dateKey,pt,anchor){
       <div class="r">
         <label>Thứ<select name="day">${DOWL.map((n,i)=>`<option value="${i}"${x.day===i?' selected':''}>${n}</option>`).join('')}</select></label>
         <label>Giờ bắt đầu<input type="time" name="time" value="${esc(x.time||'')}"></label>
+        <label>Lặp lại<select name="wk"><option value="">Hằng tuần</option><option value="${dk(monOf(d))}"${x.wk?' selected':''}>Chỉ tuần ${monOf(d).getDate()}/${monOf(d).getMonth()+1}</option></select></label>
         <label>Thời lượng<select name="dur">${DURS.map(m=>`<option value="${m}"${durOf(x)===m?' selected':''}>${durTxt(m)}</option>`).join('')}</select></label>
       </div>
       <label>Mở chức năng<select name="link">${feats.map(([v,n])=>`<option value="${esc(v)}"${(x.link||'')===v?' selected':''}>${esc(n)}</option>`).join('')}</select></label>
       <label>Ghi chú cho học sinh<input name="note" value="${esc(x.note||'')}" maxlength="200" placeholder="VD: nghe 2 lần rồi mới chép"></label>
-      <p class="st">${x._new?'Bài lặp lại hằng tuần. Để trống giờ thì bài nằm ở dòng Cả ngày.':`${DOWL[wd(d)]} ${d.getDate()}/${d.getMonth()+1}: ${fut?'chưa tới ngày.':dn?'em đã tick xong.':'em chưa tick.'}`}</p>
+      <p class="st">${x._new?'Để trống giờ thì bài nằm ở dòng Cả ngày.':`${DOWL[wd(d)]} ${d.getDate()}/${d.getMonth()+1}: ${fut?'chưa tới ngày.':dn?'em đã tick xong.':'em chưa tick.'}`}</p>
       <div class="act">${x._new?'':'<button type="button" class="del" data-del>Xoá bài</button>'}<button type="button" data-close>Huỷ</button><button type="submit" class="pri">Lưu</button></div>
     </form></div>`;
   const pop=h.firstChild,f=pop.querySelector('form');place(pop,anchor,pt);
@@ -445,18 +446,18 @@ function openEdit(S,x0,dateKey,pt,anchor){
   pop.onclick=e=>{if(e.target.closest('[data-close]'))closePop();
     else if(e.target.closest('[data-del]')){closePop();S.pop=null;o.onChange&&o.onChange({type:'del',id:x.id})}};
   f.onsubmit=e=>{e.preventDefault();const task=f.task.value.trim();if(!task){f.task.focus();f.task.placeholder='Cần đặt tên bài';return}
-    const it={id:x.id,day:+f.day.value,time:f.time.value||'',dur:+f.dur.value||60,task:task.slice(0,200),link:f.link.value,note:f.note.value.trim().slice(0,200)};
+    const it={id:x.id,day:+f.day.value,time:f.time.value||'',dur:+f.dur.value||60,task:task.slice(0,200),link:f.link.value,note:f.note.value.trim().slice(0,200)};if(f.wk.value)it.wk=f.wk.value;else it.wk='';
     closePop();S.pop=null;if(it.day!==wd(d))S.cur=addD(monOf(d),it.day);o.onChange&&o.onChange({type:'save',item:it})};
 }
 function gcPanel(S){
   const o=S.o,h=hostEl(true);popOwner=S;popReturn=S.el.querySelector('[data-gc]');S.pop=null;
-  const L=o.items.slice().sort((a,b)=>a.day-b.day||(mins(a.time)??-1)-(mins(b.time)??-1));
+  const t0=day0(new Date()),L=o.items.filter(x=>!x.wk||nextOn(x)>=t0).sort((a,b)=>(a.wk||'')<(b.wk||'')?-1:(a.wk||'')>(b.wk||'')?1:a.day-b.day||(mins(a.time)??-1)-(mins(b.time)??-1));
   h.innerHTML=`<div class="mc-pop" role="dialog" aria-modal="true" aria-label="Thêm vào Google Calendar">
     <div class="mc-ptop"><button type="button" data-close aria-label="Đóng">✕</button></div>
     <div class="mc-gcp">
       <h4>Đưa lịch học sang Google Calendar</h4>
       <p class="mc-sub">Bấm <b>Thêm</b> ở từng bài, Google Calendar sẽ mở sẵn sự kiện lặp lại hằng tuần, bạn chỉ cần bấm Lưu. Thêm một lần là đủ cho các tuần sau.</p>
-      <ol>${L.map(x=>`<li style="--c:${catOf(x).c}"><i></i><span>${esc(x.task||'(chưa đặt tên)')}<br><small>${DOWL[x.day]} · ${rng(x)}</small></span><a href="${esc(gcalUrl(x,o))}" target="_blank" rel="noopener">Thêm ↗</a></li>`).join('')||'<li>Chưa có bài.</li>'}</ol>
+      <ol>${L.map(x=>`<li style="--c:${catOf(x).c}"><i></i><span>${esc(x.task||'(chưa đặt tên)')}<br><small>${DOWL[x.day]}${x.wk?' '+nextOn(x).getDate()+'/'+(nextOn(x).getMonth()+1)+' (một lần)':''} · ${rng(x)}</small></span><a href="${esc(gcalUrl(x,o))}" target="_blank" rel="noopener">Thêm ↗</a></li>`).join('')||'<li>Chưa có bài.</li>'}</ol>
       ${L.length?`<button type="button" class="dl" data-ics>Tải cả lịch (.ics, ${L.length} bài)</button>
       <p class="note">Dùng file .ics khi muốn thêm tất cả một lần: trên máy tính, mở Google Calendar, vào Cài đặt, chọn Nhập và xuất rồi chọn file vừa tải. Nên tạo trước một lịch riêng tên "Mossy English" và nhập vào lịch đó, để khi cô đổi bài bạn chỉ cần xoá lịch cũ rồi nhập file mới.</p>
       <p class="note">Dấu tick hoàn thành vẫn bấm trên web này. Google Calendar chỉ nhắc giờ học, không gửi dấu tick ngược về web.</p>`:''}

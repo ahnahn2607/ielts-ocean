@@ -272,6 +272,12 @@ const mail=()=>{const u=U();return u&&u.email?u.email.toLowerCase():''};
 const isT=()=>{const m=mail();return !!m&&TEACH().includes(m)};
 const wd=d=>(d.getDay()+6)%7;
 const akey=(d,id)=>dkey(d).replace(/-/g,'')+'_'+id;
+/* x.wk = ngày thứ Hai (YYYY-MM-DD) nếu bài chỉ dành cho một tuần; không có wk là bài lặp hằng tuần */
+const wkOf=d=>{const m=new Date(d);m.setHours(0,0,0,0);m.setDate(m.getDate()-wd(m));return dkey(m)};
+const inWk=(x,d)=>!x.wk||x.wk===wkOf(d);
+const wkTxt=k=>{const [y,m,d]=k.split('-').map(Number),a=new Date(y,m-1,d),b=new Date(y,m-1,d+6);return a.getDate()+'/'+(a.getMonth()+1)+'–'+b.getDate()+'/'+(b.getMonth()+1)};
+const dmy2wk=v=>{const m=/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?$/.exec(v||'');if(!m)return '';const t=new Date();let y=m[3]?+m[3]:t.getFullYear();if(y<100)y+=2000;
+  const d=new Date(y,+m[2]-1,+m[1]);if(!m[3]&&d<new Date(t.getFullYear(),t.getMonth()-6,1))d.setFullYear(y+1);return isNaN(d)?'':wkOf(d)};
 const ASG={who:null,doc:null,busy:false};
 function loadAsg(){
   const m=mail(),f=F();
@@ -291,7 +297,7 @@ function itemLi(x,d,showDay){
 function weekGrid(items,done,teacher){
   const t=new Date(),w=wd(t),mon=new Date(t);mon.setDate(t.getDate()-w);
   return `<div class="wk">${DAYS.map((d,i)=>{const day=new Date(mon);day.setDate(mon.getDate()+i);
-    const L=sortIt(items.filter(x=>x.day===i));
+    const L=sortIt(items.filter(x=>x.day===i&&inWk(x,day)));
     return `<div class="${i===w?'td':''}"><h4>${d} · ${day.getDate()}/${day.getMonth()+1}</h4>${L.map(x=>{const ok=!!(done||{})[akey(day,x.id)],a=okLink(x.link||'')?x.link:'';
       const inner=`<span class="k">${x.time?esc(x.time):'Cả ngày'}${a?' · '+esc(featName(a)):''}</span>${esc(x.task)}`;
       return !teacher&&a?`<a class="c${ok?' ok':''}" href="${esc(a)}"${a==='#lrT'?' data-jump':''}>${inner}</a>`:`<span class="c${ok?' ok':''}" title="${esc(x.note||'')}">${inner}</span>`}).join('')||'<span class="e">Nghỉ</span>'}</div>`}).join('')}</div>`;
@@ -299,7 +305,7 @@ function weekGrid(items,done,teacher){
 function asgHTML(){
   loadAsg();
   const D=ASG.doc;if(!D||!Array.isArray(D.items)||!D.items.length)return '';
-  const t=new Date(),w=wd(t),L=sortIt(D.items.filter(x=>x.day===w));
+  const t=new Date(),w=wd(t),L=sortIt(D.items.filter(x=>x.day===w&&inWk(x,t)));
   const mon=new Date(t);mon.setDate(t.getDate()-w);
   const done=L.filter(x=>(D.done||{})[akey(t,x.id)]).length;
   return `<div class="asg"><h3>Bài cô giao hôm nay${L.length?` · ${done}/${L.length} xong`:''}</h3>
@@ -348,10 +354,12 @@ function parseLines(txt){
     let link=(c[3]||'').trim();if(link&&!okLink(link)){const f=FEAT.find(([v,nm])=>nm.toLowerCase()===link.toLowerCase());link=f?f[0]:''}
     if(!ds.length||ds.some(x=>x==null)||!c[2]){bad.push(n+1);return}
     const tm=/^\d{1,2}:\d{2}$/.test(c[1]||'')?(c[1].length===4?'0'+c[1]:c[1]):'';
-    ds.forEach(d=>out.push({id:uid(),day:d,time:tm,task:c[2].slice(0,200),link,note:(c[4]||'').slice(0,200)}))});
+    const wk=dmy2wk(c[5]);if(c[5]&&!wk){bad.push(n+1);return}
+    ds.forEach(d=>out.push(Object.assign({id:uid(),day:d,time:tm,task:c[2].slice(0,200),link,note:(c[4]||'').slice(0,200)},wk?{wk}:{})))});
   return{out,bad};
 }
 function weekDots(x){
+  if(x.wk)return `<span class="gb-wk">Chỉ tuần ${wkTxt(x.wk)}</span>`;
   const t=new Date(),mon=new Date(t);mon.setDate(t.getDate()-wd(t));let h='';
   for(let i=0;i<4;i++){const d=new Date(mon);d.setDate(mon.getDate()+x.day-7*(3-i));const fut=d>t;h+=`<i class="${GB.done[akey(d,x.id)]?'on':''}${fut?' na':''}" title="${d.toLocaleDateString('vi-VN')}"></i>`}
   return `<span class="gb-wk">4 tuần gần nhất: ${h}</span>`;
@@ -378,7 +386,7 @@ function renderGiao(){
       ${weekDots(x)}</div>`).join('')||'<p class="small" style="margin:0">Chưa có bài nào.</p>'}</div>
    <div class="gb-row"><button class="btn" type="button" data-add style="height:38px">+ Thêm bài</button><button class="btn" type="button" data-save style="height:38px;background:var(--glow);color:var(--accent-ink)">Lưu lịch</button></div>
    <details><summary class="small" style="cursor:pointer">Dán nhiều bài một lúc</summary>
-     <p class="small">Mỗi dòng một bài: <code>Thứ | giờ | việc | chức năng | ghi chú</code>. Thứ viết T2…T7, CN, nhiều thứ thì cách nhau bằng dấu phẩy. Chức năng là mã như <code>#dictation</code> hoặc tên trong danh sách, để trống nếu không cần link.</p>
+     <p class="small">Mỗi dòng một bài: <code>Thứ | giờ | việc | chức năng | ghi chú | tuần</code>. Cột tuần là một ngày bất kỳ trong tuần đó, VD <code>21/12</code>: bài chỉ hiện đúng tuần ấy. Bỏ trống cột tuần thì bài lặp lại hằng tuần. Thứ viết T2…T7, CN, nhiều thứ thì cách nhau bằng dấu phẩy. Chức năng là mã như <code>#dictation</code> hoặc tên trong danh sách, để trống nếu không cần link.</p>
      <textarea id="gbP" placeholder="T2 | 09:00 | Nghe số và tên riêng | listening-basics.html | 9:00–10:00"></textarea>
      <div class="gb-row" style="margin-top:8px"><button class="btn" type="button" data-imp="add" style="height:38px">Thêm vào lịch</button><button class="btn" type="button" data-imp="rep" style="height:38px">Thay cả lịch</button></div></details>`:''}
   </div>`;
@@ -392,7 +400,7 @@ function renderGiao(){
       if(!r.out.length){GB.msg='Không đọc được dòng nào. Kiểm tra lại định dạng.';renderGiao();return}
       GB.items=im.dataset.imp==='rep'?r.out:GB.items.concat(r.out);
       GB.msg=`Đã thêm ${r.out.length} bài${r.bad.length?', bỏ qua dòng '+r.bad.join(', '):''}. Kiểm tra rồi bấm Lưu lịch.`;renderGiao();return}
-    if(e.target.closest('[data-save]')){sync();const f=F();const items=GB.items.filter(x=>x.task).map(x=>Object.assign({id:x.id,day:x.day,time:x.time||'',task:x.task.slice(0,200),link:okLink(x.link)?x.link:'',note:(x.note||'').slice(0,200)},+x.dur>0&&+x.dur!==60?{dur:+x.dur}:{}));
+    if(e.target.closest('[data-save]')){sync();const f=F();const items=GB.items.filter(x=>x.task).map(x=>Object.assign({id:x.id,day:x.day,time:x.time||'',task:x.task.slice(0,200),link:okLink(x.link)?x.link:'',note:(x.note||'').slice(0,200)},+x.dur>0&&+x.dur!==60?{dur:+x.dur}:{},/^\d{4}-\d{2}-\d{2}$/.test(x.wk||'')?{wk:x.wk}:{}));
       GB.msg='Đang lưu…';renderGiao();
       f.setDoc(f.doc(f.db,'assignments',GB.email),{email:GB.email,name:GB.name,teacher:mail(),items,done:GB.done,updatedAt:f.serverTimestamp()})
        .then(()=>{GB.items=items;GB.msg='Đã lưu. Học sinh tải lại trang là thấy.';GB.list=null;renderGiao()})
