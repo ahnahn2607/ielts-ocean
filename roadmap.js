@@ -3,43 +3,58 @@
 (function(){
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SK=[['L','Listening','#2F6FC4'],['R','Reading','#C8333A'],['W','Writing','#C9971A'],['S','Speaking','#2E8B4E']];
+const DOC='https://docs.google.com/document/d/';
 const PLANS={
  'khaau8899@gmail.com':{name:'Khả Âu',exam:'tháng 3/2027',start:'2026-12-14',
   base:{L:5,R:5,W:4,S:4.5,O:4.5},baseNote:'L, R theo bài làm; W, S ước lượng vì chưa có bài chấm',
+  docs:[['Bài học trên lớp (EM ÂU AE)',DOC+'1zHD2zNFyer-i6VKt3ooTNp6Zi_JUJ2ZWHnxnn9IdDfQ/edit'],['Phụ đạo (PĐ em Âu)',DOC+'1P4yH_Nj1m1MVQkj-redk_H8wu3IJYgC4k5Xp3kI1aoc/edit']],
   stages:[
-   {from:'2026-12-14',to:'2027-01-17',t:{L:5.5,R:5.5,W:4.5,S:5,O:5},name:'Dựng khung Writing và Speaking',
-    focus:['Writing đang thấp nhất: mỗi tuần 1 bài Task 1 và 1 bài Task 2 viết đủ, nộp cô chữa','Speaking: đi hết Part 1, trả lời dài 3–4 câu, không ậm ừ','Reading: Passage 1 (điền ghi chú, bảng, TRUE/FALSE/NOT GIVEN), Listening: Part 1–2'],
-    week:['Reading: 3 passage (Moss 17–18), mỗi bài 50 phút gồm chữa','Listening: 4 part + 2 buổi dictation','Writing: 1 Task 1 + 1 Task 2 đầy đủ, 1 bài chép lại đoạn đã chữa','Speaking: 8 câu Part 1, ghi âm và chấm','Từ vựng: 1 topic'],
-    check:{d:'2027-01-17',what:'Thi thử: Listening + Reading đủ 1 đề Cam 19 trên YouPass, Writing Full đề 60 phút trên Mắt Xích, Speaking Part 1 + Part 2 ghi âm',need:'Overall 5.0, không kỹ năng nào dưới 4.5'}},
+   {from:'2026-12-14',to:'2027-01-17',t:{L:5.5,R:5.5,W:4.5,S:5,O:5},name:'Làm quen, dựng khung Writing',
+    cls:'Stage 2 · Unit 01 (Animal minds) và Unit 02, Listening LS2-L01–L02. Bài tự học dùng đúng dạng vừa học ở unit đó.',
+    focus:['Writing thấp nhất nên đi từng phần: mở bài, tổng quan, rồi mới tới cả bài','Speaking: hết Part 1, trả lời 3–4 câu, không ậm ừ','Reading Passage 1 và Listening Part 1–2 với các dạng đã học'],
+    phases:[{w:'14/12–27/12 · làm quen',items:['Reading: 2 passage','Listening: 3 part + 2 buổi dictation','Writing: mở bài + tổng quan Task 1, thesis + 1 đoạn Task 2','Speaking: 8 câu Part 1','Từ vựng: 1 topic']},
+            {w:'28/12–17/1 · tăng nhẹ',items:['Reading: 3 passage','Listening: 4 part + 2 buổi dictation','Writing: 1 Task 1 đủ bài; từ 4/1 thêm 1 Task 2 đủ bài','Speaking: Part 1 + 1 cue card Part 2','Từ vựng: 1 topic']}],
+    check:{d:'2027-01-17',what:'Thi thử: Listening + Reading 1 đề Cam 19 trên YouPass, Writing Full đề 60 phút trên Mắt Xích, Speaking Part 1 + Part 2 ghi âm',need:'Overall 5.0, không kỹ năng nào dưới 4.5'}},
    {from:'2027-01-18',to:'2027-02-21',t:{L:6,R:6,W:5,S:5.5,O:5.5},name:'Thêm dạng mới, viết đủ giờ',
-    focus:['Reading thêm Passage 2 (Matching Headings, Matching Information), Listening thêm Part 3','Writing Task 2 viết đủ 40 phút mỗi tuần, chữa theo tiêu chí TR và CC','Speaking bắt đầu Part 2: nói đủ 2 phút theo cue card'],
-    week:['Reading: 4 passage, có 1 lần làm liền 2 passage bấm giờ','Listening: 4 part (có Part 3) + 1 dictation','Writing: 2 bài đủ giờ (1 Task 1, 1 Task 2)','Speaking: 2 cue card Part 2 + 4 câu Part 1','Từ vựng: 1 topic theo chủ đề Writing đang học'],
-    note:'Tuần Tết (khoảng 6–12/2) giảm còn một nửa khối lượng, giữ Listening và Từ vựng.',
-    check:{d:'2027-02-21',what:'Thi thử đủ 4 kỹ năng: 1 đề Cam 19 (L + R) trên YouPass, Writing Full đề, Speaking đủ 3 part',need:'Overall 5.5, Writing ít nhất 5.0'}},
+    cls:'Stage 2 · 3 unit tiếp theo, khoảng 1 unit mỗi tuần.',
+    focus:['Reading thêm Passage 2, Listening thêm Part 3','Writing Task 2 viết đủ 40 phút mỗi tuần, chữa theo TR và CC','Speaking Part 2 nói đủ 2 phút'],
+    phases:[{w:'18/1–5/2',items:['Reading: 4 passage, 1 lần làm liền 2 passage bấm giờ','Listening: 4 part (có Part 3) + 1 dictation','Writing: 2 bài đủ giờ (1 Task 1, 1 Task 2)','Speaking: 2 cue card + 4 câu Part 1','Từ vựng: 1 topic']},
+            {w:'6/2–14/2 · tuần Tết',items:['Giảm còn một nửa: 2 passage, 2 part, 1 bài Writing, Từ vựng']},
+            {w:'15/2–21/2',items:['Như 18/1–5/2, cuối tuần thi thử']}],
+    check:{d:'2027-02-21',what:'Thi thử đủ 4 kỹ năng: 1 đề Cam 19 (L + R), Writing Full đề, Speaking đủ 3 part',need:'Overall 5.5, Writing ít nhất 5.0'}},
    {from:'2027-02-22',to:'2027-03-31',t:{L:6.5,R:6.5,W:5.5,S:6,O:6},name:'Luyện đề đủ giờ tới ngày thi',
-    focus:['Mỗi tuần 1 đề Listening + Reading đủ giờ liên tục, chữa theo lỗi lặp lại','Writing: viết đủ 60 phút cả hai task, sửa đúng 3 lỗi hay gặp nhất','Speaking thêm Part 3: trả lời có lý do và ví dụ'],
-    week:['1 đề L + R đủ giờ (Cam 19–20 trên YouPass) + chữa','Writing: 1 Full đề 60 phút + 1 bài Task 2 lẻ','Speaking: 1 lượt đủ 3 part ghi âm','Từ vựng: ôn lại sổ, không học topic mới'],
+    cls:'các unit còn lại của Stage 2 và chữa đề.',
+    focus:['Đề Listening + Reading đủ giờ liên tục, chữa theo lỗi lặp lại','Writing đủ 60 phút cả hai task','Speaking thêm Part 3'],
+    phases:[{w:'22/2–14/3',items:['1 đề L + R đủ giờ (Cam 19–20) + chữa','Writing: 1 Full đề + 1 Task 2 lẻ','Speaking: 1 lượt đủ 3 part']},
+            {w:'15/3 tới ngày thi',items:['2 đề L + R mỗi tuần','Writing: 1 Full đề, chỉ sửa 3 lỗi hay gặp nhất','Speaking: 2 lượt đủ 3 part','Từ vựng: ôn sổ, không học topic mới']}],
     check:{d:'2027-03-14',what:'Thi thử cuối cùng đủ 4 kỹ năng 2 tuần trước ngày thi',need:'Overall 6.0'}}]},
  'trunghieu102009@gmail.com':{name:'Trung Hiếu',exam:'tháng 4/2027',start:'2026-12-14',
   base:{L:4,R:4,W:4,S:4,O:4},baseNote:'Theo bài test tháng 11 (L 10/40, R 12/40)',
   cond:'Muốn lên đều 0.5 mỗi tháng thì cần ít nhất 2 buổi học với cô mỗi tuần và tự học khoảng 1,5 giờ mỗi ngày, 6 ngày một tuần. Tháng 11 em mới học 2 buổi.',
+  docs:[['Bài học trên lớp (HIẾU)',DOC+'17EG-IRY7m8RVQvb-oDhb5uDdaX5nUvQh3P-xT-K9Yy0/edit']],
   stages:[
-   {from:'2026-12-14',to:'2027-01-17',t:{L:4.5,R:4.5,W:4.5,S:4.5,O:4.5},name:'Sửa nền ngữ pháp',
-    focus:['Ngữ pháp: chia động từ, từ loại, cấu trúc câu, dấu câu (lỗi đặc trưng band 4)','Writing: viết đủ ý theo đề, đủ bố cục, mỗi luận điểm có giải thích','Speaking: bớt từ đệm, trả lời Part 1 thành 2–3 câu','Listening Part 1, Reading Passage 1 dạng điền và TRUE/FALSE/NOT GIVEN'],
-    week:['Ngữ pháp: 3 buổi, mỗi buổi 1 chủ đề và bài tập','Listening: 3 part 1 + 3 buổi dictation ngắn (10 câu)','Reading: 2 passage 1, mỗi bài 50 phút gồm chữa','Writing: 1 đoạn Task 1 + 1 đoạn thân bài Task 2, nộp cô chữa','Speaking: 6 câu Part 1 ghi âm','Từ vựng: 1 topic'],
+   {from:'2026-12-14',to:'2027-01-17',t:{L:4.5,R:4.5,W:4.5,S:4.5,O:4.5},name:'Làm quen, sửa nền ngữ pháp',
+    cls:'Stage 2 · Unit 01 (Animal minds) và Unit 02 (Saving nature). Bài tự học bám đúng dạng của unit.',
+    focus:['Ngữ pháp: chia động từ, từ loại, cấu trúc câu, dấu câu','Writing: viết đủ ý theo đề, đủ bố cục, mỗi luận điểm có giải thích','Speaking: bớt từ đệm, trả lời Part 1 thành 2–3 câu'],
+    phases:[{w:'14/12–27/12 · làm quen',items:['Ngữ pháp: 2 buổi','Listening: 2 part 1 + 2 buổi dictation 10 câu','Reading: 1 passage 1','Writing: 1 đoạn Task 1 + 1 đoạn thân bài Task 2','Speaking: 4 câu Part 1','Từ vựng: 1 topic']},
+            {w:'28/12–17/1 · tăng nhẹ',items:['Ngữ pháp: 3 buổi','Listening: 3 part + 3 dictation','Reading: 2 passage','Writing: như trên, thêm chữa lại bài cũ','Speaking: 6 câu Part 1','Từ vựng: 1 topic']}],
     check:{d:'2027-01-17',what:'Thi thử: Listening + Reading 1 đề Cam 17 trên YouPass, Writing Task 1 + Task 2, Speaking Part 1',need:'Overall 4.5, Listening và Reading mỗi phần ít nhất 13/40'}},
    {from:'2027-01-18',to:'2027-02-21',t:{L:5.5,R:5,W:4.5,S:5,O:5},name:'Khung đủ 4 kỹ năng',
-    focus:['Listening Part 2, Reading Passage 2','Writing: viết đủ bài Task 1 và Task 2 (chưa cần bấm giờ)','Speaking Part 2: nói đủ 1,5–2 phút'],
-    week:['Listening: 4 part + 2 dictation','Reading: 3 passage','Writing: 1 Task 1 + 1 Task 2 đầy đủ','Speaking: 6 câu Part 1 + 1 cue card','Ngữ pháp: 1 buổi ôn lỗi của chính mình','Từ vựng: 1 topic'],
-    note:'Tuần Tết (khoảng 6–12/2) giảm còn một nửa khối lượng.',
+    cls:'Stage 2 · Unit 03 trở đi.',
+    focus:['Listening Part 2, Reading Passage 2','Writing đủ bài Task 1 và Task 2 (chưa cần bấm giờ)','Speaking Part 2 nói đủ 1,5–2 phút'],
+    phases:[{w:'18/1–5/2',items:['Listening: 4 part + 2 dictation','Reading: 3 passage','Writing: 1 Task 1 + 1 Task 2 đầy đủ','Speaking: 6 câu Part 1 + 1 cue card','Ngữ pháp: 1 buổi ôn lỗi của chính mình']},
+            {w:'6/2–14/2 · tuần Tết',items:['Giảm còn một nửa, giữ Listening và Từ vựng']},
+            {w:'15/2–21/2',items:['Như 18/1–5/2, cuối tuần thi thử']}],
     check:{d:'2027-02-21',what:'Thi thử đủ 4 kỹ năng',need:'Overall 5.0'}},
    {from:'2027-02-22',to:'2027-03-21',t:{L:6,R:5.5,W:5,S:5.5,O:5.5},name:'Viết đủ giờ, làm đủ section',
+    cls:'các unit tiếp theo của Stage 2.',
     focus:['Listening Part 3, Reading Passage 3','Writing đủ 60 phút cả hai task','Speaking thêm Part 3'],
-    week:['1 đề Listening + 1 đề Reading đủ giờ + chữa','Writing: 1 Full đề + 1 Task 2 lẻ','Speaking: 1 lượt đủ 3 part','Từ vựng: 1 topic'],
+    phases:[{w:'22/2–21/3',items:['1 đề Listening + 1 đề Reading đủ giờ + chữa','Writing: 1 Full đề + 1 Task 2 lẻ','Speaking: 1 lượt đủ 3 part','Từ vựng: 1 topic']}],
     check:{d:'2027-03-21',what:'Thi thử đủ 4 kỹ năng',need:'Overall 5.5'}},
    {from:'2027-03-22',to:'2027-04-30',t:{L:6.5,R:6,W:5.5,S:6,O:6},name:'Luyện đề tới ngày thi',
+    cls:'chữa đề và lỗi lặp lại.',
     focus:['2 đề Listening + Reading đủ giờ mỗi tuần','Writing và Speaking: sửa đúng lỗi lặp lại'],
-    week:['2 đề L + R đủ giờ (Cam 19–20) + chữa','Writing: 1 Full đề 60 phút','Speaking: 2 lượt đủ 3 part','Từ vựng: ôn sổ'],
+    phases:[{w:'22/3 tới ngày thi',items:['2 đề L + R (Cam 19–20) + chữa','Writing: 1 Full đề 60 phút','Speaking: 2 lượt đủ 3 part','Từ vựng: ôn sổ']}],
     check:{d:'2027-04-11',what:'Thi thử cuối cùng 2 tuần trước ngày thi',need:'Overall 6.0'}}]}
 };
 const fmt=s=>{const [y,m,d]=s.split('-');return +d+'/'+ +m};
@@ -77,6 +92,10 @@ function css(){
 .rm-tg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
 .rm-tg span{font-size:12.5px;padding:3px 10px;border-radius:999px;background:#fff;border:1px solid var(--vien,#E6DAE2)}
 .rm-tg span i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:5px}
+.rm-ph{margin:8px 0 4px;font-size:13px;font-weight:600;color:var(--chinh,#5A2348)}
+.rm-cls{background:#fff;border:1px solid var(--vien,#E6DAE2);border-radius:14px;padding:12px 14px;font-size:14px;display:grid;gap:5px}
+.rm-cls b{color:var(--chinh,#5A2348)}
+.rm-cls a{color:var(--chinh,#5A2348);font-weight:500}
 .rm-rule{font-size:13.5px;background:var(--khich-le-nhat,#F4F6D6);border-radius:12px;padding:10px 14px;margin:0}
 .rm-cond{font-size:13.5px;background:#FBEFF5;color:#6B1E4E;border-radius:12px;padding:10px 14px;margin:0}
 .rm-foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
@@ -106,8 +125,9 @@ function render(el,o){
    <div><h3>Chặng ${sel+1}${sel===cur?' (đang ở đây)':''}: cần đạt</h3>
     <div class="rm-tg">${SK.map(([k,n,c])=>`<span style="--c:${c}"><i></i>${n} ${b1(S.t[k])}</span>`).join('')}<span style="--c:#5A2348"><i></i>Overall ${b1(S.t.O)}</span></div>
     <h3>Trọng tâm</h3><ul>${S.focus.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
-    <h3 style="margin-top:12px">Mỗi tuần</h3><ul>${S.week.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${S.note?`<p class="small" style="margin:8px 0 0">${esc(S.note)}</p>`:''}</div>
+    <h3 style="margin-top:12px">Mỗi tuần (tăng dần)</h3>${S.phases.map(ph=>`<p class="rm-ph">${esc(ph.w)}</p><ul>${ph.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}</div>
    <div style="display:grid;gap:12px;align-content:start">
+    <div class="rm-cls"><b>Học trên lớp</b><span>${esc(S.cls)}</span>${(P.docs||[]).map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join('')}</div>
     <div class="rm-ck"><b>Mốc kiểm tra ${fmt(S.check.d)}</b><span>${esc(S.check.what)}</span><span>Cần: ${esc(S.check.need)}</span></div>
     <p class="rm-rule">Nếu mốc kiểm tra thiếu: chặng sau giữ nguyên mục tiêu cũ thêm 2 tuần, dồn thêm 2 buổi mỗi tuần vào kỹ năng thấp nhất, rồi kiểm tra lại.</p>
    </div></div>
