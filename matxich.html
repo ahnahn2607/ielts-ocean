@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Writing Mắt Xích · Mossy English</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ole&family=Lexend:wght@500;600;700;800&family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
 <style>
 /* Layout: examiner's marking desk — a narrow working column, red pen for errors, green pen for fixes (same convention as the user's correction files). */
 :root{
@@ -12,12 +12,6 @@
   --body:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#11151d; --paper:#1a202b; --ink:#e7ebf2; --muted:#9aa5b5; --line:#2c3443;
-  --accent:#8aa3ff; --accent-soft:#232c48; --red:#ff7b7f; --red-soft:#3a1f22; --green:#5fd08a; --green-soft:#17321f; --amber:#f0b44c; --amber-soft:#36290f; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#11151d; --paper:#1a202b; --ink:#e7ebf2; --muted:#9aa5b5; --line:#2c3443;
-  --accent:#8aa3ff; --accent-soft:#232c48; --red:#ff7b7f; --red-soft:#3a1f22; --green:#5fd08a; --green-soft:#17321f; --amber:#f0b44c; --amber-soft:#36290f; color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55}
@@ -148,12 +142,72 @@ mark.qz,mark.sv,mark.sa{color:#1b2333;border-radius:3px;padding:0 2px}mark.qz{ba
 .avgrow{display:flex;gap:14px;flex-wrap:wrap}
 .avgrow>div{display:flex;flex-direction:column}
 footer{font-size:12.5px;color:var(--muted)}
+
+/* ---- Đồng bộ giao diện với web chính mossy English (tím nho + rêu) ---- */
+:root{color-scheme:light;
+  --bg:#F6F0EC; --paper:#FFFBF6; --ink:#2E1F28; --muted:#6E5C66; --line:#E6DAE2;
+  --accent:#5A2348; --accent-soft:#F1E1F0; --red:#9B3474; --red-soft:#F8E6EF; --green:#66752A; --green-soft:#EFF2C8; --amber:#6B5A12; --amber-soft:#F4F6D6;
+  --s1:#5A2348; --s2:#C88BC8; --s3:#66752A; --s4:#9B3474; --s5:#B9A23A;
+  --display:"Lexend","Be Vietnam Pro",system-ui,sans-serif; --body:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:ui-monospace,Menlo,Consolas,monospace;
+  --nhan:#C88BC8; --tien-bo-dam:#3B4210; --khich-le:#E3EA9A; --ease:cubic-bezier(0.23,1,0.32,1)}
+body{background:var(--bg)}
+.mxbar{position:relative;background:linear-gradient(rgba(58,21,48,.88),rgba(90,35,72,.92)),url(img/komorebi.webp) center 35%/cover;padding:22px 0 74px}
+.mxbar::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:58px;background:url(img/moss-edge.svg) center bottom/1440px 58px repeat-x;pointer-events:none}
+.mxbar-in{max-width:1240px;margin:0 auto;padding:0 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;box-sizing:border-box}
+.mxbrand{display:inline-flex;align-items:baseline;gap:1px;text-decoration:none;font:800 20px/1 var(--display);letter-spacing:-.03em;color:var(--accent);background:rgba(255,251,246,.92);padding:9px 16px 10px;border-radius:999px;box-shadow:0 4px 12px rgba(40,30,20,.12);white-space:nowrap}
+.mxbrand .bs{color:var(--nhan);font-size:.9em;transform:translateY(-.25em)}
+.mxbrand em{font:400 22px/1 "Ole",cursive;font-style:normal;color:var(--green);margin-left:2px}
+.mxnav{background:none;border:0;padding:0;box-shadow:none;display:flex;flex:1;justify-content:center;gap:6px;flex-wrap:wrap}
+.mxnav a{flex:none;white-space:nowrap;display:inline-flex;align-items:center;min-height:40px;padding:0 15px;border-radius:999px;font:600 14px var(--body);color:#F3DDF2;text-decoration:none;transition:background-color 150ms,transform 160ms var(--ease)}
+.mxnav a:hover{background:rgba(255,251,246,.12);color:#fff}
+.mxnav a[aria-current="page"]{background:var(--accent-soft);color:var(--accent)}
+.mxwho:empty{display:none}
+.mxwho{font:500 12px var(--body);color:var(--accent);background:rgba(255,251,246,.92);border-radius:999px;padding:9px 14px;box-shadow:0 4px 12px rgba(40,30,20,.12);max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wrap{max-width:1240px;padding-top:28px}
+h1{font:800 clamp(30px,4.4vw,44px)/1.05 var(--display);letter-spacing:-.03em;color:var(--accent)}
+h1 span{font:400 1.15em/1 "Ole",cursive;color:var(--green);letter-spacing:0}
+h2{font:700 21px/1.2 var(--display);color:var(--accent);letter-spacing:-.01em}
+.sub{color:var(--muted)}
+nav#mxtabs,header nav{background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:4px;box-shadow:0 4px 12px rgba(40,30,20,.06)}
+header nav a{border-radius:999px;font:600 14px var(--body);padding:8px 16px}
+header nav a[aria-current="page"]{background:var(--accent);color:var(--paper)}
+.panel{border-radius:22px;border-color:var(--line);padding:22px;box-shadow:0 1px 0 #fff inset}
+.btn{border-radius:999px;padding:10px 20px;font-family:var(--body);transition:transform 160ms var(--ease),filter 150ms}
+.btn:active{transform:scale(.97)} .btn:hover{filter:brightness(1.08)}
+.btn.ghost{border-color:var(--accent);color:var(--accent)}
+.btn.danger{background:var(--red);border-color:var(--red)}
+.chip,.plus{border-radius:999px}
+.drill{background:var(--amber-soft);border-radius:18px}
+.drill strong{font-family:var(--display);color:var(--tien-bo-dam)}
+.timer{font-family:var(--display);color:var(--accent)}
+.prompt{border-left-color:var(--nhan)}
+.verdict{border-radius:14px}
+.band .n{font-family:var(--display);color:var(--accent)}
+.crit,.tag{font-family:var(--body)}
+.fill{background:var(--green)} .tfill{background:var(--nhan)}
+.link{border-radius:14px} .link.gap{border-color:var(--red)}
+.gram{border-color:var(--nhan);border-radius:12px}
+.gram .gname{color:var(--accent)}
+.gram code{background:var(--accent-soft);color:var(--accent)}
+.fw{border-color:var(--line);background:#FBF5F9}
+.fw summary{color:var(--accent)}
+.copybox{border-color:var(--green);border-radius:16px}
+.improved{border-left-color:var(--green);background:var(--green-soft)}
+th{background:var(--accent-soft);color:var(--accent)}
+textarea,select,input[type=text]{border-radius:12px;font-family:var(--body);background:#fff}
+select:focus-visible,textarea:focus-visible,input:focus-visible,button:focus-visible,a:focus-visible{outline-color:var(--nhan)}
+footer{border-top:1px solid var(--line);padding-top:14px}
+@media (max-width:650px){.mxbar{padding:14px 0 60px}.mxnav{order:3;flex:1 0 100%;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.mxwho{display:none}}
 @media (max-width:640px){.formula{grid-template-columns:1fr}.formula .arrow{justify-self:center;transform:rotate(90deg)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
+<div class="mxbar"><div class="mxbar-in">
+  <a class="mxbrand" href="./" aria-label="Mossy English">mossy<span class="bs">*</span><em>English</em></a>
+  <nav class="mxnav" aria-label="Mục chính"><a href="./">Tổng quan</a><a href="./#dictation">Listening</a><a href="./#reading">Reading</a><a href="./#writing" aria-current="page">Writing</a><a href="./#speaking">Speaking</a><a href="./#tu-vung">Từ vựng</a></nav>
+  <span class="mxwho" id="mxWho"></span>
+</div></div>
 <div class="wrap">
-  <div class="row" style="justify-content:space-between"><a href="./#writing" style="color:var(--accent);font-weight:600;text-decoration:none">← Mossy English</a><span class="small" id="mxWho"></span></div>
   <header>
     <div>
       <h1>Writing <span>Mắt Xích</span></h1>
@@ -477,7 +531,7 @@ function drawPanels(v,c){
     const min=p.min||0,max=p.max, steps=p.type==="bar"&&p.min?8:(max%5===0&&max<=100?(max/10>8?max/20:max/10):6);
     const y=val=>T+ih-(val-min)/(max-min)*ih;
     let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(p.title)}" style="width:100%;height:auto;display:block">`;
-    for(let i=0;i<=steps;i++){const val=min+(max-min)*i/steps, yy=y(val); s+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="var(--line)" stroke-width="1"/><text x="${L-8}" y="${yy+4}" text-anchor="end" font-size="11" fill="var(--muted)" font-family="IBM Plex Mono, monospace">${fmt(Math.round(val*10)/10)}${p.unit}</text>`}
+    for(let i=0;i<=steps;i++){const val=min+(max-min)*i/steps, yy=y(val); s+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="var(--line)" stroke-width="1"/><text x="${L-8}" y="${yy+4}" text-anchor="end" font-size="11" fill="var(--muted)" font-family="Be Vietnam Pro, sans-serif">${fmt(Math.round(val*10)/10)}${p.unit}</text>`}
     const n=p.labels.length;
     if(p.type==="line"){
       const x=i=>L+ (n===1?iw/2: i*iw/(n-1));
@@ -492,7 +546,7 @@ function drawPanels(v,c){
       const gw=iw/n, k=p.series.length, bw=Math.min(26,(gw*0.7)/k);
       p.labels.forEach((lb,i)=>{
         const cx=L+gw*i+gw/2;
-        p.series.forEach((se,si)=>{const d=se.data[i], bx=cx-(k*bw)/2+si*bw, yy=y(d); s+=`<rect x="${bx}" y="${yy}" width="${bw-2}" height="${y(min)-yy}" fill="var(--s${si+1})" rx="2"/><text x="${bx+(bw-2)/2}" y="${yy-4}" text-anchor="middle" font-size="10" fill="var(--ink)" font-family="IBM Plex Mono, monospace">${fmt(d)}</text>`});
+        p.series.forEach((se,si)=>{const d=se.data[i], bx=cx-(k*bw)/2+si*bw, yy=y(d); s+=`<rect x="${bx}" y="${yy}" width="${bw-2}" height="${y(min)-yy}" fill="var(--s${si+1})" rx="2"/><text x="${bx+(bw-2)/2}" y="${yy-4}" text-anchor="middle" font-size="10" fill="var(--ink)" font-family="Be Vietnam Pro, sans-serif">${fmt(d)}</text>`});
         const words=String(lb).split(" "); const lines=words.length>1&&lb.length>11?[words.slice(0,Math.ceil(words.length/2)).join(" "),words.slice(Math.ceil(words.length/2)).join(" ")]:[lb];
         lines.forEach((ln,li)=>{s+=`<text x="${cx}" y="${H-B+18+li*14}" text-anchor="middle" font-size="11.5" fill="var(--muted)">${esc(ln)}</text>`});
       });
