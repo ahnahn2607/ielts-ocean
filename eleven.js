@@ -194,7 +194,7 @@ function home(msg){
     if(a==='test'){speakFree('The museum opens at nine on Sundays, and tickets are twelve pounds.',1).catch(er=>home(er.message));return}
     if(a==='make'){const s=split(tx.value);if(!s.length){home('Chưa có câu nào để chép.');return}
       const t=box.querySelector('#elTitle').value.trim()||s[0].split(/\s+/).slice(0,7).join(' ')+'…';
-      const L=lessons();cur={id:'e'+Date.now(),title:t,sents:s,pos:0,res:{},created:Date.now()};L.unshift(cur);saveLessons(L);practice();return}
+      const L=lessons();cur={id:'e'+Date.now(),title:t,sents:s,pos:0,res:{},sp:2,created:Date.now()};L.unshift(cur);saveLessons(L);practice();return}
   };
   const fv=box.querySelector('#elFree');if(fv)fv.onchange=()=>ls.set(KF,fv.value);
 }
@@ -217,7 +217,10 @@ async function openChapter(bid,ci){
   if(!l){l={id,book:bid,ch:ci,title:bk.title.replace(/^CD\s*[–-]\s*/,'')+' · '+bk.chapters[ci].t,n:sents.length,pos:0,res:{},created:Date.now()};L.unshift(l);saveLessons(L)}
   cur=Object.assign({},l,{sents,last:ci>=bk.chapters.length-1});practice();
 }
-function openLesson(id){const l=lessons().find(x=>x.id===id);if(!l)return;if(l.book){openChapter(l.book,l.ch);return}cur=l;practice()}
+function openLesson(id){const L=lessons(),l=L.find(x=>x.id===id);if(!l)return;if(l.book){openChapter(l.book,l.ch);return}
+  /* bài dán từ trước: chia lại câu theo cách mới (ngắn hơn), giữ vị trí tương đối */
+  if(l.sp!==2&&Array.isArray(l.sents)){const ns=split(l.sents.join(' '));if(ns.length!==l.sents.length){const r=(l.pos||0)/(l.sents.length||1);l.pos=Math.min(ns.length-1,Math.round(r*ns.length));l.res={};l.sents=ns}l.sp=2;saveLessons(L)}
+  cur=l;practice()}
 function persist(){const L=lessons(),i=L.findIndex(l=>l.id===cur.id),v=Object.assign({},cur);if(v.book){delete v.sents;delete v.last;v.n=cur.sents.length}if(i>=0)L[i]=v;else L.unshift(v);saveLessons(L)}
 function practice(msg,autoplay){
   const s=cur.sents,i=Math.min(cur.pos||0,s.length-1),done=Object.keys(cur.res||{}).length;
