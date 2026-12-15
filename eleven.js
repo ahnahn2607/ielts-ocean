@@ -219,7 +219,7 @@ async function openChapter(bid,ci){
 }
 function openLesson(id){const l=lessons().find(x=>x.id===id);if(!l)return;if(l.book){openChapter(l.book,l.ch);return}cur=l;practice()}
 function persist(){const L=lessons(),i=L.findIndex(l=>l.id===cur.id),v=Object.assign({},cur);if(v.book){delete v.sents;delete v.last;v.n=cur.sents.length}if(i>=0)L[i]=v;else L.unshift(v);saveLessons(L)}
-function practice(msg){
+function practice(msg,autoplay){
   const s=cur.sents,i=Math.min(cur.pos||0,s.length-1),done=Object.keys(cur.res||{}).length;
   const avg=done?Math.round(Object.values(cur.res).reduce((a,b)=>a+b,0)/done):0;
   box.innerHTML=`<div class="panel el">
@@ -242,7 +242,7 @@ function practice(msg){
     try{await speakFree(s[i],rate||1)}
     catch(er){practice(er.message)}finally{busy=false;const p2=box.querySelector('[data-a="play"]');p2&&(p2.textContent='▶ Nghe')}};
   const check=()=>{const g=grade(s[i],inp.value);res.innerHTML=`<div class="res">${g.html}</div><p class="small">Đúng ${g.pct}%. Chữ gạch sóng là phần bạn thiếu, chữ gạch ngang là phần gõ thừa hoặc sai. Bấm vào một từ để xem nghĩa.</p>`;cur.res[i]=g.pct;persist();checked=true};
-  const go=d=>{cur.pos=Math.max(0,Math.min(s.length-1,i+d));persist();practice();setTimeout(()=>{const n=box.querySelector('#elIn');n&&n.focus();play()},50)};
+  const go=d=>{try{speechSynthesis.cancel()}catch(e){}busy=false;cur.pos=Math.max(0,Math.min(s.length-1,i+d));persist();practice(null,true)};
   inp.onkeydown=e=>{if(e.key==='Tab'){e.preventDefault();play();return}if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();checked&&i<s.length-1?go(1):check()}};
   box.onclick=async e=>{
     const wd=e.target.closest('[data-w]');if(wd){const mb=box.querySelector('#elMean'),w=wd.dataset.w;mb.innerHTML=`<div class="mean"><b>${esc(w.replace(/^[^\w]+|[^\w']+$/g,''))}</b> <span class="small">đang tra…</span></div>`;
@@ -257,6 +257,7 @@ function practice(msg){
     if(a==='del'&&confirm(cur.book?'Xoá tiến độ chương này?':'Xoá bài này khỏi máy?')){saveLessons(lessons().filter(l=>l.id!==cur.id));cur=null;home()}
   };
   inp.focus();
+  if(autoplay)setTimeout(()=>play(),80);
 }
 window.IOEleven={mount,_split:split,_grade:grade};
 })();
