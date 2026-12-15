@@ -72,11 +72,24 @@ function autoAbbr(text){const A=getAbbr(),have=new Set(Object.values(A));let ch=
   guessNames(text).forEach(n=>{const k=n.split(/\s+/).map(x=>x[0]).join('').toUpperCase();if(!have.has(n)&&!A[k]&&k.length>=2){A[k]=n;have.add(n);ch++}});if(ch)setAbbr(A)}
 
 /* ---- tra nghĩa khi bấm vào từ trong đáp án ---- */
-const MEAN={};
+const MEAN={},KVI='mossy-el-vi';
+/* nghĩa tiếng Việt: lưu sẵn trong máy, rồi thử Google Dịch, cuối cùng MyMemory; bỏ qua mọi câu báo lỗi hay báo hết lượt */
+async function viMean(k){
+  let C={};try{C=JSON.parse(ls.get(KVI)||'{}')||{}}catch(e){}
+  if(C[k])return C[k];
+  const bad=v=>!v||/MYMEMORY|WARNING|USAGE ?LIMIT|QUERY LENGTH|INVALID/i.test(v);
+  let v='';
+  try{const j=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=vi&dt=t&dt=bd&q='+encodeURIComponent(k)).then(r=>r.json());
+    const main=((j[0]||[]).map(x=>x[0]).join('')||'').trim(),alt=(j[1]||[]).map(x=>(x[0]?x[0]+': ':'')+(x[1]||[]).slice(0,4).join(', ')).slice(0,3).join(' · ');
+    v=alt?main+(alt?' · '+alt:''):main}catch(e){}
+  if(bad(v))try{const j=await fetch('https://api.mymemory.translated.net/get?langpair=en|vi&q='+encodeURIComponent(k)).then(r=>r.json());v=(j.responseData&&j.responseData.translatedText)||''}catch(e){}
+  if(bad(v))return '';
+  C[k]=v;const ks=Object.keys(C);if(ks.length>3000)delete C[ks[0]];ls.set(KVI,JSON.stringify(C));return v;
+}
 async function lookup(w){
   const k=w.toLowerCase().replace(/[^a-z'-]/g,'').replace(/'s$/,'');if(!k)return null;if(MEAN[k])return MEAN[k];
   const [vi,en]=await Promise.all([
-    fetch('https://api.mymemory.translated.net/get?langpair=en|vi&q='+encodeURIComponent(k)).then(r=>r.json()).then(j=>(j.responseData&&j.responseData.translatedText)||'').catch(()=>''),
+    viMean(k),
     fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(k)).then(r=>r.ok?r.json():[]).then(j=>{const m=(j[0]&&j[0].meanings)||[];return{ph:(j[0]&&(j[0].phonetic||((j[0].phonetics||[]).find(x=>x.text)||{}).text))||'',defs:m.slice(0,2).map(x=>({pos:x.partOfSpeech,d:(x.definitions[0]||{}).definition||''}))}}).catch(()=>({ph:'',defs:[]}))]);
   return MEAN[k]={k,vi:vi&&vi.toLowerCase()!==k?vi:'',ph:en.ph,defs:en.defs};
 }
