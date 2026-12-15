@@ -386,7 +386,7 @@ h1,h2,h3,p,li,b,span,a,label{overflow-wrap:anywhere}
               <textarea class="dinput" id="dIn" placeholder="Gõ những gì bạn nghe được…" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
               <div class="ctrls">
                 <button class="btn pri" id="dCheck" type="button">Kiểm tra</button>
-                <span class="small"><span class="kbd">Enter</span> kiểm tra / sang câu · <span class="kbd">Ctrl</span> nghe lại</span>
+                <span class="small"><span class="kbd">Enter</span> kiểm tra / sang câu · <span class="kbd">Tab</span> nghe lại</span>
               </div>
               <p class="err" id="dInErr" role="alert"></p>
               <div id="dRes" class="result" aria-live="polite"></div>
@@ -1237,14 +1237,8 @@ $('dShow').onclick=()=>{if(!cur)return;$('dRes').innerHTML=`<p class="small">Đ�
 $('dIn').addEventListener('input',()=>{$('dInErr').textContent=''});
 $('dIn').addEventListener('keydown',e=>{
   if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();checked?next():check()}
-});
-document.addEventListener('keydown',e=>{
-  if(view!=='dictation'||$('dPractice').hidden)return;
-  ctrlAlone=e.key==='Control'&&!e.repeat?true:(e.key==='Control'?ctrlAlone:false);
-});
-document.addEventListener('keyup',e=>{
-  if(view!=='dictation'||$('dPractice').hidden)return;
-  if(e.key==='Control'&&ctrlAlone){ctrlAlone=false;playSeg()}
+  /* Tab trong ô gõ = nghe lại câu; Shift+Tab vẫn chuyển ô như thường */
+  else if(e.key==='Tab'&&!e.shiftKey&&!e.ctrlKey&&!e.altKey&&!e.metaKey){e.preventDefault();if(!e.repeat)playSeg()}
 });
 
 /* ---------- Học từ vựng ---------- */
