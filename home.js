@@ -195,7 +195,10 @@ function renderToday(){
   const k=streak(),t0=new Date(),strip=[];
   for(let i=13;i>=0;i--){const d=new Date(t0);d.setDate(d.getDate()-i);const key=dkey(d);strip.push(`<span title="${d.toLocaleDateString('vi-VN')}"><i class="${studied(k.days,key)?'on':''}${i===0?' td':''}"></i>${i===0?'Nay':d.getDate()}</span>`)}
   const td=k.days[dkey(t0)]||{},bits=[td.d?td.d+' câu dictation':'',td.v?td.v+' lượt từ vựng':'',td.s?td.s+' bài đã tick':'',td.sp?td.sp+' lượt chấm speaking':'',td.x?'học ngoài web':''].filter(Boolean);
-  const msg=k.today?'Hôm nay: '+bits.join(' · '):k.cur?'Học một chút hôm nay để giữ chuỗi '+k.cur+' ngày.':'Làm một việc bất kỳ bên dưới để bắt đầu chuỗi ngày học.';
+  const QK=['Giữ chuỗi {n} ngày đi ông ơii','Chuỗi {n} ngày rồi, đứt là tiếc lắm nhaa','{n} ngày liền rồi đó, nay nghỉ là hơi phí đấyy','Học một tí thôii, giữ chuỗi {n} ngày cái đã','Chuỗi {n} ngày đang đợi bạn tick nốt hôm nay nèe'];
+  const QS=['Học một tí thôii','Kỉ luật lên mới đạt aim đượcc','Lười là ra dại nầyy','Mở sách ra cái đã, rồi tính tiếpp','5 phút thôi mà, làm đi rồi tính','Band không tự lên đâu nhaa','Hôm nay học, mai khỏi hốii','Một bài thôi, hứa là không đau đâuu','Aim cao mà nằm lì là không được đâu nhaa','Bắt đầu chuỗi mới đi, hôm nay là ngày 1 nèe'];
+  const pick=(L,n)=>{const d=new Date(),i=(d.getFullYear()*372+d.getMonth()*31+d.getDate())%L.length;return L[i].replace('{n}',n)};
+  const msg=k.today?'Hôm nay: '+bits.join(' · '):k.cur?pick(QK,k.cur):pick(QS,0);
   b.innerHTML=asgHTML()+`<div class="sbox"><div><b style="font-size:15px">${esc(msg)}</b><div class="strk" style="margin-top:8px" aria-label="14 ngày gần nhất">${strip.join('')}</div></div>
     <button class="btn" type="button" data-off style="height:38px">${td.x?'Bỏ đánh dấu học ngoài web':'Hôm nay tôi học ngoài web'}</button></div>
   ${hasAsg()?'':`<ul class="todo plan">${L.map((x,i)=>`<li data-i="${i}"><span class="min">${x.m} phút</span><span class="skl">${SKL[x.a]||'Hôm nay'}</span><div><b>${esc(x.t)}</b><p>${esc(x.d)}</p></div><a href="${x.a}"${x.a==='#lrT'?' data-jump':''}>${x.l}</a></li>`).join('')}</ul>
