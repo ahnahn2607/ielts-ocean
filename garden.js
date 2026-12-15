@@ -88,7 +88,7 @@ function grapeCol(r){return r<.4?mix('#A3C25A','#8E6A86',r/.4):mix('#8E6A86','#3
 function bunchPos(n){const seq=n<=6?[3,2,1,1]:[3,3,2,2,1,1,1,1,1,1];const rows=[];let left=n,i=0;while(left>0){const k=Math.min(seq[Math.min(i,seq.length-1)],left);rows.push(k);left-=k;i++}
   const P=[];rows.forEach((k,ri)=>{for(let j=0;j<k;j++)P.push([(j-(k-1)/2)*27+(ri%2?2:-2),ri*23])});return P}
 
-const BG=(document.currentScript&&document.currentScript.src?document.currentScript.src.replace(/garden\.js.*$/,''):'')+'img/garden-bg.jpg?v=2';
+const BG=(document.currentScript&&document.currentScript.src?document.currentScript.src.replace(/garden\.js.*$/,''):'')+'img/garden-bg.jpg?v=3';
 const BX=i=>160+i*84, BEAM=60, CH=[[726,60],[758,104],[790,72],[820,114],[848,66]];
 
 function scene(D,o){
