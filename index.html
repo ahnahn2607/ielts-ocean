@@ -335,6 +335,7 @@ h1,h2,h3,p,li,b,span,a,label{overflow-wrap:anywhere}
       </div>
 
       <div id="dictView" hidden>
+        <div id="elevenBox" hidden></div>
         <section id="dLib">
           <div class="panel" style="margin-top:0">
             <h2>Tạo bài dictation</h2>
@@ -464,6 +465,7 @@ h1,h2,h3,p,li,b,span,a,label{overflow-wrap:anywhere}
 <script src="home.js?v=17" defer></script>
 <script src="wtest.js?v=7" defer></script>
 <script src="speak.js?v=4" defer></script>
+<script src="eleven.js?v=1" defer></script>
 <script type="module">
 /* ====== DÁN CẤU HÌNH FIREBASE CỦA BẠN VÀO ĐÂY ====== */
 const FIREBASE_CONFIG = {
@@ -895,7 +897,7 @@ function setView(v){
   $('sourcesView').hidden=v!=='sources';$('dictView').hidden=v!=='dictation';$('vocabView').hidden=v!=='vocab';$('wtestView').hidden=v!=='wtest';$('speakView').hidden=v!=='speak';
   if(v==='speak'&&window.IOSpeak)window.IOSpeak.render($('speakView'),{get:()=>vprog.__speak||[],set:L=>{vprog.__speak=L;save()},bandsGet:()=>vprog.__bands||{},bandsSet:b=>{vprog.__bands=b;const r=$('rules');if(r)r._v=null;save()},log:()=>{logStudy('sp');save()}});
   if(v==='wtest'&&window.IOWTest)window.IOWTest.render($('wtestView'),{fb:()=>fb,user:()=>user,mode:()=>mode,toast:m=>toast(m),login:()=>{lsSet(MODE_KEY,null);mode=null;items=[];showAuth()}});
-  if(v==='dictation'){if(!cur)showLib()}else stopPlayer();
+  if(v==='dictation'){if(!cur)showLib();if(window.IOEleven)window.IOEleven.mount($('elevenBox'),{user:()=>user})}else stopPlayer();
   if(v==='vocab'&&!vCur)showVLib();
   if(v==='sources')render();
   chips();setHash();
