@@ -1,5 +1,5 @@
-/* Dictation từ văn bản, đọc bằng giọng ElevenLabs (cùng giọng ElevenReader).
-   Chỉ hiện cho tài khoản trong OWNERS. API key chỉ lưu trong trình duyệt này (localStorage), không gửi đi đâu ngoài api.elevenlabs.io. */
+/* Dictation từ văn bản: dán đoạn văn hoặc nhập sách EPUB, web đọc từng câu bằng giọng có sẵn của trình duyệt (miễn phí).
+   Chỉ hiện cho tài khoản trong OWNERS. Sách EPUB và ảnh bìa chỉ lưu trong trình duyệt này (IndexedDB), không tải lên đâu cả. */
 (function(){
 const OWNERS=['lethucanh2607@gmail.com'];
 const KS='mossy-el-src',KF='mossy-el-free',KK='mossy-el-key',KV='mossy-el-voice',KM='mossy-el-model',KL='mossy-el-lessons';
@@ -51,29 +51,53 @@ function grade(target,typed){
   return{html:html.join(' '),pct:Math.round(ok/total*100)};
 }
 
-/* ---- cache audio bằng IndexedDB để nghe lại không tốn credit ---- */
+/* ---- kho sách trong IndexedDB ---- */
 let dbp=null;
-function db(){if(!dbp)dbp=new Promise((res,rej)=>{const r=indexedDB.open('mossy-eleven',1);r.onupgradeneeded=()=>r.result.createObjectStore('aud');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});return dbp}
-async function cget(k){try{const d=await db();return await new Promise(r=>{const q=d.transaction('aud').objectStore('aud').get(k);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)})}catch(e){return null}}
-async function cset(k,v){try{const d=await db();d.transaction('aud','readwrite').objectStore('aud').put(v,k)}catch(e){}}
-async function hash(s){const b=await crypto.subtle.digest('SHA-1',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function db(){if(!dbp)dbp=new Promise((res,rej)=>{const r=indexedDB.open('mossy-eleven',2);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('aud'))d.createObjectStore('aud');if(!d.objectStoreNames.contains('books'))d.createObjectStore('books')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});return dbp}
+async function bget(k){const d=await db();return new Promise(r=>{const q=d.transaction('books').objectStore('books').get(k);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)})}
+async function ball(){const d=await db();return new Promise(r=>{const q=d.transaction('books').objectStore('books').getAll();q.onsuccess=()=>r(q.result||[]);q.onerror=()=>r([])})}
+async function bput(v){const d=await db();return new Promise((r,j)=>{const t=d.transaction('books','readwrite');t.objectStore('books').put(v,v.id);t.oncomplete=()=>r();t.onerror=()=>j(t.error)})}
+async function bdel(k){const d=await db();return new Promise(r=>{const t=d.transaction('books','readwrite');t.objectStore('books').delete(k);t.oncomplete=()=>r();t.onerror=()=>r()})}
 
-async function tts(text){
-  const key=ls.get(KK),voice=ls.get(KV),model=ls.get(KM)||MODELS[0][0];
-  if(!key)throw new Error('Chưa có API key.');if(!voice)throw new Error('Chưa chọn giọng.');
-  const k=await hash(voice+'|'+model+'|'+text);
-  let blob=await cget(k);
-  if(!blob){
-    const r=await fetch(`${API}/text-to-speech/${encodeURIComponent(voice)}?output_format=mp3_44100_64`,{method:'POST',headers:{'xi-api-key':key,'Content-Type':'application/json',Accept:'audio/mpeg'},body:JSON.stringify({text,model_id:model})});
-    if(!r.ok){let m='';try{const j=await r.json();m=(j.detail&&(j.detail.message||j.detail.status))||''}catch(e){}
-      throw new Error(r.status===401?'API key sai hoặc đã bị thu hồi.':r.status===429||/quota/i.test(m)?'Hết credit tháng này hoặc gọi quá nhanh, thử lại sau.':'ElevenLabs báo lỗi '+r.status+(m?': '+m:''))}
-    blob=await r.blob();cset(k,blob);
-  }
-  return blob;
+/* ---- đọc EPUB ngay trong trình duyệt (EPUB là file zip) ---- */
+async function unzip(buf){
+  const u=new Uint8Array(buf),dv=new DataView(buf);let e=-1;
+  for(let i=u.length-22;i>=Math.max(0,u.length-70000);i--)if(dv.getUint32(i,true)===0x06054b50){e=i;break}
+  if(e<0)throw new Error('File không phải EPUB hợp lệ.');
+  const cnt=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const files={};
+  for(let k=0;k<cnt;k++){
+    const meth=dv.getUint16(p+10,true),csz=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),off=dv.getUint32(p+42,true);
+    const name=new TextDecoder().decode(u.subarray(p+46,p+46+nl));files[name]={meth,csz,off};p+=46+nl+xl+cl}
+  const read=async name=>{const f=files[name];if(!f)return null;const ln=dv.getUint16(f.off+26,true),lx=dv.getUint16(f.off+28,true),st=f.off+30+ln+lx,raw=u.subarray(st,st+f.csz);
+    if(f.meth===0)return raw;
+    const ds=new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return new Uint8Array(await new Response(ds).arrayBuffer())};
+  return{names:Object.keys(files),text:async n=>{const b=await read(n);return b?new TextDecoder().decode(b):null}};
 }
+const dirOf=p=>p.includes('/')?p.slice(0,p.lastIndexOf('/')+1):'';
+const joinP=(d,h)=>{const parts=(d+decodeURIComponent(h.split('#')[0])).split('/'),o=[];parts.forEach(x=>{if(x==='..')o.pop();else if(x&&x!=='.')o.push(x)});return o.join('/')};
+async function parseEpub(file){
+  const z=await unzip(await file.arrayBuffer()),X=s=>new DOMParser().parseFromString(s,'application/xml');
+  const cont=await z.text('META-INF/container.xml');const opfP=cont&&(X(cont).querySelector('rootfile')||{}).getAttribute?X(cont).querySelector('rootfile').getAttribute('full-path'):z.names.find(n=>n.endsWith('.opf'));
+  const opf=X(await z.text(opfP)),base=dirOf(opfP);
+  const title=((opf.getElementsByTagName('dc:title')[0]||{}).textContent||file.name.replace(/\.epub$/i,'')).trim();
+  const man={};[...opf.getElementsByTagName('item')].forEach(i=>man[i.getAttribute('id')]=i.getAttribute('href'));
+  const chapters=[];
+  for(const r of [...opf.getElementsByTagName('itemref')]){
+    const h=man[r.getAttribute('idref')];if(!h)continue;const raw=await z.text(joinP(base,h));if(!raw)continue;
+    let d=new DOMParser().parseFromString(raw,'application/xhtml+xml');if(d.querySelector('parsererror'))d=new DOMParser().parseFromString(raw,'text/html');
+    const hd=d.querySelector('h1,h2,h3'),paras=[...d.querySelectorAll('p')].map(x=>x.textContent.replace(/\s+/g,' ').trim()).filter(Boolean);
+    const txt=paras.join(' ');if(txt.length<200)continue;
+    let t=(hd?hd.textContent:(d.querySelector('title')||{}).textContent||'').replace(/\s+/g,' ').trim();
+    t=t.replace(/^.{1,12}?\s[–-]\s(?=(Prologue|Chapter|Extra|Epilogue|Side))/i,'')||('Phần '+(chapters.length+1));
+    chapters.push({t,p:paras});
+  }
+  if(!chapters.length)throw new Error('Không đọc được chương nào trong file này.');
+  return{id:'b'+Date.now(),title,chapters,ch:Math.max(0,chapters.findIndex(c=>/chapter\s*9\b/i.test(c.t))),created:Date.now()};
+}
+function shrinkImg(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const w=320,h=Math.round(im.height*w/im.width),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);res(c.toDataURL('image/jpeg',.82))};im.onerror=()=>rej(new Error('Không mở được ảnh.'));im.src=r.result};r.readAsDataURL(file)})}
 
 /* ---- giọng miễn phí của trình duyệt (Web Speech) ---- */
-const src=()=>ls.get(KS)||'free';
+const src=()=>'free';
 const good=v=>/natural|online|neural/i.test(v.name)?2:/premium|enhanced|google/i.test(v.name)?1:0;
 function freeVoices(){try{return speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)).sort((a,b)=>good(b)-good(a)||a.lang.localeCompare(b.lang))}catch(e){return[]}}
 function freeVoice(){const L=freeVoices(),n=ls.get(KF);return L.find(v=>v.name===n)||L.find(good)||L[0]||null}
@@ -91,6 +115,7 @@ const CSS=`.el{margin:0 0 18px}.el h2{margin:0 0 4px}.el .row{display:flex;gap:8
 .el .sent{font-size:13px;opacity:.75;margin:10px 0 4px}.el .res{margin:10px 0;padding:12px;border-radius:12px;background:#fff;line-height:1.7;font-size:16px}
 .el-ok{color:#3B4210}.el-miss{color:#9B3474;text-decoration:underline;text-decoration-style:wavy;font-weight:600}.el-x{color:#9B3474;opacity:.7}
 .el .list{display:grid;gap:6px;margin-top:8px}.el .list button.it{text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--vien,#E6DAE2);background:#fff;cursor:pointer;font:inherit}
+.el .bkc{display:flex;gap:14px;padding:12px;border:1px solid var(--vien,#E6DAE2);border-radius:14px;background:#fff;margin-top:8px}.el .bkc img,.el .nocov{width:92px;height:128px;object-fit:cover;border-radius:10px;flex:none}.el .nocov{display:flex;align-items:center;justify-content:center;background:#F1E1F0;color:#5A2348;font-size:13px}.el .bki{display:grid;gap:2px;align-content:start;flex:1;min-width:0}.el .bki select{max-width:100%}
 .el .bar{height:6px;border-radius:6px;background:#F1E1F0;overflow:hidden}.el .bar i{display:block;height:100%;background:#66752A}`;
 let box=null,cur=null,audio=null,busy=false,url=null;
 
@@ -103,50 +128,65 @@ function mount(el,io){
   cur?practice():home();
 }
 function home(msg){
-  const L=lessons(),key=ls.get(KK);
+  const L=lessons().filter(l=>!l.book);
   box.innerHTML=`<div class="panel el">
-   <h2>Dictation giọng ElevenLabs <span class="tag b" style="font-size:11px;vertical-align:middle">chỉ bạn thấy</span></h2>
-   <p class="small">Dán đoạn văn bạn đang nghe trên ElevenReader, web chia câu và đọc từng câu bằng giọng ElevenLabs. Câu nào đã đọc sẽ được lưu lại, nghe lại không tốn credit.</p>
-   <div class="row"><select id="elSrc"><option value="free"${src()==='free'?' selected':''}>Giọng miễn phí của trình duyệt</option><option value="el"${src()==='el'?' selected':''}>Giọng ElevenLabs (tốn credit)</option></select></div>
-   ${src()==='free'?`<div class="row"><select id="elFree" class="grow">${freeVoices().map(v=>`<option value="${esc(v.name)}"${freeVoice()&&freeVoice().name===v.name?' selected':''}>${esc(v.name)} · ${esc(v.lang)}</option>`).join('')||'<option>Đang tải giọng…</option>'}</select><button class="btn" type="button" data-a="test">▶ Nghe thử</button></div><p class="small">Giọng có chữ Natural hoặc Online nghe tự nhiên nhất (Edge có nhiều nhất). Không tốn credit.</p>`:''}
-   <details ${src()==='el'&&!(key&&ls.get(KV))?'open':''}${src()==='el'?'':' hidden'}><summary class="small" style="cursor:pointer">Cài đặt ElevenLabs ${key&&ls.get(KV)?'· đã có key và giọng':''}</summary>
-    <div class="row"><input id="elKey" class="grow" type="password" autocomplete="off" placeholder="Dán API key (elevenlabs.io → Developers → API Keys)" value="${esc(key||'')}"><button class="btn" type="button" data-a="key">Lưu key</button></div>
-    <div class="row"><select id="elVoice" class="grow"><option value="">${key?'Bấm "Tải giọng" để chọn':'Lưu key trước'}</option>${ls.get(KV)?`<option value="${esc(ls.get(KV))}" selected>Giọng đã chọn (${esc(ls.get(KV))})</option>`:''}</select><button class="btn" type="button" data-a="voices">Tải giọng</button></div>
-    <div class="row"><input id="elVid" class="grow" placeholder="Hoặc dán Voice ID của giọng bạn nghe trên ElevenReader"><button class="btn" type="button" data-a="vid">Dùng ID này</button></div>
-    <div class="row"><select id="elModel">${MODELS.map(([v,n])=>`<option value="${v}"${(ls.get(KM)||MODELS[0][0])===v?' selected':''}>${n}</option>`).join('')}</select><span class="small">Flash tốn khoảng nửa credit so với Multilingual.</span></div>
-   </details>
+   <h2>Dictation từ văn bản <span class="tag b" style="font-size:11px;vertical-align:middle">chỉ bạn thấy</span></h2>
+   <p class="small">Dán một đoạn văn hoặc nhập sách EPUB. Web chia câu và đọc từng câu bằng giọng có sẵn của trình duyệt, nghe bao nhiêu cũng miễn phí.</p>
+   <div class="row"><select id="elFree" class="grow">${freeVoices().map(v=>`<option value="${esc(v.name)}"${freeVoice()&&freeVoice().name===v.name?' selected':''}>${esc(v.name)} · ${esc(v.lang)}</option>`).join('')||'<option>Đang tải giọng…</option>'}</select><button class="btn" type="button" data-a="test">▶ Nghe thử</button></div>
+   <p class="small">Giọng có chữ Natural hoặc Online nghe tự nhiên và êm nhất. Trình duyệt Edge có nhiều giọng loại này nhất.</p>
+   <h3 style="margin:18px 0 4px;font-size:16px">Sách EPUB</h3>
+   <div class="row"><button class="btn" type="button" data-a="epub">+ Nhập EPUB</button><input type="file" id="elEpub" accept=".epub,application/epub+zip" hidden><span class="small" id="elBk">File chỉ lưu trong trình duyệt này, không tải lên đâu cả.</span></div>
+   <input type="file" id="elCov" accept="image/*" hidden>
+   <div class="bk" id="elBooks"></div>
+   <h3 style="margin:18px 0 4px;font-size:16px">Dán đoạn văn</h3>
    <div class="row"><input id="elTitle" class="grow" maxlength="100" placeholder="Tên bài (không bắt buộc)"></div>
-   <textarea id="elText" style="height:150px" placeholder="Dán đoạn văn tiếng Anh ở đây"></textarea>
+   <textarea id="elText" style="height:130px" placeholder="Dán đoạn văn tiếng Anh ở đây"></textarea>
    <div class="row"><button class="btn pri" type="button" data-a="make">Tạo bài</button><span class="small" id="elInfo"></span></div>
    ${msg?`<p class="small" style="color:#9B3474">${esc(msg)}</p>`:''}
-   ${L.length?`<div class="list">${L.map(l=>{const done=Object.keys(l.res||{}).length,p=Math.round(done/l.sents.length*100);return`<button class="it" type="button" data-open="${l.id}"><b>${esc(l.title)}</b><span class="small"> · ${done}/${l.sents.length} câu</span><div class="bar" style="margin-top:6px"><i style="width:${p}%"></i></div></button>`}).join('')}</div>`:''}
+   ${L.length?`<div class="list">${L.map(l=>{const n=l.n||(l.sents||[]).length||1,done=Object.keys(l.res||{}).length,p=Math.round(done/n*100);return`<button class="it" type="button" data-open="${l.id}"><b>${esc(l.title)}</b><span class="small"> · ${done}/${n} câu</span><div class="bar" style="margin-top:6px"><i style="width:${p}%"></i></div></button>`}).join('')}</div>`:''}
   </div>`;
+  drawBooks();
   const tx=box.querySelector('#elText'),info=box.querySelector('#elInfo');
-  tx.oninput=()=>{const s=split(tx.value),c=s.join(' ').length;const fl=(ls.get(KM)||MODELS[0][0]).includes('flash'),cr=n=>Math.round(n*(fl?.5:1)).toLocaleString('vi-VN'),c20=s.slice(0,20).join(' ').length;
-    info.textContent=s.length&&src()==='free'?`${s.length} câu · giọng miễn phí, không tốn credit.`:s.length?`${s.length} câu. Credit chỉ bị trừ khi bấm Nghe từng câu: 20 câu đầu tốn khoảng ${cr(c20)} credit, cả bài khoảng ${cr(c)} nếu chép hết.`:''};
+  tx.oninput=()=>{const s=split(tx.value);info.textContent=s.length?s.length+' câu.':''};
+  const ep=box.querySelector('#elEpub'),cv=box.querySelector('#elCov');
+  ep.onchange=async()=>{const f=ep.files[0];if(!f)return;const st=box.querySelector('#elBk');st.textContent='Đang đọc sách…';
+    try{const bk=await parseEpub(f);await bput(bk);st.textContent=`Đã nhập ${bk.chapters.length} chương. Mặc định bắt đầu từ ${bk.chapters[bk.ch].t.replace(/\.$/,'')}.`;drawBooks()}catch(er){st.textContent=er.message}ep.value=''};
+  cv.onchange=async()=>{const f=cv.files[0],id=cv.dataset.book;cv.value='';if(!f||!id)return;try{const bk=await bget(id);bk.cover=await shrinkImg(f);await bput(bk);drawBooks()}catch(er){home(er.message)}};
   box.onclick=async e=>{
-    const b=e.target.closest('[data-a],[data-open],[data-del]');if(!b)return;
-    if(b.dataset.open){cur=lessons().find(l=>l.id===b.dataset.open);practice();return}
+    const b=e.target.closest('[data-a],[data-open],[data-bk]');if(!b)return;
+    if(b.dataset.open){openLesson(b.dataset.open);return}
+    if(b.dataset.bk){const id=b.dataset.bk,act=b.dataset.act;
+      if(act==='cover'){cv.dataset.book=id;cv.click();return}
+      if(act==='del'){if(confirm('Xoá sách này khỏi máy? Tiến độ các chương cũng mất.')){await bdel(id);saveLessons(lessons().filter(l=>l.book!==id));drawBooks()}return}
+      if(act==='go'){const sel=box.querySelector(`[data-chsel="${id}"]`);openChapter(id,+sel.value);return}}
     const a=b.dataset.a;
+    if(a==='epub'){ep.click();return}
     if(a==='test'){speakFree('The museum opens at nine on Sundays, and tickets are twelve pounds.',1).catch(er=>home(er.message));return}
-    if(a==='key'){ls.set(KK,box.querySelector('#elKey').value.trim()||null);home('Đã lưu key trong trình duyệt này.');return}
-    if(a==='vid'){const v=box.querySelector('#elVid').value.trim();if(v){ls.set(KV,v);home('Đã chọn giọng theo ID.')}return}
-    if(a==='voices'){const key=ls.get(KK);if(!key){home('Lưu API key trước đã.');return}
-      b.disabled=true;b.textContent='Đang tải…';
-      try{const r=await fetch(API+'/voices',{headers:{'xi-api-key':key}});if(!r.ok)throw new Error(r.status===401?'API key sai.':'Lỗi '+r.status);
-        const j=await r.json(),sel=box.querySelector('#elVoice'),cv=ls.get(KV);
-        sel.innerHTML='<option value="">Chọn giọng</option>'+(j.voices||[]).map(v=>`<option value="${esc(v.voice_id)}"${v.voice_id===cv?' selected':''}>${esc(v.name)}${v.labels&&v.labels.accent?' · '+esc(v.labels.accent):''}</option>`).join('');
-        sel.onchange=()=>ls.set(KV,sel.value||null);b.textContent='Tải giọng';b.disabled=false}
-      catch(er){home(er.message)}return}
     if(a==='make'){const s=split(tx.value);if(!s.length){home('Chưa có câu nào để chép.');return}
       const t=box.querySelector('#elTitle').value.trim()||s[0].split(/\s+/).slice(0,7).join(' ')+'…';
       const L=lessons();cur={id:'e'+Date.now(),title:t,sents:s,pos:0,res:{},created:Date.now()};L.unshift(cur);saveLessons(L);practice();return}
   };
-  box.querySelector('#elModel').onchange=e=>ls.set(KM,e.target.value);
-  box.querySelector('#elSrc').onchange=e=>{ls.set(KS,e.target.value);home()};
   const fv=box.querySelector('#elFree');if(fv)fv.onchange=()=>ls.set(KF,fv.value);
 }
-function persist(){const L=lessons(),i=L.findIndex(l=>l.id===cur.id);if(i>=0)L[i]=cur;else L.unshift(cur);saveLessons(L)}
+async function drawBooks(){
+  const el=box&&box.querySelector('#elBooks');if(!el)return;
+  let B=[];try{B=(await ball()).sort((a,b)=>b.created-a.created)}catch(e){}
+  const LS=lessons();
+  el.innerHTML=B.map(bk=>{const done=bk.chapters.map((c,i)=>{const l=LS.find(x=>x.id===bk.id+'_'+i);return l&&l.n&&Object.keys(l.res||{}).length>=l.n?'✓ ':''});
+    return `<div class="bkc">${bk.cover?`<img src="${bk.cover}" alt="">`:`<div class="nocov">EPUB</div>`}<div class="bki"><b>${esc(bk.title)}</b><span class="small">${bk.chapters.length} chương</span>
+     <div class="row"><select data-chsel="${bk.id}" class="grow" aria-label="Chọn chương">${bk.chapters.map((c,i)=>`<option value="${i}"${i===bk.ch?' selected':''}>${done[i]}${esc(c.t)}</option>`).join('')}</select></div>
+     <div class="row"><button class="btn pri" type="button" data-bk="${bk.id}" data-act="go">Học chương này</button><button class="btn" type="button" data-bk="${bk.id}" data-act="cover">${bk.cover?'Đổi ảnh bìa':'Thêm ảnh bìa'}</button><button class="btn" type="button" data-bk="${bk.id}" data-act="del">Xoá sách</button></div></div></div>`}).join('');
+}
+async function openChapter(bid,ci){
+  const bk=await bget(bid);if(!bk||!bk.chapters[ci])return;
+  bk.ch=ci;bput(bk);
+  const id=bid+'_'+ci,sents=split(bk.chapters[ci].p.join('\n'));
+  let L=lessons(),l=L.find(x=>x.id===id);
+  if(!l){l={id,book:bid,ch:ci,title:bk.title.replace(/^CD\s*[–-]\s*/,'')+' · '+bk.chapters[ci].t,n:sents.length,pos:0,res:{},created:Date.now()};L.unshift(l);saveLessons(L)}
+  cur=Object.assign({},l,{sents,last:ci>=bk.chapters.length-1});practice();
+}
+function openLesson(id){const l=lessons().find(x=>x.id===id);if(!l)return;if(l.book){openChapter(l.book,l.ch);return}cur=l;practice()}
+function persist(){const L=lessons(),i=L.findIndex(l=>l.id===cur.id),v=Object.assign({},cur);if(v.book){delete v.sents;delete v.last;v.n=cur.sents.length}if(i>=0)L[i]=v;else L.unshift(v);saveLessons(L)}
 function practice(msg){
   const s=cur.sents,i=Math.min(cur.pos||0,s.length-1),done=Object.keys(cur.res||{}).length;
   const avg=done?Math.round(Object.values(cur.res).reduce((a,b)=>a+b,0)/done):0;
@@ -158,13 +198,12 @@ function practice(msg){
    <div class="row"><button class="btn pri" type="button" data-a="play">▶ Nghe</button><button class="btn" type="button" data-a="slow">Nghe chậm 0.75×</button><span class="small">Tab: nghe lại · Enter: chấm · Enter lần nữa: câu tiếp</span></div>
    <textarea id="elIn" style="height:90px" placeholder="Gõ lại câu vừa nghe" autocomplete="off" spellcheck="false"></textarea>
    <div id="elRes"></div>
-   <div class="row"><button class="btn" type="button" data-a="prev"${i?'':' disabled'}>← Câu trước</button><button class="btn" type="button" data-a="check">Chấm</button><button class="btn" type="button" data-a="show">Xem đáp án</button><button class="btn" type="button" data-a="next"${i<s.length-1?'':' disabled'}>Câu sau →</button><button class="btn" type="button" data-a="del" style="margin-left:auto">Xoá bài</button></div>
+   <div class="row"><button class="btn" type="button" data-a="prev"${i?'':' disabled'}>← Câu trước</button><button class="btn" type="button" data-a="check">Chấm</button><button class="btn" type="button" data-a="show">Xem đáp án</button>${i<s.length-1?'<button class="btn" type="button" data-a="next">Câu sau →</button>':cur.book&&!cur.last?'<button class="btn pri" type="button" data-a="nextch">Chương tiếp →</button>':''}<button class="btn" type="button" data-a="del" style="margin-left:auto">Xoá bài</button></div>
    ${msg?`<p class="small" style="color:#9B3474">${esc(msg)}</p>`:''}
   </div>`;
   const inp=box.querySelector('#elIn'),res=box.querySelector('#elRes');let checked=false;
   const play=async rate=>{if(busy)return;busy=true;const pb=box.querySelector('[data-a="play"]');pb&&src()==='el'&&(pb.textContent='Đang tải…');
-    try{if(src()==='free'){await speakFree(s[i],rate||1);return}
-      const blob=await tts(s[i]);if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob);if(audio)audio.pause();audio=new Audio(url);audio.playbackRate=rate||1;await audio.play()}
+    try{await speakFree(s[i],rate||1)}
     catch(er){practice(er.message)}finally{busy=false;const p2=box.querySelector('[data-a="play"]');p2&&(p2.textContent='▶ Nghe')}};
   const check=()=>{const g=grade(s[i],inp.value);res.innerHTML=`<div class="res">${g.html}</div><p class="small">Đúng ${g.pct}%. Chữ gạch sóng là phần bạn thiếu, chữ gạch ngang là phần gõ thừa hoặc sai.</p>`;cur.res[i]=g.pct;persist();checked=true};
   const go=d=>{cur.pos=Math.max(0,Math.min(s.length-1,i+d));persist();practice();setTimeout(()=>{const n=box.querySelector('#elIn');n&&n.focus();play()},50)};
@@ -173,8 +212,8 @@ function practice(msg){
     if(a==='back'){cur=null;if(audio)audio.pause();try{speechSynthesis.cancel()}catch(e){}home();return}
     if(a==='play')play(1);if(a==='slow')play(.75);if(a==='check')check();
     if(a==='show'){res.innerHTML=`<div class="res">${esc(s[i])}</div>`;}
-    if(a==='prev')go(-1);if(a==='next')go(1);
-    if(a==='del'&&confirm('Xoá bài này khỏi máy?')){saveLessons(lessons().filter(l=>l.id!==cur.id));cur=null;home()}
+    if(a==='prev')go(-1);if(a==='next')go(1);if(a==='nextch'){openChapter(cur.book,cur.ch+1);return}
+    if(a==='del'&&confirm(cur.book?'Xoá tiến độ chương này?':'Xoá bài này khỏi máy?')){saveLessons(lessons().filter(l=>l.id!==cur.id));cur=null;home()}
   };
   inp.focus();
 }
