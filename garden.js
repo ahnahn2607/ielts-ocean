@@ -1,5 +1,5 @@
 /* Mossy English · Vườn nho
-   Giàn nho của tuần: mỗi bài cô giao là một bông hoa nho, tick xong thì hoa đậu thành quả.
+   Giàn nho của tuần: mỗi bài cô giao là một quả nho trong suốt, tick xong thì đậu thành quả thật.
    Giữ chuỗi ngày học thì quả chín dần từ xanh sang tím. Tuần làm đủ 80% bài thì hái được một chùm bỏ giỏ.
    Chuông gió treo bên phải là huy hiệu, dải giấy bên trái là điều ước của em và lời nhắn của cô. */
 (function(){
@@ -82,13 +82,13 @@ function compute(o){
 
 /* ---------- Vẽ ---------- */
 const mix=(a,b,t)=>{const h=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));const A=h(a),B=h(b);return '#'+A.map((v,i)=>p2(Math.round(v+(B[i]-v)*t).toString(16))).join('')};
-function grapeCol(r){return r<.45?mix('#93BF45','#9A6BA8',r/.45):mix('#9A6BA8','#4A1F63',(r-.45)/.55)}
+function grapeCol(r){return r<.4?mix('#A3C25A','#8E6A86',r/.4):mix('#8E6A86','#3E1A48',(r-.4)/.6)}
 
 /* xếp quả thành chùm: hàng trên rộng, hẹp dần xuống dưới */
 function bunchPos(n){const seq=n<=6?[3,2,1,1]:[3,3,2,2,1,1,1,1,1,1];const rows=[];let left=n,i=0;while(left>0){const k=Math.min(seq[Math.min(i,seq.length-1)],left);rows.push(k);left-=k;i++}
   const P=[];rows.forEach((k,ri)=>{for(let j=0;j<k;j++)P.push([(j-(k-1)/2)*27+(ri%2?2:-2),ri*23])});return P}
 
-const BG=(document.currentScript&&document.currentScript.src?document.currentScript.src.replace(/garden\.js.*$/,''):'')+'img/garden-bg.jpg?v=1';
+const BG=(document.currentScript&&document.currentScript.src?document.currentScript.src.replace(/garden\.js.*$/,''):'')+'img/garden-bg.jpg?v=2';
 const BX=i=>160+i*84, BEAM=60, CH=[[726,60],[758,104],[790,72],[820,114],[848,66]];
 
 function scene(D,o){
@@ -97,6 +97,10 @@ function scene(D,o){
   <defs>
     <clipPath id="gdClip"><rect width="${W}" height="${H}" rx="18"/></clipPath>
     <radialGradient id="gdGl" cx=".32" cy=".28" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".35" stop-color="#fff" stop-opacity=".35"/><stop offset=".75" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#FFF6C0" stop-opacity=".45"/></radialGradient>
+${Array.from({length:8},(_,q)=>{const c=grapeCol(q/7);return `<radialGradient id="gdG${q}" cx=".6" cy=".66" r=".72" fx=".64" fy=".72"><stop offset="0" stop-color="${mix(c,'#FFE3A0',.55)}"/><stop offset=".38" stop-color="${mix(c,'#FFE3A0',.12)}"/><stop offset=".78" stop-color="${c}"/><stop offset="1" stop-color="${mix(c,'#12051A',.62)}"/></radialGradient>`}).join('')}
+    <radialGradient id="gdBloom" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#E9E2F2" stop-opacity=".45"/><stop offset=".6" stop-color="#E9E2F2" stop-opacity=".12"/><stop offset="1" stop-color="#E9E2F2" stop-opacity="0"/></radialGradient>
+    <radialGradient id="gdBead" cx=".45" cy=".4" r=".6"><stop offset="0" stop-color="#FFFDF0" stop-opacity=".6"/><stop offset=".7" stop-color="#EEF4D0" stop-opacity=".42"/><stop offset="1" stop-color="#FFFDF0" stop-opacity=".4"/></radialGradient>
+    <filter id="gdBlur1" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="1.2"/></filter>
     <radialGradient id="gdBud" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFFDE8"/><stop offset=".6" stop-color="#F4F3C4"/><stop offset="1" stop-color="#D9E79A"/></radialGradient>
     <radialGradient id="gdHalo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFFDE6" stop-opacity=".9"/><stop offset="1" stop-color="#FFFDE6" stop-opacity="0"/></radialGradient>
     <linearGradient id="gdGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".5" stop-color="#fff" stop-opacity=".15"/><stop offset="1" stop-color="#fff" stop-opacity=".5"/></linearGradient>
@@ -116,20 +120,19 @@ function scene(D,o){
       const bot=top+(P.length?P[P.length-1][1]:0);
       s+=`<ellipse cx="${x}" cy="${(top+bot)/2+10}" rx="38" ry="${(bot-top)/2+26}" fill="#3E5A20" opacity=".22" filter="url(#gdShadow)"/>`;
       s+=`<path d="M${x},${BEAM+30} C${x-7},${BEAM+44} ${x+6},${top-24} ${x},${top-10}" fill="none" stroke="#6C5A2E" stroke-width="3.2" stroke-linecap="round"/>`;
-      s+=`<g fill="none" stroke="#7C7A3A" stroke-width="1.6" stroke-linecap="round" opacity=".7">`+P.map(([dx,dy])=>`<path d="M${x},${top-10} Q${x+dx*.3},${top+dy*.4} ${x+dx},${top+dy}"/>`).join('')+'</g>';
+      s+=`<g fill="none" stroke="#7C7A3A" stroke-width="1.6" stroke-linecap="round" opacity=".7">`+P.map(([dx,dy])=>{const vx=dx,vy=dy+10,L=Math.hypot(vx,vy)||1,ex=x+dx-vx/L*13,ey=top+dy-vy/L*13;return L<16?'':`<path d="M${x},${top-10} Q${x+dx*.3},${top+dy*.3} ${ex.toFixed(1)},${ey.toFixed(1)}"/>`}).join('')+'</g>';
       s+=`<g class="gd-bunch">`;
       P.forEach(([dx,dy],j)=>{const z=d.slots[j],cx=x+dx,cy=top+dy;
-        if(z.state==='g'){const c=grapeCol(z.r),dark=mix(c,'#1E0A28',.45),rim=mix(c,'#FFF4C0',.55);
+        const rr=14+((j*7+d.i*3)%5)*.35;
+        if(z.state==='g'){const q=Math.min(7,Math.round(z.r*7));
           s+=`<g class="gd-g${o.fresh&&o.fresh.has(d.dt.getDate()+'_'+z.id)?' gd-pop':''}" style="transform-origin:${cx}px ${cy}px">
-            <circle cx="${cx}" cy="${cy}" r="15" fill="${c}"/>
-            <circle cx="${cx+3}" cy="${cy+4}" r="12" fill="${dark}" opacity=".35" filter="url(#gdSoft2)"/>
-            <circle cx="${cx}" cy="${cy}" r="15" fill="url(#gdGl)" opacity=".7"/>
-            <path d="M${cx-13},${cy-4} A14,14 0 0 1 ${cx+2},${cy-14.5}" fill="none" stroke="${rim}" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>
-            <ellipse cx="${cx-5}" cy="${cy-6}" rx="4.2" ry="3" fill="#fff" opacity=".9"/><circle cx="${cx+6}" cy="${cy+7}" r="1.4" fill="#fff" opacity=".5"/></g>`}
-        else{const w=z.state==='w';
-          s+=`<g opacity="${w?.75:1}">${!w?`<circle cx="${cx}" cy="${cy}" r="${z.state==='t'?16:12}" fill="url(#gdHalo)"/>`:''}`;
-          for(let q=0;q<5;q++){const a=q*72*Math.PI/180-Math.PI/2;s+=`<circle cx="${(cx+Math.cos(a)*6.2).toFixed(1)}" cy="${(cy+Math.sin(a)*6.2).toFixed(1)}" r="4.2" fill="${w?'#D8CB9E':'url(#gdBud)'}"/>`}
-          s+=`<circle cx="${cx}" cy="${cy}" r="2.8" fill="${w?'#A89A6A':'#C9DC6A'}"/></g>`}});
+            <circle cx="${cx}" cy="${cy}" r="${rr}" fill="url(#gdG${q})"/>
+            <circle cx="${cx}" cy="${cy}" r="${rr}" fill="url(#gdBloom)"/>
+            <circle cx="${cx-rr*.38}" cy="${cy-rr*.42}" r="${rr*.2}" fill="#FFFDF4" opacity=".75" filter="url(#gdBlur1)"/></g>`}
+        else{const w=z.state==='w',t=z.state==='t';
+          s+=`<g opacity="${w?.4:1}">${t?`<circle cx="${cx}" cy="${cy}" r="${rr+7}" fill="url(#gdHalo)"/>`:''}
+            <circle cx="${cx}" cy="${cy}" r="${rr-1}" fill="url(#gdBead)" stroke="#FFFDF0" stroke-opacity="${t?.95:.7}" stroke-width="1.1"/>
+            <path d="M${cx-rr*.62},${cy-rr*.15} A${rr*.66},${rr*.66} 0 0 1 ${cx-rr*.05},${cy-rr*.68}" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".85"/></g>`}});
       s+='</g>';
     }else{s+=`<path d="M${x},${BEAM+28} c6,14 -8,22 0,32 c6,8 14,-2 7,-8 c-5,-4 -9,2 -5,6" fill="none" stroke="#7E9A3C" stroke-width="2.2" stroke-linecap="round" opacity=".8"/>`}
     const ly=Math.max(top+(P.length?P[P.length-1][1]:0)+40,BEAM+186);
@@ -164,7 +167,7 @@ function scene(D,o){
   const bxX=772,bxY=290;
   s+=`<g class="gd-basket" data-basket tabindex="0" role="button" aria-label="Giỏ nho: ${D.harvest} chùm"><title>Giỏ nho: ${D.harvest} chùm đã hái (tuần làm từ 80% số bài)</title><rect x="${bxX-52}" y="${bxY-50}" width="104" height="84" fill="transparent"/>`;
   const pile=Math.min(D.harvest,5);
-  for(let k=0;k<pile;k++){const px=bxX-30+k*15,py=bxY-(k%2)*5;for(let q=0;q<6;q++){const qx=px+[0,9,4.5,-4.5,4.5,0][q]-4,qy=py+[0,0,8,8,15,0][q]-20;const cc=['#5E2A6B','#6E3479','#542260'][(k+q)%3];s+=`<circle cx="${qx}" cy="${qy}" r="6" fill="${cc}"/><circle cx="${qx-2}" cy="${qy-2}" r="2" fill="#fff" opacity=".6"/>`}}
+  for(let k=0;k<pile;k++){const px=bxX-30+k*15,py=bxY-(k%2)*5;for(let q=0;q<6;q++){const qx=px+[0,9,4.5,-4.5,4.5,0][q]-4,qy=py+[0,0,8,8,15,0][q]-20;s+=`<circle cx="${qx}" cy="${qy}" r="6.2" fill="url(#gdG${6+(k+q)%2})"/><circle cx="${qx}" cy="${qy}" r="6.2" fill="url(#gdBloom)"/>`}}
   s+=`<g transform="translate(${bxX} ${bxY+16})"><rect x="-24" y="-11" width="48" height="21" rx="10.5" fill="#FFFDF2" fill-opacity=".88"/><text text-anchor="middle" y="4" class="gd-tx" fill="#3A1530">${D.harvest} chùm</text></g></g>`;
   s+='</g></svg>';
   return s;
@@ -223,7 +226,7 @@ function mount(box,o){
   const wkN=D.week.reduce((a,d)=>a+d.n,0),wkOk=D.week.reduce((a,d)=>a+d.ok,0);
   const lvPct=D.nx?Math.round((D.total-D.lv[0])/(D.nx[0]-D.lv[0])*100):100;
   const who=o.teacher?(o.name||'em'):'em';
-  const defCap=o.teacher?`Tuần này ${esc(o.name||'em')} đã làm ${wkOk}/${wkN} bài. Bấm vào chùm nho để xem bài từng ngày.`:'Mỗi bài tick xong là một quả nho, bông hoa nhỏ là bài chưa làm. Giữ chuỗi ngày học thì nho chín tím nhanh hơn. Bấm vào chùm nho, chuông gió hay dải giấy để xem.';
+  const defCap=o.teacher?`Tuần này ${esc(o.name||'em')} đã làm ${wkOk}/${wkN} bài. Bấm vào chùm nho để xem bài từng ngày.`:'Mỗi bài cô giao là một quả nho trong suốt, tick xong thì quả đậu thành nho thật. Giữ chuỗi ngày học thì nho chín tím nhanh hơn. Bấm vào chùm nho, chuông gió hay dải giấy để xem.';
   box.innerHTML=`<div class="gd">
     <div class="gd-art">${scene(D,{wish:o.wish,tmsg:o.tmsg,fresh})}</div>
     <p class="gd-hint">Vuốt ngang để xem cả giàn nho.</p>
