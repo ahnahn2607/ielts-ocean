@@ -1041,8 +1041,8 @@ function renderLib(){
       <div class="acts"><button type="button" class="btn pri" data-open="${l.id}">${st.done?'Luyện tiếp':'Bắt đầu'}</button><button type="button" data-ldel="${l.id}">Xóa</button></div>
     </article>`}).join('');
 }
-const LIB_CATS=['Vlog & self-help','Cắt từ phim','Phỏng vấn & podcast','Kiến thức','Tranh luận & xã hội'];
-const LIB_TOPICS=['Xu hướng mạng & tiếng lóng Gen Z','Bản thân & lối sống','Công việc & sự nghiệp','Gia đình & các mối quan hệ','Âm nhạc, người nổi tiếng & giới trẻ','Sức khoẻ & cơ thể','Khoa học, tâm lý & ngôn ngữ','Ẩm thực & du lịch','Du học Úc & giọng Úc'];
+const LIB_CATS=['Vlog & self-help','Cắt từ phim','Phỏng vấn & podcast','Kiến thức','Tranh luận & xã hội','Audiobook'];
+const LIB_TOPICS=['Xu hướng mạng & tiếng lóng Gen Z','Bản thân & lối sống','Công việc & sự nghiệp','Gia đình & các mối quan hệ','Âm nhạc, người nổi tiếng & giới trẻ','Sức khoẻ & cơ thể','Khoa học, tâm lý & ngôn ngữ','Ẩm thực & du lịch','Du học Úc & giọng Úc','Audio đam mỹ (đọc truyện)'];
 const LIB=[
   ['Sy5T3Qb7fO0',3,8,'A Guide to the Australian Accent!','Kênh học tiếng Anh','',0,'5.5–7.0'],
   ['C0w64yQ0TvI',3,8,'This YouTuber’s Aussie Accent Is Actually AI','Tin tức Úc','',0,'6.0–7.5'],
@@ -1081,7 +1081,26 @@ const LIB=[
   ['o05-SkstlbU',4,5,'Body Positivity Activists Confront Looksmaxxers | Middle Ground','Jubilee','59:42',0,'7.0–9.0'],
   ['M378RpYDKqA',3,6,'Simply Explaining Complex Questions EVERYONE Has','EverythingProfessor','16:14',0,'6.5–8.0'],
   ['rNjdRw0R4lA',3,6,'All of Human Psychology Explained in 20 Minutes','20 Minute Professor','20:44',0,'7.0–8.5'],
-  ['tULOWR3nY48',3,6,'All of Human Language Explained','20 Minute Professor','18:22',0,'7.0–8.5']
+  ['tULOWR3nY48',3,6,'All of Human Language Explained','20 Minute Professor','18:22',0,'7.0–8.5'],
+  ['VAWjrOyKVJA',5,9,'Astrolabe Rebirth · Chapter 1: The Youth from the Black Sea','Voices by INaudio · audiobook chính thức','35:44',0,'6.5–8.0'],
+  ['KIMb0GF5kZo',5,9,'Astrolabe Rebirth · Chapter 2: The Revolution of the Clones','Voices by INaudio · audiobook chính thức','32:08',0,'6.5–8.0'],
+  ['TCcx2OQ6Hsw',5,9,'Astrolabe Rebirth · Chapter 3: The Fall of the Patriarchy','Voices by INaudio · audiobook chính thức','42:03',0,'6.5–8.0'],
+  ['TCM6rn_GJT0',5,9,'Astrolabe Rebirth · Chapter 4: The Fight to Escape','Voices by INaudio · audiobook chính thức','33:02',0,'6.5–8.0'],
+  ['FaJ1F_dPM1s',5,9,'Astrolabe Rebirth · Chapter 5: The Spine of the World','Voices by INaudio · audiobook chính thức','43:33',0,'6.5–8.0'],
+  ['AR8p8kHnvTo',5,9,'Astrolabe Rebirth · Chapter 6: The Primeval Heart','Voices by INaudio · audiobook chính thức','30:17',0,'6.5–8.0'],
+  ['_dNfWiyMKpc',5,9,'Astrolabe Rebirth · Chapter 7: Phoenix City','Voices by INaudio · audiobook chính thức','40:47',0,'6.5–8.0'],
+  ['ET0TaQ-roF0',5,9,'Astrolabe Rebirth · Chapter 8: The Black Plains','Voices by INaudio · audiobook chính thức','35:54',0,'6.5–8.0'],
+  ['8a2daLy-8nQ',5,9,'Astrolabe Rebirth · Chapter 9: The Children of the Astrolabe','Voices by INaudio · audiobook chính thức','39:19',0,'6.5–8.0'],
+  ['GYi_dVfCla4',5,9,'Astrolabe Rebirth · Chapter 10: The Termination Command','Voices by INaudio · audiobook chính thức','45:34',0,'6.5–8.0'],
+  ['UPP_ifdgaGw',5,9,'Astrolabe Rebirth · Chapter 11: The Pontiff of Dragonmaw','Voices by INaudio · audiobook chính thức','48:07',0,'6.5–8.0'],
+  ['3OUQOlV77os',5,9,'Astrolabe Rebirth · Chapter 12: The Tides of Space-Time','Voices by INaudio · audiobook chính thức','43:10',0,'6.5–8.0'],
+  ['gNDSdf6AjV0',5,9,'Astrolabe Rebirth · Chapter 13: The Night of Divine Grace','Voices by INaudio · audiobook chính thức','37:21',0,'6.5–8.0'],
+  ['Cf8WaHxRQKk',5,9,'Astrolabe Rebirth · Chapter 14: Going Against the Flow','Voices by INaudio · audiobook chính thức','41:33',0,'6.5–8.0'],
+  ['XMR6TVjM9vU',5,9,'Astrolabe Rebirth · Chapter 15: The God of Creation','Voices by INaudio · audiobook chính thức','43:41',0,'6.5–8.0'],
+  ['sNFh4Pli-yc',5,9,'Astrolabe Rebirth · Chapter 16: A Promise for the Next Life','Voices by INaudio · audiobook chính thức','41:10',0,'6.5–8.0'],
+  ['yxruUPokkYw',5,9,'Astrolabe Rebirth · Chapter 17: The Eve of the Final Battle','Voices by INaudio · audiobook chính thức','20:46',0,'6.5–8.0'],
+  ['dg90EiwWILA',5,9,'Astrolabe Rebirth · Chapter 18: Astrolabe Rebirth','Voices by INaudio · audiobook chính thức','37:03',0,'6.5–8.0'],
+  ['eT49680Gkrw',5,9,'Astrolabe Rebirth · Epilogue','Voices by INaudio · audiobook chính thức','13:25',0,'6.5–8.0']
 ].map(([id,c,tp,title,ch,len,cc,band])=>({id,cat:LIB_CATS[c],topic:LIB_TOPICS[tp],title,ch,len,cc:!!cc,band}));
 let libCat='Tất cả';
 /* Phụ đề dựng sẵn trong thư mục dict/ (tools/fetch_transcripts.py tạo ra). Có file thì khỏi dán transcript. */
