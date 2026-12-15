@@ -199,6 +199,10 @@ function renderToday(){
   const QS=['Học một tí thôii','Kỉ luật lên mới đạt aim đượcc','Lười là ra dại nầyy','Mở sách ra cái đã, rồi tính tiếpp','5 phút thôi mà, làm đi rồi tính','Band không tự lên đâu nhaa','Hôm nay học, mai khỏi hốii','Một bài thôi, hứa là không đau đâuu','Aim cao mà nằm lì là không được đâu nhaa','Bắt đầu chuỗi mới đi, hôm nay là ngày 1 nèe'];
   const pick=(L,n)=>{const d=new Date(),i=(d.getFullYear()*372+d.getMonth()*31+d.getDate())%L.length;return L[i].replace('{n}',n)};
   const msg=k.today?'Hôm nay: '+bits.join(' · '):k.cur?pick(QK,k.cur):pick(QS,0);
+  if(hasAsg()&&window.MossyGarden){
+    b.innerHTML=asgHTML()+'<div id="gdBox"></div>';
+    gardenMount(b.querySelector('#gdBox'),{msgLine:msg,extra:`<div class="gd-row"><button class="btn" type="button" data-off style="height:36px">${td.x?'Bỏ đánh dấu học ngoài web':'Hôm nay tôi học ngoài web'}</button></div>`});
+  }else
   b.innerHTML=asgHTML()+`<div class="sbox"><div><b style="font-size:15px">${esc(msg)}</b><div class="strk" style="margin-top:8px" aria-label="14 ngày gần nhất">${strip.join('')}</div></div>
     <button class="btn" type="button" data-off style="height:38px">${td.x?'Bỏ đánh dấu học ngoài web':'Hôm nay tôi học ngoài web'}</button></div>
   ${hasAsg()?'':`<ul class="todo plan">${L.map((x,i)=>`<li data-i="${i}"><span class="min">${x.m} phút</span><span class="skl">${SKL[x.a]||'Hôm nay'}</span><div><b>${esc(x.t)}</b><p>${esc(x.d)}</p></div><a href="${x.a}"${x.a==='#lrT'?' data-jump':''}>${x.l}</a></li>`).join('')}</ul>
@@ -329,6 +333,14 @@ function tickAsg(k,on){
 }
 
 const hasAsg=()=>!!(ASG.doc&&Array.isArray(ASG.doc.items)&&ASG.doc.items.length);
+/* Vườn nho: điều ước lưu trong hồ sơ của em, gửi kèm sang lịch để cô cũng đọc được */
+function gardenMount(box,o){
+  const D=ASG.doc,p=P();
+  window.MossyGarden.mount(box,Object.assign({id:'me',items:D.items,done:D.done||{},days:p.days||{},wish:p.wish||D.wish||'',tmsg:D.tmsg||'',
+    onWish:v=>{const p=P();p.wish=v;put(p);D.wish=v;const f=F(),m=mail();
+      if(f&&m)f.updateDoc(f.doc(f.db,'assignments',m),{wish:v}).catch(e=>console.warn('wish',e));
+      renderToday()}},o));
+}
 function calMount(box,o){
   if(!box)return;
   if(!window.MossyCal){box.innerHTML='<p class="small">Đang tải lịch…</p>';setTimeout(()=>{if(document.contains(box))calMount(box,o)},300);return}
@@ -350,7 +362,7 @@ function gbOpen(email){
   const f=F();email=(email||'').trim().toLowerCase();
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){GB.msg='Email chưa đúng dạng.';renderGiao();return}
   GB.msg='Đang mở…';renderGiao();
-  f.getDoc(f.doc(f.db,'assignments',email)).then(s=>{const d=s.exists()?s.data():{};GB.email=email;GB.name=d.name||'';GB.items=Array.isArray(d.items)?d.items:[];GB.done=d.done||{};GB.msg=s.exists()?'':'Học sinh này chưa có lịch. Thêm bài rồi bấm Lưu.';renderGiao()})
+  f.getDoc(f.doc(f.db,'assignments',email)).then(s=>{const d=s.exists()?s.data():{};GB.email=email;GB.name=d.name||'';GB.wish=d.wish||'';GB.tmsg=d.tmsg||'';GB.items=Array.isArray(d.items)?d.items:[];GB.done=d.done||{};GB.msg=s.exists()?'':'Học sinh này chưa có lịch. Thêm bài rồi bấm Lưu.';renderGiao()})
    .catch(e=>{console.warn(e);GB.msg='Không mở được. Kiểm tra Firestore Rules đã dán chưa.';renderGiao()});
 }
 const DMAP={'t2':0,'t3':1,'t4':2,'t5':3,'t6':4,'t7':5,'cn':6};
@@ -381,6 +393,8 @@ function renderGiao(){
    <div class="gb-row"><input type="email" id="gbE" placeholder="Email học sinh" value="${esc(GB.email)}" style="flex:1 1 220px"><button class="btn" type="button" data-gload style="height:38px">Mở lịch</button></div>
    ${GB.msg?`<p class="small" style="margin:0">${esc(GB.msg)}</p>`:''}
    ${GB.email?`<div class="gb-row"><input id="gbN" placeholder="Tên hiển thị (VD: Khả Âu)" value="${esc(GB.name)}" style="flex:1 1 220px"></div>
+   <h3>Vườn nho của ${esc(GB.name||GB.email)}</h3><div id="gdT"></div>
+   <div class="gb-row"><input id="gbM" maxlength="160" placeholder="Lời nhắn treo lên giàn cho em (tuỳ chọn)" value="${esc(GB.tmsg||'')}" style="flex:1 1 260px" aria-label="Lời nhắn cho học sinh"></div>
    <h3>Lịch của ${esc(GB.name||GB.email)}</h3><p class="small" style="margin:0">Bấm vào ô trống trên lịch để tạo bài ở đúng thứ và giờ đó, bấm vào một bài để sửa. Bài nhạt màu là ngày đã qua, có dấu ✓ và gạch ngang là em đã tick xong. Sửa xong nhớ bấm Lưu lịch.</p><div id="mcT"></div>
    ${it.length?`<h3>Sửa từng bài</h3>`:''}
    <div class="gb">${it.map(x=>`<div class="gb-it" data-id="${esc(x.id)}">
@@ -397,7 +411,7 @@ function renderGiao(){
      <textarea id="gbP" placeholder="T2 | 09:00 | Nghe số và tên riêng | listening-basics.html | 9:00–10:00"></textarea>
      <div class="gb-row" style="margin-top:8px"><button class="btn" type="button" data-imp="add" style="height:38px">Thêm vào lịch</button><button class="btn" type="button" data-imp="rep" style="height:38px">Thay cả lịch</button></div></details>`:''}
   </div>`;
-  const sync=()=>{b.querySelectorAll('.gb-it').forEach(r=>{const x=GB.items.find(i=>i.id===r.dataset.id);if(!x)return;r.querySelectorAll('[data-f]').forEach(i=>{x[i.dataset.f]=i.dataset.f==='day'?+i.value:i.value.trim()})});const n=b.querySelector('#gbN');if(n)GB.name=n.value.trim()};
+  const sync=()=>{b.querySelectorAll('.gb-it').forEach(r=>{const x=GB.items.find(i=>i.id===r.dataset.id);if(!x)return;r.querySelectorAll('[data-f]').forEach(i=>{x[i.dataset.f]=i.dataset.f==='day'?+i.value:i.value.trim()})});const n=b.querySelector('#gbN');if(n)GB.name=n.value.trim();const mm=b.querySelector('#gbM');if(mm)GB.tmsg=mm.value.trim().slice(0,160)};
   b.onclick=e=>{
     const o=e.target.closest('[data-gopen]');if(o){gbOpen(o.dataset.gopen);return}
     if(e.target.closest('[data-gload]')){gbOpen(b.querySelector('#gbE').value);return}
@@ -409,11 +423,12 @@ function renderGiao(){
       GB.msg=`Đã thêm ${r.out.length} bài${r.bad.length?', bỏ qua dòng '+r.bad.join(', '):''}. Kiểm tra rồi bấm Lưu lịch.`;renderGiao();return}
     if(e.target.closest('[data-save]')){sync();const f=F();const items=GB.items.filter(x=>x.task).map(x=>Object.assign({id:x.id,day:x.day,time:x.time||'',task:x.task.slice(0,200),link:okLink(x.link)?x.link:'',note:(x.note||'').slice(0,200)},+x.dur>0&&+x.dur!==60?{dur:+x.dur}:{},/^\d{4}-\d{2}-\d{2}$/.test(x.wk||'')?{wk:x.wk}:{}));
       GB.msg='Đang lưu…';renderGiao();
-      f.setDoc(f.doc(f.db,'assignments',GB.email),{email:GB.email,name:GB.name,teacher:mail(),items,done:GB.done,updatedAt:f.serverTimestamp()})
+      f.setDoc(f.doc(f.db,'assignments',GB.email),{email:GB.email,name:GB.name,teacher:mail(),items,done:GB.done,tmsg:GB.tmsg||'',updatedAt:f.serverTimestamp()},{merge:true})
        .then(()=>{GB.items=items;GB.msg='Đã lưu. Học sinh tải lại trang là thấy.';GB.list=null;renderGiao()})
        .catch(e=>{console.warn(e);GB.msg='Chưa lưu được. Kiểm tra Firestore Rules đã dán chưa.';renderGiao()})}
   };
   b.onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='gbE')gbOpen(e.target.value)};
+  if(GB.email&&window.MossyGarden)window.MossyGarden.mount(b.querySelector('#gdT'),{id:'t:'+GB.email,teacher:true,name:GB.name,items:GB.items,done:GB.done,wish:GB.wish,tmsg:GB.tmsg});
   if(GB.email)calMount(b.querySelector('#mcT'),{id:'tch:'+GB.email,mode:'teacher',items:it,done:GB.done,onChange:op=>{sync();
     if(op.type==='del')GB.items=GB.items.filter(i=>i.id!==op.id);
     else{const i=GB.items.findIndex(x=>x.id===op.item.id);if(i>=0)GB.items[i]=Object.assign({},GB.items[i],op.item);else GB.items.push(op.item)}
