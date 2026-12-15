@@ -2,7 +2,7 @@
    Chỉ hiện cho tài khoản trong OWNERS. API key chỉ lưu trong trình duyệt này (localStorage), không gửi đi đâu ngoài api.elevenlabs.io. */
 (function(){
 const OWNERS=['lethucanh2607@gmail.com'];
-const KK='mossy-el-key',KV='mossy-el-voice',KM='mossy-el-model',KL='mossy-el-lessons';
+const KS='mossy-el-src',KF='mossy-el-free',KK='mossy-el-key',KV='mossy-el-voice',KM='mossy-el-model',KL='mossy-el-lessons';
 const API='https://api.elevenlabs.io/v1';
 const MODELS=[['eleven_flash_v2_5','Flash v2.5 · rẻ, nhanh'],['eleven_multilingual_v2','Multilingual v2 · tự nhiên nhất']];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -72,6 +72,18 @@ async function tts(text){
   return blob;
 }
 
+/* ---- giọng miễn phí của trình duyệt (Web Speech) ---- */
+const src=()=>ls.get(KS)||'free';
+const good=v=>/natural|online|neural/i.test(v.name)?2:/premium|enhanced|google/i.test(v.name)?1:0;
+function freeVoices(){try{return speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)).sort((a,b)=>good(b)-good(a)||a.lang.localeCompare(b.lang))}catch(e){return[]}}
+function freeVoice(){const L=freeVoices(),n=ls.get(KF);return L.find(v=>v.name===n)||L.find(good)||L[0]||null}
+function speakFree(text,rate){return new Promise((res,rej)=>{
+  if(!('speechSynthesis' in window))return rej(new Error('Trình duyệt này không có giọng đọc sẵn, thử Chrome hoặc Edge.'));
+  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text),v=freeVoice();
+  if(v){u.voice=v;u.lang=v.lang}else u.lang='en-GB';u.rate=rate||1;u.onend=res;u.onerror=e=>e.error==='interrupted'||e.error==='canceled'?res():rej(new Error('Không đọc được: '+e.error));
+  speechSynthesis.speak(u)})}
+try{speechSynthesis.onvoiceschanged=()=>{const sel=box&&box.querySelector('#elFree');if(!sel)return;const fv=freeVoice();sel.innerHTML=freeVoices().map(v=>`<option value="${esc(v.name)}"${fv&&fv.name===v.name?' selected':''}>${esc(v.name)} · ${esc(v.lang)}</option>`).join('')}}catch(e){}
+
 /* ---- giao diện ---- */
 const CSS=`.el{margin:0 0 18px}.el h2{margin:0 0 4px}.el .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
 .el input,.el select,.el textarea{border:1px solid var(--vien,#E6DAE2);border-radius:12px;background:#fff;color:inherit;padding:8px 10px;font:inherit;font-size:15px;min-width:0}
@@ -95,7 +107,9 @@ function home(msg){
   box.innerHTML=`<div class="panel el">
    <h2>Dictation giọng ElevenLabs <span class="tag b" style="font-size:11px;vertical-align:middle">chỉ bạn thấy</span></h2>
    <p class="small">Dán đoạn văn bạn đang nghe trên ElevenReader, web chia câu và đọc từng câu bằng giọng ElevenLabs. Câu nào đã đọc sẽ được lưu lại, nghe lại không tốn credit.</p>
-   <details ${key&&ls.get(KV)?'':'open'}><summary class="small" style="cursor:pointer">Cài đặt ElevenLabs ${key&&ls.get(KV)?'· đã có key và giọng':''}</summary>
+   <div class="row"><select id="elSrc"><option value="free"${src()==='free'?' selected':''}>Giọng miễn phí của trình duyệt</option><option value="el"${src()==='el'?' selected':''}>Giọng ElevenLabs (tốn credit)</option></select></div>
+   ${src()==='free'?`<div class="row"><select id="elFree" class="grow">${freeVoices().map(v=>`<option value="${esc(v.name)}"${freeVoice()&&freeVoice().name===v.name?' selected':''}>${esc(v.name)} · ${esc(v.lang)}</option>`).join('')||'<option>Đang tải giọng…</option>'}</select><button class="btn" type="button" data-a="test">▶ Nghe thử</button></div><p class="small">Giọng có chữ Natural hoặc Online nghe tự nhiên nhất (Edge có nhiều nhất). Không tốn credit.</p>`:''}
+   <details ${src()==='el'&&!(key&&ls.get(KV))?'open':''}${src()==='el'?'':' hidden'}><summary class="small" style="cursor:pointer">Cài đặt ElevenLabs ${key&&ls.get(KV)?'· đã có key và giọng':''}</summary>
     <div class="row"><input id="elKey" class="grow" type="password" autocomplete="off" placeholder="Dán API key (elevenlabs.io → Developers → API Keys)" value="${esc(key||'')}"><button class="btn" type="button" data-a="key">Lưu key</button></div>
     <div class="row"><select id="elVoice" class="grow"><option value="">${key?'Bấm "Tải giọng" để chọn':'Lưu key trước'}</option>${ls.get(KV)?`<option value="${esc(ls.get(KV))}" selected>Giọng đã chọn (${esc(ls.get(KV))})</option>`:''}</select><button class="btn" type="button" data-a="voices">Tải giọng</button></div>
     <div class="row"><input id="elVid" class="grow" placeholder="Hoặc dán Voice ID của giọng bạn nghe trên ElevenReader"><button class="btn" type="button" data-a="vid">Dùng ID này</button></div>
@@ -109,11 +123,12 @@ function home(msg){
   </div>`;
   const tx=box.querySelector('#elText'),info=box.querySelector('#elInfo');
   tx.oninput=()=>{const s=split(tx.value),c=s.join(' ').length;const fl=(ls.get(KM)||MODELS[0][0]).includes('flash'),cr=n=>Math.round(n*(fl?.5:1)).toLocaleString('vi-VN'),c20=s.slice(0,20).join(' ').length;
-    info.textContent=s.length?`${s.length} câu. Credit chỉ bị trừ khi bấm Nghe từng câu: 20 câu đầu tốn khoảng ${cr(c20)} credit, cả bài khoảng ${cr(c)} nếu chép hết.`:''};
+    info.textContent=s.length&&src()==='free'?`${s.length} câu · giọng miễn phí, không tốn credit.`:s.length?`${s.length} câu. Credit chỉ bị trừ khi bấm Nghe từng câu: 20 câu đầu tốn khoảng ${cr(c20)} credit, cả bài khoảng ${cr(c)} nếu chép hết.`:''};
   box.onclick=async e=>{
     const b=e.target.closest('[data-a],[data-open],[data-del]');if(!b)return;
     if(b.dataset.open){cur=lessons().find(l=>l.id===b.dataset.open);practice();return}
     const a=b.dataset.a;
+    if(a==='test'){speakFree('The museum opens at nine on Sundays, and tickets are twelve pounds.',1).catch(er=>home(er.message));return}
     if(a==='key'){ls.set(KK,box.querySelector('#elKey').value.trim()||null);home('Đã lưu key trong trình duyệt này.');return}
     if(a==='vid'){const v=box.querySelector('#elVid').value.trim();if(v){ls.set(KV,v);home('Đã chọn giọng theo ID.')}return}
     if(a==='voices'){const key=ls.get(KK);if(!key){home('Lưu API key trước đã.');return}
@@ -128,6 +143,8 @@ function home(msg){
       const L=lessons();cur={id:'e'+Date.now(),title:t,sents:s,pos:0,res:{},created:Date.now()};L.unshift(cur);saveLessons(L);practice();return}
   };
   box.querySelector('#elModel').onchange=e=>ls.set(KM,e.target.value);
+  box.querySelector('#elSrc').onchange=e=>{ls.set(KS,e.target.value);home()};
+  const fv=box.querySelector('#elFree');if(fv)fv.onchange=()=>ls.set(KF,fv.value);
 }
 function persist(){const L=lessons(),i=L.findIndex(l=>l.id===cur.id);if(i>=0)L[i]=cur;else L.unshift(cur);saveLessons(L)}
 function practice(msg){
@@ -145,14 +162,15 @@ function practice(msg){
    ${msg?`<p class="small" style="color:#9B3474">${esc(msg)}</p>`:''}
   </div>`;
   const inp=box.querySelector('#elIn'),res=box.querySelector('#elRes');let checked=false;
-  const play=async rate=>{if(busy)return;busy=true;const pb=box.querySelector('[data-a="play"]');pb&&(pb.textContent='Đang tải…');
-    try{const blob=await tts(s[i]);if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob);if(audio)audio.pause();audio=new Audio(url);audio.playbackRate=rate||1;await audio.play()}
+  const play=async rate=>{if(busy)return;busy=true;const pb=box.querySelector('[data-a="play"]');pb&&src()==='el'&&(pb.textContent='Đang tải…');
+    try{if(src()==='free'){await speakFree(s[i],rate||1);return}
+      const blob=await tts(s[i]);if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob);if(audio)audio.pause();audio=new Audio(url);audio.playbackRate=rate||1;await audio.play()}
     catch(er){practice(er.message)}finally{busy=false;const p2=box.querySelector('[data-a="play"]');p2&&(p2.textContent='▶ Nghe')}};
   const check=()=>{const g=grade(s[i],inp.value);res.innerHTML=`<div class="res">${g.html}</div><p class="small">Đúng ${g.pct}%. Chữ gạch sóng là phần bạn thiếu, chữ gạch ngang là phần gõ thừa hoặc sai.</p>`;cur.res[i]=g.pct;persist();checked=true};
   const go=d=>{cur.pos=Math.max(0,Math.min(s.length-1,i+d));persist();practice();setTimeout(()=>{const n=box.querySelector('#elIn');n&&n.focus();play()},50)};
   inp.onkeydown=e=>{if(e.key==='Tab'){e.preventDefault();play();return}if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();checked&&i<s.length-1?go(1):check()}};
   box.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
-    if(a==='back'){cur=null;if(audio)audio.pause();home();return}
+    if(a==='back'){cur=null;if(audio)audio.pause();try{speechSynthesis.cancel()}catch(e){}home();return}
     if(a==='play')play(1);if(a==='slow')play(.75);if(a==='check')check();
     if(a==='show'){res.innerHTML=`<div class="res">${esc(s[i])}</div>`;}
     if(a==='prev')go(-1);if(a==='next')go(1);
