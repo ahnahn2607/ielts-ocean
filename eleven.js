@@ -108,7 +108,8 @@ function home(msg){
    ${L.length?`<div class="list">${L.map(l=>{const done=Object.keys(l.res||{}).length,p=Math.round(done/l.sents.length*100);return`<button class="it" type="button" data-open="${l.id}"><b>${esc(l.title)}</b><span class="small"> · ${done}/${l.sents.length} câu</span><div class="bar" style="margin-top:6px"><i style="width:${p}%"></i></div></button>`}).join('')}</div>`:''}
   </div>`;
   const tx=box.querySelector('#elText'),info=box.querySelector('#elInfo');
-  tx.oninput=()=>{const s=split(tx.value),c=s.join(' ').length;info.textContent=s.length?`${s.length} câu · khoảng ${c.toLocaleString('vi-VN')} ký tự (≈ ${c.toLocaleString('vi-VN')} credit với Multilingual)`:''};
+  tx.oninput=()=>{const s=split(tx.value),c=s.join(' ').length;const fl=(ls.get(KM)||MODELS[0][0]).includes('flash'),cr=n=>Math.round(n*(fl?.5:1)).toLocaleString('vi-VN'),c20=s.slice(0,20).join(' ').length;
+    info.textContent=s.length?`${s.length} câu. Credit chỉ bị trừ khi bấm Nghe từng câu: 20 câu đầu tốn khoảng ${cr(c20)} credit, cả bài khoảng ${cr(c)} nếu chép hết.`:''};
   box.onclick=async e=>{
     const b=e.target.closest('[data-a],[data-open],[data-del]');if(!b)return;
     if(b.dataset.open){cur=lessons().find(l=>l.id===b.dataset.open);practice();return}
