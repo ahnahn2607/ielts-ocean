@@ -62,8 +62,15 @@ function css(){
 .asg-pg{height:10px;border-radius:99px;background:rgba(90,35,72,.12);overflow:hidden}
 .asg-pg i{display:block;height:100%;border-radius:99px;background:#66752A;transition:width .3s}
 .asg h3{margin:0;font-size:15px}
-.todo li.dn{opacity:.6}
+.todo li.dn{opacity:.75}
 .todo li.dn b{text-decoration:line-through}
+.todo .needsc{margin-left:8px;font-size:11px;padding:2px 8px;border-radius:99px;background:rgba(102,117,42,.12);color:#4F5B1F;white-space:nowrap}
+.todo .logl{color:#4F5B1F!important}
+.lnk{background:none;border:0;padding:0;color:var(--glow);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
+.res-t{width:100%;border-collapse:collapse;font-size:13px}
+.res-t th,.res-t td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.res-t th{color:var(--mute);font-weight:600}
+.res-sum{display:flex;gap:8px;flex-wrap:wrap}
 .todo .ck{width:22px;height:22px;accent-color:var(--glow);cursor:pointer;margin:0}
 .todo .tm{font:600 13px Inter,sans-serif;color:var(--glow);white-space:nowrap}
 .gb{display:grid;gap:12px}
@@ -209,6 +216,7 @@ function renderToday(){
     ${noPref?'<p class="small" style="margin:0">Chọn sở thích học ở tab bên cạnh để gợi ý hợp gu hơn.</p>':''}`}`;
   b.onchange=e=>{const c=e.target.closest('[data-ak]');if(c)tickAsg(c.dataset.ak,c.checked)};
   b.onclick=e=>{if(e.target.closest('[data-golich]')){tab='lich';render(el,io);return}
+    const nt=e.target.closest('[data-note]');if(nt){noteAsg(nt.dataset.note);return}
     if(e.target.closest('[data-off]')){const p=P(),d=p.days=p.days||{},key=dkey(new Date());d[key]=d[key]||{};d[key].x=d[key].x?0:1;put(p);render(el,io);return}
     const a=e.target.closest('[data-jump]');if(!a)return;e.preventDefault();const t=document.getElementById('lrT');t&&t.scrollIntoView({behavior:'smooth',block:'start'});const m=document.querySelector('[data-lrtab=me]');m&&m.click()};
 }
@@ -299,8 +307,10 @@ function loadAsg(){
 function sortIt(a){return a.slice().sort((x,y)=>x.day-y.day||String(x.time||'').localeCompare(String(y.time||'')))}
 function itemLi(x,d,showDay){
   const k=akey(d,x.id),on=!!(ASG.doc.done||{})[k],a=okLink(x.link||'')?x.link:'';
+  const v=(ASG.doc.done||{})[k],L=window.MossyLog,need=L&&L.kind(x),sm=L&&on?L.summary(v,true):'';
   return `<li class="${on?'dn':''}"><input type="checkbox" class="ck" data-ak="${esc(k)}" ${on?'checked':''} aria-label="Đánh dấu đã xong: ${esc(x.task)}">
-    <div><b>${esc(x.task)}</b><p>${[showDay?DAYS[x.day]:'',x.time&&!(x.note||'').includes(x.time.replace(/^0/,''))?esc(x.time):'',x.note?esc(x.note):''].filter(Boolean).join(' · ')}</p></div>
+    <div><b>${esc(x.task)}</b>${need&&!on?'<span class="needsc">nhập điểm khi xong</span>':''}<p>${[showDay?DAYS[x.day]:'',x.time&&!(x.note||'').includes(x.time.replace(/^0/,''))?esc(x.time):'',x.note?esc(x.note):''].filter(Boolean).join(' · ')}</p>
+    ${on?`<p class="logl">${sm?esc(sm)+' ':''}<button type="button" class="lnk" data-note="${esc(k)}">${sm?'Sửa':'+ Ghi chú'}</button></p>`:''}</div>
     ${a?`<a href="${esc(a)}"${a==='#lrT'?' data-jump':''}${extA(a)}>${esc(featName(a))} →</a>`:'<span></span>'}</li>`;
 }
 function weekGrid(items,done,teacher){
@@ -323,22 +333,35 @@ function asgHTML(){
     ${L.length?`<ul class="todo">${L.map(x=>itemLi(x,t,false)).join('')}</ul>`:'<p class="small" style="margin:0">Hôm nay cô không giao bài. Nghỉ ngơi hoặc làm gợi ý bên dưới nhé.</p>'}
     <div class="gb-row"><button class="btn" type="button" data-golich style="height:36px">Mở lịch học (${D.items.length} bài mỗi tuần)</button><span class="small">Xem theo ngày, tuần, tháng, tick bài các ngày trước và thêm vào Google Calendar.</span></div></div>`;
 }
+const itemOfKey=(items,k)=>{const id=k.slice(9);return (items||[]).find(i=>i.id===id)};
+const dateOfKey=k=>k.slice(6,8)+'/'+k.slice(4,6);
+function reAsg(){if(tab==='lich')renderLich();else if(tab==='today')renderToday()}
 function tickAsg(k,on){
   const f=F(),m=mail();if(!f||!m||!ASG.doc)return;
-  ASG.doc.done=ASG.doc.done||{};ASG.doc.done[k]=on;
-  if(on){const p=P(),d=p.days=p.days||{},key=dkey(new Date());d[key]=d[key]||{};d[key].s=(d[key].s||0)+1;put(p)}
-  const re=()=>{if(tab==='lich')renderLich();else if(tab==='today')renderToday()};
-  f.updateDoc(f.doc(f.db,'assignments',m),{['done.'+k]:on}).catch(e=>{console.warn(e);ASG.doc.done[k]=!on;alert('Chưa lưu được dấu tick. Kiểm tra mạng rồi thử lại.');re()});
-  re();
+  const x=itemOfKey(ASG.doc.items,k),L=window.MossyLog;
+  if(on&&x&&L&&L.kind(x)){if(window.MossyCal)window.MossyCal.close();
+    L.modal({x,date:dateOfKey(k),prev:(ASG.doc.done||{})[k],onSave:v=>commitAsg(k,v),onCancel:reAsg});reAsg();return}
+  commitAsg(k,on);
+}
+function commitAsg(k,val){
+  const f=F(),m=mail();if(!f||!m||!ASG.doc)return;
+  ASG.doc.done=ASG.doc.done||{};const was=ASG.doc.done[k];ASG.doc.done[k]=val;
+  if(val&&!was){const p=P(),d=p.days=p.days||{},key=dkey(new Date());d[key]=d[key]||{};d[key].s=(d[key].s||0)+1;put(p)}
+  f.updateDoc(f.doc(f.db,'assignments',m),{['done.'+k]:val}).catch(e=>{console.warn(e);ASG.doc.done[k]=was;alert('Chưa lưu được. Kiểm tra mạng rồi thử lại.');reAsg()});
+  reAsg();
+}
+function noteAsg(k){
+  const x=itemOfKey(ASG.doc&&ASG.doc.items,k);if(!x||!window.MossyLog)return;
+  window.MossyLog.modal({x,date:dateOfKey(k),prev:ASG.doc.done[k],onSave:v=>commitAsg(k,v)});
 }
 
 const hasAsg=()=>!!(ASG.doc&&Array.isArray(ASG.doc.items)&&ASG.doc.items.length);
 /* Vườn nho: điều ước lưu trong hồ sơ của em, gửi kèm sang lịch để cô cũng đọc được */
 function gardenMount(box,o){
   const D=ASG.doc,p=P();
-  window.MossyGarden.mount(box,Object.assign({id:'me',items:D.items,done:D.done||{},days:p.days||{},wish:p.wish||D.wish||'',tmsg:D.tmsg||'',
-    onWish:v=>{const p=P();p.wish=v;put(p);D.wish=v;const f=F(),m=mail();
-      if(f&&m)f.updateDoc(f.doc(f.db,'assignments',m),{wish:v}).catch(e=>console.warn('wish',e));
+  window.MossyGarden.mount(box,Object.assign({id:'me',items:D.items,done:D.done||{},days:p.days||{},wish:p.wish||(D.done||{})._wish||D.wish||'',tmsg:D.tmsg||'',
+    onWish:v=>{const p=P();p.wish=v;put(p);D.done=D.done||{};D.done._wish=v;const f=F(),m=mail();
+      if(f&&m)f.updateDoc(f.doc(f.db,'assignments',m),{'done._wish':v}).catch(e=>console.warn('wish',e));
       renderToday()}},o));
 }
 function calMount(box,o){
@@ -383,6 +406,16 @@ function weekDots(x){
   for(let i=0;i<4;i++){const d=new Date(mon);d.setDate(mon.getDate()+x.day-7*(3-i));const fut=d>t;h+=`<i class="${GB.done[akey(d,x.id)]?'on':''}${fut?' na':''}" title="${d.toLocaleDateString('vi-VN')}"></i>`}
   return `<span class="gb-wk">4 tuần gần nhất: ${h}</span>`;
 }
+function resultsHTML(items,done){
+  const L=window.MossyLog;if(!L)return '';
+  const rows=Object.keys(done||{}).filter(k=>/^\d{8}_/.test(k)&&L.isLog(done[k])).sort().reverse();
+  if(!rows.length)return '<h3>Kết quả làm bài</h3><p class="small" style="margin:0">Chưa có kết quả nào. Khi em tick xong bài làm đề, web bắt em nhập số câu đúng và mức hiểu bài, kết quả hiện ở đây.</p>';
+  const t0=Date.now()-14*864e5,agg={};
+  rows.forEach(k=>{const v=done[k],x=itemOfKey(items,k);if(!x||v.at<t0)return;const sk=L.skill(x)||'?';const a=agg[sk]=agg[sk]||{s:0,t:0,u:0,un:0,b:0,bn:0,n:0};a.n++;if(v.t){a.s+=v.s;a.t+=v.t}if(v.u){a.u+=v.u;a.un++}if(v.b!=null){a.b+=v.b;a.bn++}});
+  const SN={L:'Listening',R:'Reading',W:'Writing',S:'Speaking','?':'Khác'};const sum=Object.entries(agg).map(([sk,a])=>`<span class="pill">${SN[sk]||sk} · ${a.n} bài${a.t?` · đúng <b>${Math.round(a.s/a.t*100)}%</b>`:''}${a.un?` · tự thấy hiểu ~${Math.round(a.u/a.un)}%`:''}${a.bn?` · band TB <b>${(a.b/a.bn).toFixed(1)}</b>`:''}</span>`).join('');
+  return `<h3>Kết quả làm bài</h3>${sum?`<div class="res-sum">${sum}</div><p class="small" style="margin:0">Tính trong 14 ngày gần nhất. Nếu % đúng cao hơn hẳn mức em tự thấy hiểu, có thể em đang đoán đúng nhiều.</p>`:''}
+    <div style="overflow-x:auto"><table class="res-t"><thead><tr><th>Ngày</th><th>Bài</th><th>Kết quả</th></tr></thead><tbody>${rows.slice(0,30).map(k=>{const x=itemOfKey(items,k);return `<tr><td>${dateOfKey(k)}</td><td>${esc(x?x.task:'(bài đã xoá)')}</td><td>${esc(L.summary(done[k]))}</td></tr>`}).join('')}</tbody></table></div>`;
+}
 function renderGiao(){
   const b=el.querySelector('#hmBody');if(!b)return;gbList();
   const chips=(GB.list||[]).map(s=>`<button type="button" class="chip" data-gopen="${esc(s.email)}" aria-pressed="${s.email===GB.email}">${esc(s.name||s.email)}</button>`).join('');
@@ -394,6 +427,7 @@ function renderGiao(){
    ${GB.msg?`<p class="small" style="margin:0">${esc(GB.msg)}</p>`:''}
    ${GB.email?`<div class="gb-row"><input id="gbN" placeholder="Tên hiển thị (VD: Khả Âu)" value="${esc(GB.name)}" style="flex:1 1 220px"></div>
    <h3>Vườn nho của ${esc(GB.name||GB.email)}</h3><div id="gdT"></div>
+   <div id="gbRes"></div>
    <div class="gb-row"><input id="gbM" maxlength="160" placeholder="Lời nhắn treo lên giàn cho em (tuỳ chọn)" value="${esc(GB.tmsg||'')}" style="flex:1 1 260px" aria-label="Lời nhắn cho học sinh"></div>
    <h3>Lịch của ${esc(GB.name||GB.email)}</h3><p class="small" style="margin:0">Bấm vào ô trống trên lịch để tạo bài ở đúng thứ và giờ đó, bấm vào một bài để sửa. Bài nhạt màu là ngày đã qua, có dấu ✓ và gạch ngang là em đã tick xong. Sửa xong nhớ bấm Lưu lịch.</p><div id="mcT"></div>
    ${it.length?`<h3>Sửa từng bài</h3>`:''}
@@ -428,7 +462,8 @@ function renderGiao(){
        .catch(e=>{console.warn(e);GB.msg='Chưa lưu được. Kiểm tra Firestore Rules đã dán chưa.';renderGiao()})}
   };
   b.onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='gbE')gbOpen(e.target.value)};
-  if(GB.email&&window.MossyGarden)window.MossyGarden.mount(b.querySelector('#gdT'),{id:'t:'+GB.email,teacher:true,name:GB.name,items:GB.items,done:GB.done,wish:GB.wish,tmsg:GB.tmsg});
+  if(GB.email&&window.MossyGarden)window.MossyGarden.mount(b.querySelector('#gdT'),{id:'t:'+GB.email,teacher:true,name:GB.name,items:GB.items,done:GB.done,wish:(GB.done||{})._wish||GB.wish,tmsg:GB.tmsg});
+  {const rb=b.querySelector('#gbRes');if(rb)rb.innerHTML=resultsHTML(GB.items,GB.done)}
   if(GB.email)calMount(b.querySelector('#mcT'),{id:'tch:'+GB.email,mode:'teacher',items:it,done:GB.done,onChange:op=>{sync();
     if(op.type==='del')GB.items=GB.items.filter(i=>i.id!==op.id);
     else{const i=GB.items.findIndex(x=>x.id===op.item.id);if(i>=0)GB.items[i]=Object.assign({},GB.items[i],op.item);else GB.items.push(op.item)}
