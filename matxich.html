@@ -408,6 +408,24 @@ footer{border-top:1px solid var(--line);padding-top:14px}
     </div>
   </section>
 
+  <!-- CHỈ VIẾT MỞ BÀI TASK 1 -->
+  <section id="v7" class="panel" aria-labelledby="t7h" hidden>
+    <div class="row" style="justify-content:space-between"><h2 id="t7h">Task 1 · chỉ viết câu mở bài</h2><span class="meta" id="mo-date"></span></div>
+    <div class="stack split">
+    <div class="pane-l">
+    <p class="prompt" id="mo-prompt"></p>
+    <div id="mo-visual"></div>
+    <details class="fw" open><summary>Câu mở bài gồm 3 phần</summary><span class="tpl">The + loại biểu đồ + shows / illustrates / compares + nội dung bằng lời của em + nơi chốn / thời gian / nhóm người.
+Ví dụ: The line graph illustrates how many crimes of three types were recorded in a city centre between 2003 and 2012.</span></details>
+    </div>
+    <div class="pane-r">
+    <textarea id="mo-text" style="min-height:120px" placeholder="Viết 1 câu mở bài ở đây. Không chép nguyên đề, không đưa số liệu."></textarea>
+    <div class="row"><button class="btn" id="mo-check" type="button">Kiểm tra câu mở bài</button><a class="btn ghost" id="mo-next" href="#de2026" style="text-decoration:none">Về danh sách đề</a></div>
+    <div id="mo-out" class="result"></div>
+    </div>
+    </div>
+  </section>
+
   <!-- THI THỬ ĐỦ GIỜ -->
   <section id="v6" class="panel" aria-labelledby="t6h" hidden>
     <div class="row" style="justify-content:space-between"><h2 id="t6h">Thi thử</h2><span class="timer" id="tTimer"></span></div>
@@ -1190,6 +1208,9 @@ function route(){
   const h=(location.hash||"#task1").slice(1);
   const m=h.match(/^de-(\d{2}\.\d{2})-([12])$/);
   if(m){ openDe(m[1],+m[2]); return; }
+  const mo=h.match(/^mo-(\d{2}\.\d{2})$/);
+  if(mo){ [1,2,3,4,5,6].forEach(n=>{$("#v"+n).hidden=true}); $("#v7").hidden=false; renderMo(mo[1]); return; }
+  $("#v7").hidden=true;
   const tm=h.match(/^thi-(\d{2}\.\d{2})-(1|2|full)$/);
   const v=tm?6:h==="task2"?2:h==="progress"?3:h==="de2026"?4:h==="de1"?5:1;
   [1,2,3,4,5,6].forEach(n=>{$("#v"+n).hidden=v!==n});
@@ -1204,6 +1225,59 @@ function route(){
   if(v===5) renderF1();
 }
 addEventListener("hashchange",route);
+
+/* ---------------- CHỈ VIẾT MỞ BÀI (khớp bài Introduction to charts của giáo trình) ---------------- */
+function renderMo(d){
+  const it=WDEB.find(x=>x.d===d&&x.t===1); if(!it){goHash("de2026");return}
+  $("#mo-date").textContent="Đề "+it.d+"/2026 · "+it.k; $("#mo-prompt").textContent=it.q;
+  const c=chartFor(it.d), v=$("#mo-visual");
+  if(c&&c.panels) drawPanels(v,c); else if(c&&c.table){const t=c.table;v.innerHTML=`<div class="tablewrap"><table><thead><tr>${t.head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${t.rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`}
+  else v.innerHTML="";
+  $("#mo-text").value=store.get("wmx.mo."+d,""); $("#mo-out").innerHTML="";
+  $("#mo-text").oninput=()=>store.set("wmx.mo."+d,$("#mo-text").value);
+  $("#mo-check").onclick=()=>checkMo(it,$("#mo-text").value);
+}
+function checkMo(it,text){
+  const t=text.trim().replace(/\s+/g," "), low=t.toLowerCase(), out=[], good=[];
+  if(!t){$("#mo-out").innerHTML='<p class="small">Em chưa viết gì.</p>';return}
+  const sents=t.split(/(?<=[.!?])\s+/).filter(x=>x.length>3);
+  const kind=it.k, isMap=/Bản đồ/.test(kind), isProc=/Quy trình/.test(kind), isTable=/Bảng/.test(kind);
+  const qSent=it.q.split(/(?<=\.)\s/)[0].toLowerCase().replace(/[^a-z0-9 ]/g,"").split(" ");
+  const w=low.replace(/[^a-z0-9 ]/g,"").split(" ");
+  let run=0,best=0;for(let i=0;i<w.length;i++)for(let j=0;j<qSent.length;j++){let k=0;while(w[i+k]&&w[i+k]===qSent[j+k])k++;if(k>best)best=k}
+  // 1. tên biểu đồ
+  const name=(low.match(/\b(line graph|bar chart|bar graph|pie charts?|tables?|diagrams?|maps?|plans?|charts?|graphs?|process|flow chart)\b/)||[])[0];
+  if(!/^the\b/.test(low)) out.push("Câu mở bài nên bắt đầu bằng <b>The + loại biểu đồ</b> (The line graph …, The table …).");
+  if(!name) out.push("Chưa gọi tên biểu đồ (line graph / bar chart / pie chart / table / diagram / map).");
+  else if(isTable&&/graph|chart/.test(name)) out.push("Đề này là <b>bảng</b>: gọi là <i>the table</i>, không dùng graph hay chart.");
+  else if(isMap&&!/map|plan|diagram/.test(name)) out.push("Đề này là <b>bản đồ</b>: dùng <i>the maps</i> hoặc <i>the plans</i>.");
+  else if(isProc&&!/diagram|process|flow/.test(name)) out.push("Đề này là <b>quy trình</b>: dùng <i>the diagram</i> hoặc <i>the process</i>.");
+  else good.push("Gọi đúng tên biểu đồ.");
+  // 2. động từ
+  if(!/\b(shows?|illustrates?|compares?|gives?|displays?|presents?|depicts?|provides?|reveals?|describes?)\b/.test(low)) out.push("Thiếu động từ chính: shows / illustrates / compares / gives information about.");
+  if(/\b(shows?|illustrates?|displays?|presents?|depicts?|describes?)\s+about\b/.test(low)) out.push("Bỏ <b>about</b>: viết <i>shows how many …</i> hoặc <i>shows information about …</i>, không viết <i>shows about</i>.");
+  // 3. chép đề
+  if(best>=6) out.push("Có "+best+" từ liền nhau giống hệt câu đề. Đổi cách nói: the number of → how many, đổi danh từ thành mệnh đề (who/which), đổi thời gian (between … and → over a … period).");
+  else good.push("Không chép nguyên câu đề.");
+  // 4. amount / number
+  if(/\bamount of (people|persons|students|visitors|households|men|women|children|cars|vehicles|tourists|workers|users|crimes|books|houses|families|countries|employees)\b/.test(low)) out.push("Danh từ đếm được (people, students, visitors…) đi với <b>the number of / how many</b>, không dùng the amount of.");
+  if(/\bhow much (people|students|visitors|households|tourists|crimes)\b/.test(low)) out.push("Dùng <b>how many</b> với danh từ đếm được.");
+  // 5. số liệu
+  const nums=(t.match(/\d(?:[\d,.]*\d)?%?/g)||[]).filter(x=>!/^(19|20)\d{2}$/.test(x)&&!new RegExp('(^|[^\\d])'+x.replace(/[.,%]/g,'\\$&')+'(?![\\d])').test(it.q));
+  if(nums.length) out.push("Câu mở bài không đưa số liệu ("+nums.slice(0,3).join(", ")+"). Số liệu để dành cho thân bài.");
+  // 6. thời gian / nơi chốn
+  const yrs=(it.q.match(/\b(19|20)\d{2}\b/g)||[]);
+  if(yrs.length&&!yrs.some(y=>t.includes(y))&&!/\b(over|during|period|years?|decades?)\b/.test(low)) out.push("Đề có mốc thời gian ("+[...new Set(yrs)].join(", ")+"): nhắc lại trong câu mở bài.");
+  else good.push("Có thời gian / nơi chốn.");
+  // 7. độ dài
+  if(sents.length>2) out.push("Mở bài Task 1 chỉ cần 1 câu, tối đa 2 câu.");
+  if(/\b(overall|in general|because|due to|the reason)\b/.test(low)) out.push("Chưa đưa tổng quan hay lý do vào mở bài: phần đó là Overview, viết ở đoạn sau.");
+  const ok=!out.length;
+  $("#mo-out").innerHTML=`<p class="pct">${ok?"Câu mở bài đạt đủ 3 phần":"Còn "+out.length+" chỗ cần sửa"}</p>`+
+    (out.length?`<ul>${out.map(x=>`<li>${x}</li>`).join("")}</ul>`:"")+(good.length?`<p class="small">Đã đúng: ${good.join(" · ")}</p>`:"")+
+    `<p class="small">Tự kiểm tra như ở buổi phụ đạo: đúng tên biểu đồ · không chép đề · people/students đi với the number of · có nơi chốn hoặc thời gian · không số liệu, không lý do.</p>`;
+  try{const P=store.get("wmx.moDone",{});P[it.d]=ok?2:Math.max(P[it.d]||0,1);store.set("wmx.moDone",P)}catch(e){}
+}
 
 /* ---------------- TASK 1 ---------------- */
 const ALL1=[]; CHARTS.forEach((c,ci)=>c.drills.forEach((d,di)=>ALL1.push(c.id+":"+di)));

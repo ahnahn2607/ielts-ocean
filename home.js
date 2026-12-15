@@ -277,9 +277,9 @@ function renderTest(){
 const DAYS=['T2','T3','T4','T5','T6','T7','CN'];
 const FEAT=[['','Không gắn link'],['#dictation','Dictation'],['#nguon-listening','Nguồn Listening'],['listening-basics.html','Listening cơ bản'],['#reading','Reading'],['#writing','Writing'],['#writing-test','Làm bài Writing'],['#speaking','Speaking'],['#cham-speaking','Chấm Speaking'],['#hoc-tu-vung','Học từ vựng'],['#tu-vung','Sổ từ vựng'],['#nguon-tu-vung','Nguồn từ vựng'],['#cong-cu','Công cụ'],['#lrT','Luật rừng (Tổng quan)']];
 const FL=Object.fromEntries(FEAT);
-const XLINK=/^(matxich\.html#(thi|de)-\d{2}\.\d{2}-(1|2|full)|https:\/\/youpass\.vn\/practice\/(reading|listening)\/\d{1,7}|https:\/\/tuhoc\.dolenglish\.vn\/luyen-thi-ielts\/[a-z0-9-]{10,160}|https:\/\/luyennoi\.com\/question-answer\/part[123])$/;
+const XLINK=/^(matxich\.html#mo-\d{2}\.\d{2}|matxich\.html#(thi|de)-\d{2}\.\d{2}-(1|2|full)|https:\/\/youpass\.vn\/practice\/(reading|listening)\/\d{1,7}|https:\/\/tuhoc\.dolenglish\.vn\/luyen-thi-ielts\/[a-z0-9-]{10,160}|https:\/\/luyennoi\.com\/question-answer\/part[123]|https:\/\/youpass\.vn\/luyen-thi\/ielts\/(reading|listening))$/;
 const okLink=a=>a===''||Object.prototype.hasOwnProperty.call(FL,a)||XLINK.test(a);
-const featName=a=>FL[a]||(/luyennoi/.test(a)?'Mở Luyện Nói':/dolenglish/.test(a)?'Làm đề full trên DOL':/youpass/.test(a)?'Làm trên YouPass':/#thi-/.test(a)?'Thi thử Writing':/matxich/.test(a)?'Writing Mắt Xích':'Mở bài');
+const featName=a=>FL[a]||(/#mo-/.test(a)?'Viết câu mở bài':/luyennoi/.test(a)?'Mở Luyện Nói':/dolenglish/.test(a)?'Làm đề full trên DOL':/youpass\.vn\/luyen-thi/.test(a)?'Tìm bài trên YouPass':/youpass/.test(a)?'Làm trên YouPass':/#thi-/.test(a)?'Thi thử Writing':/matxich/.test(a)?'Writing Mắt Xích':'Mở bài');
 const extA=a=>/^https:/.test(a)?' target="_blank" rel="noopener"':'';
 const featOpts=x=>{const L=FEAT.slice();if(x&&x.link&&!FL[x.link]&&XLINK.test(x.link))L.push([x.link,featName(x.link)]);return L};
 const TEACH=()=>(window.IOWTest&&window.IOWTest.TEACHERS)||['lethucanh2607@gmail.com'];
@@ -397,7 +397,8 @@ function parseLines(txt){
     if(!ds.length||ds.some(x=>x==null)||!c[2]){bad.push(n+1);return}
     const tm=/^\d{1,2}:\d{2}$/.test(c[1]||'')?(c[1].length===4?'0'+c[1]:c[1]):'';
     const wk=dmy2wk(c[5]);if(c[5]&&!wk){bad.push(n+1);return}
-    ds.forEach(d=>out.push(Object.assign({id:uid(),day:d,time:tm,task:c[2].slice(0,200),link,note:(c[4]||'').slice(0,200)},wk?{wk}:{})))});
+    const rg=/^(\d{1,2}):(\d{2})\s*[–-]\s*(\d{1,2}):(\d{2})/.exec(c[4]||''),dur=rg?(+rg[3]*60+ +rg[4])-(+rg[1]*60+ +rg[2]):0;
+    ds.forEach(d=>out.push(Object.assign({id:uid(),day:d,time:tm,task:c[2].slice(0,200),link,note:(c[4]||'').slice(0,200)},wk?{wk}:{},dur>0&&dur!==60?{dur}:{})))});
   return{out,bad};
 }
 function weekDots(x){
