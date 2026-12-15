@@ -225,3 +225,24 @@ html body .wde-l .wa{display:inline-flex;gap:10px;align-items:center}
 html body .wde-l .btn.sm{min-height:30px;height:30px;padding:0 12px;font-size:12px}
 html body .wde-l .wq{grid-column:3/-1;margin:2px 0 0;font:400 14px/1.55 var(--f-serif);color:var(--chu);user-select:text}
 @media (max-width:650px){html body .wde-l .wq{grid-column:1/-1}html body .wde-l .wa{grid-column:1/-1}}
+
+/* bản đồ màn từ vựng + hình minh hoạ */
+.vmap-h{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin:0 0 14px}
+.vmap{list-style:none;margin:0;padding:0 0 0 6px;display:grid;gap:22px;position:relative}
+.vmap::before{content:"";position:absolute;left:34px;top:30px;bottom:30px;border-left:4px dotted #D9C6D3}
+.vnode{display:flex;gap:16px;align-items:flex-start;position:relative}
+.vnode:nth-child(4n+2),.vnode:nth-child(4n+3){padding-left:clamp(0px,8vw,80px)}
+.vdot{flex:0 0 60px;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:20px;line-height:1;color:#FFFBF6;border:0;position:relative;z-index:1;cursor:pointer;
+ background:conic-gradient(#9DB04A calc(var(--p,0)*1%),#5A2348 0);box-shadow:0 0 0 5px #FFFBF6,0 6px 0 #3A1530;transition:transform .16s cubic-bezier(.23,1,.32,1)}
+.vdot:active{transform:translateY(3px) scale(.97);box-shadow:0 0 0 5px #FFFBF6,0 3px 0 #3A1530}
+.vnode.done .vdot{background:#66752A;box-shadow:0 0 0 5px #FFFBF6,0 6px 0 #3B4210}
+.vnode.locked .vdot,.vnode.soon .vdot{background:#E6DAE2;color:#6E5C66;box-shadow:0 0 0 5px #FFFBF6;cursor:default;font-size:22px}
+.vnode.soon{opacity:.6}
+.vnode.cur .vdot{animation:vpulse 1.8s ease-in-out infinite}
+@keyframes vpulse{0%,100%{box-shadow:0 0 0 5px #FFFBF6,0 6px 0 #3A1530,0 0 0 5px rgba(157,176,74,.0)}50%{box-shadow:0 0 0 5px #FFFBF6,0 6px 0 #3A1530,0 0 0 14px rgba(157,176,74,.35)}}
+.vcap{display:grid;gap:3px;padding:10px 14px;border-radius:16px;background:var(--m-card,#FFFBF6);border:1px solid var(--m-line,#E6DAE2);min-width:0;flex:1;max-width:460px}
+.vnode.cur .vcap{border-color:#9DB04A;box-shadow:0 0 0 3px rgba(157,176,74,.2)}
+.vcap b{font-size:16px}.vstars{color:#C9971A;font-size:18px;letter-spacing:2px}.vstars i{color:#E6DAE2;font-style:normal}
+.vcap .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+@media (prefers-reduced-motion:reduce){.vnode.cur .vdot{animation:none}}
+.vimg{margin:10px 0 0;display:grid;gap:4px;justify-items:start}.vimg img{max-width:min(320px,100%);max-height:220px;border-radius:12px;object-fit:cover;background:#F1E1F0}.vimg .small{opacity:.75}

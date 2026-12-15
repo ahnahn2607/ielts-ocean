@@ -345,6 +345,7 @@ function tickAsg(k,on){
 }
 function commitAsg(k,val){
   const f=F(),m=mail();if(!f||!m||!ASG.doc)return;
+  if(val&&!(ASG.doc.done||{})[k]&&window.MossyGame)MossyGame.award(10,'xong bài');
   ASG.doc.done=ASG.doc.done||{};const was=ASG.doc.done[k];ASG.doc.done[k]=val;
   if(val&&!was){const p=P(),d=p.days=p.days||{},key=dkey(new Date());d[key]=d[key]||{};d[key].s=(d[key].s||0)+1;put(p)}
   f.updateDoc(f.doc(f.db,'assignments',m),{['done.'+k]:val}).catch(e=>{console.warn(e);ASG.doc.done[k]=was;alert('Chưa lưu được. Kiểm tra mạng rồi thử lại.');reAsg()});

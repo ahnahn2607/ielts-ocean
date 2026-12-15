@@ -265,6 +265,7 @@ function practice(msg,autoplay){
       res.innerHTML=`<div class="res">${h.html}</div><p class="small">Còn sai hoặc thiếu chỗ (đúng ${g.pct}%). Dấu ＿ là chỗ bạn còn thiếu từ, chữ gạch ngang là từ gõ sai hoặc thừa. Web đọc lại câu một lần: bạn sửa trong ô rồi Enter để chấm lần hai.</p>`;
       setTimeout(()=>{play(1);inp.focus()},350);return}
     res.innerHTML=`<div class="res">${g.html}</div><p class="small">${first?'Đúng hết ngay lần đầu.':'Lần hai: đúng '+g.pct+'%.'} Chữ gạch sóng là phần bạn thiếu, chữ gạch ngang là phần gõ thừa hoặc sai. Bấm vào một từ để xem nghĩa.</p>`;
+    if(g.pct===100&&cur.res[i]!==100&&window.MossyGame)MossyGame.award(first?3:2,'dictation');
     cur.res[i]=g.pct;persist();checked=true;unlock()};
   const go=d=>{try{speechSynthesis.cancel()}catch(e){}busy=false;cur.pos=Math.max(0,Math.min(s.length-1,i+d));persist();practice(null,true)};
   inp.onkeydown=e=>{if(e.key==='Tab'){e.preventDefault();play();return}if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();checked&&i<s.length-1?go(1):check()}};

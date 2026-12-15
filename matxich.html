@@ -1276,7 +1276,7 @@ function checkMo(it,text){
   $("#mo-out").innerHTML=`<p class="pct">${ok?"Câu mở bài đạt đủ 3 phần":"Còn "+out.length+" chỗ cần sửa"}</p>`+
     (out.length?`<ul>${out.map(x=>`<li>${x}</li>`).join("")}</ul>`:"")+(good.length?`<p class="small">Đã đúng: ${good.join(" · ")}</p>`:"")+
     `<p class="small">Tự kiểm tra như ở buổi phụ đạo: đúng tên biểu đồ · không chép đề · people/students đi với the number of · có nơi chốn hoặc thời gian · không số liệu, không lý do.</p>`;
-  try{const P=store.get("wmx.moDone",{});P[it.d]=ok?2:Math.max(P[it.d]||0,1);store.set("wmx.moDone",P)}catch(e){}
+  try{const P=store.get("wmx.moDone",{});if(ok&&P[it.d]!==2){const q=store.get("mossy.game.pending",[]);q.push([5,"câu mở bài"]);store.set("mossy.game.pending",q)}P[it.d]=ok?2:Math.max(P[it.d]||0,1);store.set("wmx.moDone",P)}catch(e){}
 }
 
 /* ---------------- TASK 1 ---------------- */
