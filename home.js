@@ -59,6 +59,8 @@ function css(){
 .pf .chip:hover{border-color:var(--glow);color:var(--ink)}
 .pf p{margin:0 0 8px}
 .asg{display:grid;gap:10px}
+.asg-pg{height:10px;border-radius:99px;background:rgba(90,35,72,.12);overflow:hidden}
+.asg-pg i{display:block;height:100%;border-radius:99px;background:#66752A;transition:width .3s}
 .asg h3{margin:0;font-size:15px}
 .todo li.dn{opacity:.6}
 .todo li.dn b{text-decoration:line-through}
@@ -196,8 +198,8 @@ function renderToday(){
   const msg=k.today?'Hôm nay: '+bits.join(' · '):k.cur?'Học một chút hôm nay để giữ chuỗi '+k.cur+' ngày.':'Làm một việc bất kỳ bên dưới để bắt đầu chuỗi ngày học.';
   b.innerHTML=asgHTML()+`<div class="sbox"><div><b style="font-size:15px">${esc(msg)}</b><div class="strk" style="margin-top:8px" aria-label="14 ngày gần nhất">${strip.join('')}</div></div>
     <button class="btn" type="button" data-off style="height:38px">${td.x?'Bỏ đánh dấu học ngoài web':'Hôm nay tôi học ngoài web'}</button></div>
-  <ul class="todo plan">${L.map((x,i)=>`<li data-i="${i}"><span class="min">${x.m} phút</span><span class="skl">${SKL[x.a]||'Hôm nay'}</span><div><b>${esc(x.t)}</b><p>${esc(x.d)}</p></div><a href="${x.a}"${x.a==='#lrT'?' data-jump':''}>${x.l}</a></li>`).join('')}</ul>
-    ${noPref?'<p class="small" style="margin:0">Chọn sở thích học ở tab bên cạnh để gợi ý hợp gu hơn.</p>':''}`;
+  ${hasAsg()?'':`<ul class="todo plan">${L.map((x,i)=>`<li data-i="${i}"><span class="min">${x.m} phút</span><span class="skl">${SKL[x.a]||'Hôm nay'}</span><div><b>${esc(x.t)}</b><p>${esc(x.d)}</p></div><a href="${x.a}"${x.a==='#lrT'?' data-jump':''}>${x.l}</a></li>`).join('')}</ul>
+    ${noPref?'<p class="small" style="margin:0">Chọn sở thích học ở tab bên cạnh để gợi ý hợp gu hơn.</p>':''}`}`;
   b.onchange=e=>{const c=e.target.closest('[data-ak]');if(c)tickAsg(c.dataset.ak,c.checked)};
   b.onclick=e=>{if(e.target.closest('[data-golich]')){tab='lich';render(el,io);return}
     if(e.target.closest('[data-off]')){const p=P(),d=p.days=p.days||{},key=dkey(new Date());d[key]=d[key]||{};d[key].x=d[key].x?0:1;put(p);render(el,io);return}
@@ -308,7 +310,9 @@ function asgHTML(){
   const t=new Date(),w=wd(t),L=sortIt(D.items.filter(x=>x.day===w&&inWk(x,t)));
   const mon=new Date(t);mon.setDate(t.getDate()-w);
   const done=L.filter(x=>(D.done||{})[akey(t,x.id)]).length;
-  return `<div class="asg"><h3>Bài cô giao hôm nay${L.length?` · ${done}/${L.length} xong`:''}</h3>
+  const pct=L.length?Math.round(done/L.length*100):0;
+  return `<div class="asg"><h3>Bài cần làm hôm nay${L.length?` · ${done}/${L.length} xong`:''}</h3>
+    ${L.length?`<div class="asg-pg" role="progressbar" aria-valuemin="0" aria-valuemax="${L.length}" aria-valuenow="${done}" aria-label="Tiến độ hôm nay"><i style="width:${pct}%"></i></div><p class="small" style="margin:0">${done===L.length?'Xong hết bài hôm nay.':`Còn ${L.length-done} bài. Tick ô bên trái khi làm xong.`}</p>`:''}
     ${L.length?`<ul class="todo">${L.map(x=>itemLi(x,t,false)).join('')}</ul>`:'<p class="small" style="margin:0">Hôm nay cô không giao bài. Nghỉ ngơi hoặc làm gợi ý bên dưới nhé.</p>'}
     <div class="gb-row"><button class="btn" type="button" data-golich style="height:36px">Mở lịch học (${D.items.length} bài mỗi tuần)</button><span class="small">Xem theo ngày, tuần, tháng, tick bài các ngày trước và thêm vào Google Calendar.</span></div></div>`;
 }

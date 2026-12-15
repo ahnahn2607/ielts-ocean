@@ -196,6 +196,9 @@ function css(){
 .mc-f input.big{height:auto;border:0;border-bottom:2px solid #E6DAE2;border-radius:0;font:400 21px var(--f-head,'Lexend',sans-serif);padding:4px 2px}
 .mc-f input.big:focus{outline:0;border-bottom-color:#5A2348}
 .mc-f input:focus-visible,.mc-f select:focus-visible{outline:2px solid #5A2348;outline-offset:1px}
+.mc-f .lk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+.mc-f .lk button{height:38px;padding:0 14px;border-radius:10px;border:1px solid #E6DAE2;background:#F1E1F0;color:#5A2348;font-weight:600}
+.mc-f .lk button:hover{background:#E9D2E8}
 .mc-f .r{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .mc-f label{display:grid;gap:3px;font-size:12px;color:#6E5C66}
 .mc-f .act{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
@@ -438,7 +441,7 @@ function openEdit(S,x0,dateKey,pt,anchor){
         <label>Lặp lại<select name="wk"><option value="">Hằng tuần</option><option value="${dk(monOf(d))}"${x.wk?' selected':''}>Chỉ tuần ${monOf(d).getDate()}/${monOf(d).getMonth()+1}</option></select></label>
         <label>Thời lượng<select name="dur">${DURS.map(m=>`<option value="${m}"${durOf(x)===m?' selected':''}>${durTxt(m)}</option>`).join('')}</select></label>
       </div>
-      <label>Mở chức năng<select name="link">${feats.map(([v,n])=>`<option value="${esc(v)}"${(x.link||'')===v?' selected':''}>${esc(n)}</option>`).join('')}</select></label>
+      <label>Mở chức năng<span class="lk"><select name="link">${feats.map(([v,n])=>`<option value="${esc(v)}"${(x.link||'')===v?' selected':''}>${esc(n)}</option>`).join('')}</select><button type="button" data-golink aria-label="Mở chức năng này">Mở ↗</button></span></label>
       <label>Ghi chú cho học sinh<input name="note" value="${esc(x.note||'')}" maxlength="200" placeholder="VD: nghe 2 lần rồi mới chép"></label>
       <p class="st">${x._new?'Để trống giờ thì bài nằm ở dòng Cả ngày.':`${DOWL[wd(d)]} ${d.getDate()}/${d.getMonth()+1}: ${fut?'chưa tới ngày.':dn?'em đã tick xong.':'em chưa tick.'}`}</p>
       <div class="act">${x._new?'':'<button type="button" class="del" data-del>Xoá bài</button>'}<button type="button" data-close>Huỷ</button><button type="submit" class="pri">Lưu</button></div>
@@ -446,6 +449,7 @@ function openEdit(S,x0,dateKey,pt,anchor){
   const pop=h.firstChild,f=pop.querySelector('form');place(pop,anchor,pt);
   f.task.focus({preventScroll:true});
   pop.onclick=e=>{if(e.target.closest('[data-close]'))closePop();
+    else if(e.target.closest('[data-golink]')){const v=f.link.value;if(!v)return;if(/^https?:/.test(v))window.open(v,'_blank','noopener');else{closePop();location.href=v}}
     else if(e.target.closest('[data-del]')){closePop();S.pop=null;o.onChange&&o.onChange({type:'del',id:x.id})}};
   f.onsubmit=e=>{e.preventDefault();const task=f.task.value.trim();if(!task){f.task.focus();f.task.placeholder='Cần đặt tên bài';return}
     const it={id:x.id,day:+f.day.value,time:f.time.value||'',dur:+f.dur.value||60,task:task.slice(0,200),link:f.link.value,note:f.note.value.trim().slice(0,200)};if(f.wk.value)it.wk=f.wk.value;else it.wk='';
