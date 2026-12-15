@@ -940,7 +940,7 @@ function tidy(t){
      .replace(/\b(\w+)(?:\s*,?\s+\1\b)+/gi,(m,w)=>/^(had|that|very|really|so|no|bye|ha|go)$/i.test(w)?m:w)
      .replace(/(^|[\s"(])i(?=[\s,.!?'’])/g,'$1I')
      .replace(/\s+([,.!?;:])/g,'$1').replace(/([,;:])(?:\s*[,;:])+/g,'$1').replace(/^[\s,.;:!?—–-]+/,'').replace(/\s+/g,' ').trim();
-  return t?t.charAt(0).toUpperCase()+t.slice(1):t;
+  return t;
 }
 function wc(t){return t.split(/\s+/).filter(Boolean).length}
 function parseTranscript(raw){
@@ -966,37 +966,45 @@ function parseTranscript(raw){
   list=list.filter((c,i)=>i===0||c.t!==list[i-1].t);
   list.forEach((c,i)=>{const nx=list[i+1];if(!c.e||c.e<=c.s){const est=c.s+Math.max(5,wc(c.t)*0.6);c.e=nx?Math.min(nx.s,est):est}if(nx&&c.e>nx.s+0.5)c.e=nx.s});
   if(!list.length)return[];
-  const punct=list.filter(c=>/[.?!]/.test(c.t)).length/list.length;
-  const out=punct>=0.3?bySentence(list):byCue(list);
-  return out.map(c=>({s:Math.round(c.s*100)/100,e:Math.round(c.e*100)/100,t:c.t}));
+  return resegment(list);
 }
-function byCue(list){
-  const out=[];
-  for(const c of list){
-    const p=out[out.length-1];
-    if(p&&((p.e-p.s)<2.5||wc(p.t)<4)&&(c.e-p.s)<=9){p.t+=' '+c.t;p.e=c.e}
-    else out.push({s:c.s,e:c.e,t:c.t});
-  }
-  return out;
-}
-function bySentence(list){
+/* Chia lại thành câu vừa tầm để chép chính tả: ưu tiên 6–14 từ, tối đa khoảng 20 từ.
+   Mỗi chỗ cắt được chấm điểm: hết câu (. ? !) tốt nhất, rồi ; : , chỗ ngắt hơi giữa hai dòng phụ đề,
+   và trước liên từ (and, but, because…). Quy hoạch động chọn cách cắt có tổng điểm phạt nhỏ nhất. */
+function resegment(list,fixCaps){
   const words=[];
-  for(const c of list){
-    const ws=c.t.split(/\s+/).filter(Boolean),d=(c.e-c.s)/ws.length;
-    ws.forEach((w,i)=>words.push({w,s:c.s+d*i,e:c.s+d*(i+1)}));
+  list.forEach((c,ci)=>{
+    const ws=c.t.split(/\s+/).filter(Boolean);if(!ws.length)return;
+    const tot=ws.reduce((a,w)=>a+w.length+1,0),dur=Math.max(0.3,c.e-c.s);let acc=0;
+    const nx=list[ci+1],gap=nx?nx.s-c.e:9;
+    ws.forEach((w,i)=>{const a0=acc/tot;acc+=w.length+1;words.push({w,s:c.s+dur*a0,e:c.s+dur*acc/tot,cueStart:i===0,cueEnd:i===ws.length-1,gap:i===ws.length-1?gap:0})});
+  });
+  /* bài cũ: chữ đầu mỗi dòng phụ đề từng bị viết hoa, hạ xuống nếu đang giữa câu */
+  if(fixCaps)words.forEach((x,i)=>{const p=words[i-1];if(!x.cueStart||!p||/[.?!…]["”'’)]*$/.test(p.w))return;
+    if(/^I(['’](m|ll|ve|d))?\b/.test(x.w)||/^[A-Z]{2,}/.test(x.w)||/^[A-Z][a-z]+[A-Z]/.test(x.w))return;x.w=x.w.charAt(0).toLowerCase()+x.w.slice(1)});
+  const n=words.length;if(!n)return[];
+  const abbr=/^(mr|mrs|ms|dr|st|vs|etc|e\.g|i\.e|u\.s|a\.m|p\.m|jr|sr)\.$/i;
+  const CONJ=/^(and|but|because|so|or|which|who|when|while|although|though|if|then|that's|where|until|unless|since)$/i;
+  /* điểm thưởng khi cắt NGAY SAU từ i */
+  const bonus=words.map((x,i)=>{
+    const w=x.w,nxt=words[i+1];let b=0;
+    if(/[.?!…]["”'’)\]]*$/.test(w)&&(!abbr.test(w)||(/^(jr|sr|etc)\.$/i.test(w)&&nxt&&/^[A-Z]/.test(nxt.w))))b=Math.max(b,5);
+    else if(/[;:]["”'’)]*$/.test(w)||/[—–-]$/.test(w))b=Math.max(b,3);
+    else if(/,["”'’)]*$/.test(w))b=Math.max(b,2);
+    if(x.cueEnd)b=Math.max(b,x.gap>=0.6?2.5:0.6);
+    if(nxt&&CONJ.test(nxt.w.replace(/[^\w']/g,'')))b=Math.max(b,b>=2?b+0.5:1.2);
+    return b});
+  const pen=len=>len<3?14:len<5?6:len<6?2:len<=14?0:len<=18?(len-14)*1.2:len<=24?4.8+(len-18)*2.2:18+(len-24)*4;
+  const MAX=32,cost=new Array(n+1).fill(Infinity),from=new Array(n+1).fill(0);cost[0]=0;
+  for(let j=1;j<=n;j++){
+    const cut=j===n?6:bonus[j-1];
+    for(let i=Math.max(0,j-MAX);i<j;i++){if(cost[i]===Infinity)continue;
+      const c=cost[i]+pen(j-i)+(j===n?0:(cut>0?-cut:3));
+      if(c<cost[j]){cost[j]=c;from[j]=i}}
   }
-  const abbr=/^(mr|mrs|ms|dr|st|vs|etc|e\.g|i\.e|u\.s|a\.m|p\.m)\.$/i;
-  const out=[];let cur=[];
-  const flush=()=>{if(!cur.length)return;out.push({s:cur[0].s,e:cur[cur.length-1].e,t:cur.map(x=>x.w).join(' ')});cur=[]};
-  for(const x of words){
-    if(cur.length>=20&&/^(and|but|because|cuz|so|then|or|which|when)$/i.test(x.w))flush();
-    cur.push(x);
-    const end=/[.?!…]["”'’)\]]*$/.test(x.w)&&!abbr.test(x.w);
-    if((end&&cur.length>=3)||(cur.length>=22&&/[,;:]["”'’)]*$/.test(x.w))||cur.length>=32)flush();
-  }
-  flush();
-  for(let i=out.length-1;i>0;i--){if(wc(out[i].t)<3&&out[i].s-out[i-1].e<1.5){out[i-1].t+=' '+out[i].t;out[i-1].e=out[i].e;out.splice(i,1)}}
-  return out;
+  const cuts=[];for(let j=n;j>0;j=from[j])cuts.unshift([from[j],j]);
+  return cuts.map(([i,j])=>{let t=words.slice(i,j).map(x=>x.w).join(' ');const p=words[i-1];if(!p||/[.?!…]["”'’)]*$/.test(p.w))t=t.replace(/^(["“'‘(]*)(\p{Ll})/u,(m,q,c)=>q+c.toUpperCase());return{s:words[i].s,e:words[j-1].e,t}})
+    .map(c=>({s:Math.round(c.s*100)/100,e:Math.round(c.e*100)/100,t:c.t}));
 }
 const nz=w=>w.toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
 const SPLIT=/[\s\-–—\/]+/;
@@ -1113,7 +1121,7 @@ async function bakedSegs(id){
   try{const r=await fetch('dict/'+id+'.vtt',{cache:'no-cache'});if(!r.ok)return null;const segs=parseTranscript(await r.text());return segs.length?segs:null}catch(e){return null}
 }
 function makeLesson(id,title,segs){
-  const l={id:'d'+Date.now(),videoId:id,title:title||'Video '+id,autoTitle:!title,segs,pos:0,scores:{},created:Date.now()};
+  const l={id:'d'+Date.now(),videoId:id,title:title||'Video '+id,autoTitle:!title,segs,pos:0,scores:{},seg2:1,created:Date.now()};
   lessons.unshift(l);save();
   try{if(JSON.stringify({items,lessons}).length>850000)toast('Dữ liệu sắp đầy, nên xóa bớt bài cũ')}catch(e){}
   openLesson(l.id);
@@ -1183,6 +1191,12 @@ $('dBack').onclick=showLib;
 
 async function openLesson(id){
   cur=lessons.find(l=>l.id===id);if(!cur)return;
+  if(!cur.seg2&&cur.segs&&cur.segs.length){
+    const old=cur.segs,ns=resegment(old.map(x=>({s:x.s,e:x.e,t:x.t})),true);
+    if(ns.length){const near=t=>{let k=0;ns.forEach((x,i)=>{if(x.s<=t+0.3)k=i});return k};
+      const sc={};Object.entries(cur.scores||{}).forEach(([i,v])=>{const o=old[+i];if(o)sc[near(o.s)]=v});
+      const po=old[Math.min(cur.pos||0,old.length-1)];cur.pos=po?near(po.s):0;cur.segs=ns;cur.scores=sc}
+    cur.seg2=1;save()}
   $('dLib').hidden=true;$('dPractice').hidden=false;$('dLessonTitle').textContent=cur.title;
   $('dInErr').textContent='';
   goSeg(Math.min(cur.pos||0,cur.segs.length-1),false);
