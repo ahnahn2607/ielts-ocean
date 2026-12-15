@@ -13,28 +13,35 @@ const saveLessons=a=>ls.set(KL,JSON.stringify(a));
 /* ---- chia câu ---- */
 const ABBR=/\b(Mr|Mrs|Ms|Dr|Prof|St|Mt|vs|etc|e\.g|i\.e|U\.S|U\.K|No|approx)\.$/i;
 function split(text){
-  const t=String(text||'').replace(/\r/g,'').replace(/[ \t]+/g,' ').replace(/\n{2,}/g,'\n').trim();
+  const t=String(text||'').replace(/(\w)([—–])(?=\w)/g,'$1$2 ').replace(/\r/g,'').replace(/[ \t]+/g,' ').replace(/\n{2,}/g,'\n').trim();
   const out=[];
   t.split('\n').forEach(par=>{
     let buf='';
     par.split(/(?<=[.!?…]["”’)]?)\s+(?=["“‘(]?[A-Z0-9])/).forEach(p=>{buf=buf?buf+' '+p:p;if(!ABBR.test(buf.trim()))(out.push(buf.trim()),buf='')});
     if(buf.trim())out.push(buf.trim());
   });
-  // câu quá dài thì tách ở dấu phẩy gần giữa câu cho vừa sức chép
+  // câu dài thì chia nhỏ: ưu tiên dấu — ; : , và trước liên từ, mỗi đoạn khoảng 5–12 từ
   const res=[];
-  out.forEach(s=>{
-    const w=s.split(/\s+/);
-    if(w.length<=24){res.push(s);return}
-    const parts=s.split(/(?<=[,;:])\s+/);let cur='';
-    parts.forEach(p=>{if(cur&&(cur+' '+p).split(/\s+/).length>18){res.push(cur);cur=p}else cur=cur?cur+' '+p:p});
-    if(cur)res.push(cur);
-  });
+  out.forEach(x=>{const w=x.split(/\s+/);if(w.length<=13){res.push(x);return}shorten(w).forEach(p=>res.push(p))});
   return res.filter(s=>/[A-Za-z]/.test(s));
+}
+
+const CONJ=/^(and|but|because|so|or|which|who|when|while|although|though|if|then|where|until|unless|since|as|before|after)$/i;
+function shorten(w){
+  const n=w.length,bonus=w.map((x,i)=>{let b=0;if(/[—–]$|[;:]["”’)]*$/.test(x))b=3;else if(/,["”’)]*$/.test(x))b=2.2;else if(/[—–]/.test(x))b=2.5;
+    const nx=w[i+1];if(nx&&CONJ.test(nx.replace(/[^\w']/g,'')))b=Math.max(b,b>=2?b+.5:1.3);return b});
+  const pen=l=>l<3?14:l<5?5:l<=12?0:l<=15?(l-12)*1.5:4.5+(l-15)*3;
+  const cost=new Array(n+1).fill(Infinity),from=new Array(n+1).fill(0);cost[0]=0;
+  for(let j=1;j<=n;j++)for(let i=Math.max(0,j-24);i<j;i++){if(cost[i]===Infinity)continue;const c=cost[i]+pen(j-i)+(j===n?0:(bonus[j-1]>0?-bonus[j-1]:3));if(c<cost[j]){cost[j]=c;from[j]=i}}
+  const cuts=[];for(let j=n;j>0;j=from[j])cuts.unshift(w.slice(from[j],j).join(' '));
+  /* tách dấu gạch dài dính liền hai từ (lad—he) */
+  return cuts;
 }
 
 /* ---- chấm: so khớp theo từ (LCS) ---- */
 const norm=w=>w.toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z0-9'%£$€]/g,'');
 function grade(target,typed){
+  typed=expandAbbr(typed);
   const T=target.split(/\s+/).filter(Boolean),U=typed.split(/\s+/).filter(Boolean);
   const a=T.map(norm),b=U.map(norm),n=a.length,m=b.length;
   const dp=Array.from({length:n+1},()=>new Array(m+1).fill(0));
@@ -43,12 +50,35 @@ function grade(target,typed){
   while(i<n||j<m){
     if(i<n&&!a[i]){html.push(esc(T[i]));i++;continue}
     if(j<m&&!b[j]){j++;continue}
-    if(i<n&&j<m&&a[i]===b[j]){html.push(`<span class="el-ok">${esc(T[i])}</span>`);ok++;i++;j++}
+    if(i<n&&j<m&&a[i]===b[j]){html.push(`<span class="el-ok" data-w="${esc(T[i])}">${esc(T[i])}</span>`);ok++;i++;j++}
     else if(j<m&&(i>=n||dp[i][j+1]>=dp[i+1][j])){html.push(`<s class="el-x">${esc(U[j])}</s>`);j++}
-    else{html.push(`<span class="el-miss">${esc(T[i])}</span>`);i++}
+    else{html.push(`<span class="el-miss" data-w="${esc(T[i])}">${esc(T[i])}</span>`);i++}
   }
   const total=a.filter(Boolean).length||1;
   return{html:html.join(' '),pct:Math.round(ok/total*100)};
+}
+
+/* ---- viết tắt tên nhân vật: HCS = He Chu San ---- */
+const KA='mossy-el-abbr';
+const getAbbr=()=>{try{return JSON.parse(ls.get(KA)||'{}')||{}}catch(e){return{}}};
+const setAbbr=o=>ls.set(KA,JSON.stringify(o));
+function expandAbbr(t){const A=getAbbr();return t.replace(/[A-Za-z]+(?:['’]s)?/g,m=>{const pos=/['’]s$/.test(m),k=(pos?m.slice(0,-2):m).toUpperCase(),v=A[k];return v&&k.length>=2?v+(pos?m.slice(-2):''):m})}
+/* đoán tên nhân vật: cụm 2–3 chữ viết hoa lặp lại nhiều lần trong chương */
+function guessNames(text){
+  const c={};(text.match(/\b[A-Z][a-z]+(?:\s[A-Z][a-z]+){1,2}\b/g)||[]).forEach(n=>{if(!/^(The|A|An|But|And|He|She|It|They|This|That|When|What|Brother|Sister|Mr|Mrs|Miss)\s/.test(n)||/^He\s[A-Z][a-z]+\s[A-Z]/.test(n))c[n]=(c[n]||0)+1});
+  return Object.entries(c).filter(([n,k])=>k>=3).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([n])=>n);
+}
+function autoAbbr(text){const A=getAbbr(),have=new Set(Object.values(A));let ch=0;
+  guessNames(text).forEach(n=>{const k=n.split(/\s+/).map(x=>x[0]).join('').toUpperCase();if(!have.has(n)&&!A[k]&&k.length>=2){A[k]=n;have.add(n);ch++}});if(ch)setAbbr(A)}
+
+/* ---- tra nghĩa khi bấm vào từ trong đáp án ---- */
+const MEAN={};
+async function lookup(w){
+  const k=w.toLowerCase().replace(/[^a-z'-]/g,'').replace(/'s$/,'');if(!k)return null;if(MEAN[k])return MEAN[k];
+  const [vi,en]=await Promise.all([
+    fetch('https://api.mymemory.translated.net/get?langpair=en|vi&q='+encodeURIComponent(k)).then(r=>r.json()).then(j=>(j.responseData&&j.responseData.translatedText)||'').catch(()=>''),
+    fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(k)).then(r=>r.ok?r.json():[]).then(j=>{const m=(j[0]&&j[0].meanings)||[];return{ph:(j[0]&&(j[0].phonetic||((j[0].phonetics||[]).find(x=>x.text)||{}).text))||'',defs:m.slice(0,2).map(x=>({pos:x.partOfSpeech,d:(x.definitions[0]||{}).definition||''}))}}).catch(()=>({ph:'',defs:[]}))]);
+  return MEAN[k]={k,vi:vi&&vi.toLowerCase()!==k?vi:'',ph:en.ph,defs:en.defs};
 }
 
 /* ---- kho sách trong IndexedDB ---- */
@@ -113,7 +143,7 @@ const CSS=`.el{margin:0 0 18px}.el h2{margin:0 0 4px}.el .row{display:flex;gap:8
 .el input,.el select,.el textarea{border:1px solid var(--vien,#E6DAE2);border-radius:12px;background:#fff;color:inherit;padding:8px 10px;font:inherit;font-size:15px;min-width:0}
 .el textarea{width:100%;box-sizing:border-box}.el .grow{flex:1 1 220px}.el .small{font-size:13px;opacity:.8}
 .el .sent{font-size:13px;opacity:.75;margin:10px 0 4px}.el .res{margin:10px 0;padding:12px;border-radius:12px;background:#fff;line-height:1.7;font-size:16px}
-.el-ok{color:#3B4210}.el-miss{color:#9B3474;text-decoration:underline;text-decoration-style:wavy;font-weight:600}.el-x{color:#9B3474;opacity:.7}
+.el-ok{color:#3B4210}.el .res [data-w]{cursor:pointer;border-radius:4px}.el .res [data-w]:hover{background:#F1E1F0}.el .mean{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#F7F9E6;border:1px solid #DDE7B4;display:grid;gap:3px}.el-miss{color:#9B3474;text-decoration:underline;text-decoration-style:wavy;font-weight:600}.el-x{color:#9B3474;opacity:.7}
 .el .list{display:grid;gap:6px;margin-top:8px}.el .list button.it{text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--vien,#E6DAE2);background:#fff;cursor:pointer;font:inherit}
 .el .bkc{display:flex;gap:14px;padding:12px;border:1px solid var(--vien,#E6DAE2);border-radius:14px;background:#fff;margin-top:8px}.el .bkc img,.el .nocov{width:92px;height:128px;object-fit:cover;border-radius:10px;flex:none}.el .nocov{display:flex;align-items:center;justify-content:center;background:#F1E1F0;color:#5A2348;font-size:13px}.el .bki{display:grid;gap:2px;align-content:start;flex:1;min-width:0}.el .bki select{max-width:100%}
 .el .bar{height:6px;border-radius:6px;background:#F1E1F0;overflow:hidden}.el .bar i{display:block;height:100%;background:#66752A}`;
@@ -182,6 +212,8 @@ async function openChapter(bid,ci){
   bk.ch=ci;bput(bk);
   const id=bid+'_'+ci,sents=split(bk.chapters[ci].p.join('\n'));
   let L=lessons(),l=L.find(x=>x.id===id);
+  autoAbbr(bk.chapters[ci].p.join(' '));
+  if(l&&l.n!==sents.length){const r=(l.pos||0)/(l.n||1);l.pos=Math.min(sents.length-1,Math.round(r*sents.length));l.res={};l.n=sents.length;saveLessons(L)}
   if(!l){l={id,book:bid,ch:ci,title:bk.title.replace(/^CD\s*[–-]\s*/,'')+' · '+bk.chapters[ci].t,n:sents.length,pos:0,res:{},created:Date.now()};L.unshift(l);saveLessons(L)}
   cur=Object.assign({},l,{sents,last:ci>=bk.chapters.length-1});practice();
 }
@@ -197,7 +229,11 @@ function practice(msg){
    <p class="sent">Câu ${i+1}/${s.length}${cur.res[i]!=null?` · lần trước ${cur.res[i]}%`:''}</p>
    <div class="row"><button class="btn pri" type="button" data-a="play">▶ Nghe</button><button class="btn" type="button" data-a="slow">Nghe chậm 0.75×</button><span class="small">Tab: nghe lại · Enter: chấm · Enter lần nữa: câu tiếp</span></div>
    <textarea id="elIn" style="height:90px" placeholder="Gõ lại câu vừa nghe" autocomplete="off" spellcheck="false"></textarea>
-   <div id="elRes"></div>
+   <div id="elRes"></div><div id="elMean"></div>
+   <details class="abbr"><summary class="small" style="cursor:pointer">Viết tắt tên nhân vật (${Object.keys(getAbbr()).length})</summary>
+    <p class="small">Mỗi dòng một tên, dạng <b>HCS = He Chu San</b>. Gõ chữ tắt trong câu trả lời, web tự hiểu là tên đầy đủ.</p>
+    <textarea id="elAbbr" style="height:90px">${esc(Object.entries(getAbbr()).map(([k,v])=>k+' = '+v).join('\n'))}</textarea>
+    <div class="row"><button class="btn" type="button" data-a="abbr">Lưu viết tắt</button></div></details>
    <div class="row"><button class="btn" type="button" data-a="prev"${i?'':' disabled'}>← Câu trước</button><button class="btn" type="button" data-a="check">Chấm</button><button class="btn" type="button" data-a="show">Xem đáp án</button>${i<s.length-1?'<button class="btn" type="button" data-a="next">Câu sau →</button>':cur.book&&!cur.last?'<button class="btn pri" type="button" data-a="nextch">Chương tiếp →</button>':''}<button class="btn" type="button" data-a="del" style="margin-left:auto">Xoá bài</button></div>
    ${msg?`<p class="small" style="color:#9B3474">${esc(msg)}</p>`:''}
   </div>`;
@@ -205,13 +241,18 @@ function practice(msg){
   const play=async rate=>{if(busy)return;busy=true;const pb=box.querySelector('[data-a="play"]');pb&&src()==='el'&&(pb.textContent='Đang tải…');
     try{await speakFree(s[i],rate||1)}
     catch(er){practice(er.message)}finally{busy=false;const p2=box.querySelector('[data-a="play"]');p2&&(p2.textContent='▶ Nghe')}};
-  const check=()=>{const g=grade(s[i],inp.value);res.innerHTML=`<div class="res">${g.html}</div><p class="small">Đúng ${g.pct}%. Chữ gạch sóng là phần bạn thiếu, chữ gạch ngang là phần gõ thừa hoặc sai.</p>`;cur.res[i]=g.pct;persist();checked=true};
+  const check=()=>{const g=grade(s[i],inp.value);res.innerHTML=`<div class="res">${g.html}</div><p class="small">Đúng ${g.pct}%. Chữ gạch sóng là phần bạn thiếu, chữ gạch ngang là phần gõ thừa hoặc sai. Bấm vào một từ để xem nghĩa.</p>`;cur.res[i]=g.pct;persist();checked=true};
   const go=d=>{cur.pos=Math.max(0,Math.min(s.length-1,i+d));persist();practice();setTimeout(()=>{const n=box.querySelector('#elIn');n&&n.focus();play()},50)};
   inp.onkeydown=e=>{if(e.key==='Tab'){e.preventDefault();play();return}if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();checked&&i<s.length-1?go(1):check()}};
-  box.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+  box.onclick=async e=>{
+    const wd=e.target.closest('[data-w]');if(wd){const mb=box.querySelector('#elMean'),w=wd.dataset.w;mb.innerHTML=`<div class="mean"><b>${esc(w.replace(/^[^\w]+|[^\w']+$/g,''))}</b> <span class="small">đang tra…</span></div>`;
+      const r=await lookup(w);if(!r){mb.innerHTML='';return}
+      mb.innerHTML=`<div class="mean"><b>${esc(r.k)}</b>${r.ph?` <span class="small">${esc(r.ph)}</span>`:''}${r.vi?`<div>${esc(r.vi)}</div>`:''}${r.defs.map(d=>`<div class="small"><i>${esc(d.pos)}</i> · ${esc(d.d)}</div>`).join('')}${!r.vi&&!r.defs.length?'<div class="small">Chưa tìm thấy nghĩa, có thể là tên riêng.</div>':''}</div>`;return}
+    const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
     if(a==='back'){cur=null;if(audio)audio.pause();try{speechSynthesis.cancel()}catch(e){}home();return}
     if(a==='play')play(1);if(a==='slow')play(.75);if(a==='check')check();
-    if(a==='show'){res.innerHTML=`<div class="res">${esc(s[i])}</div>`;}
+    if(a==='show'){res.innerHTML=`<div class="res">${s[i].split(/\s+/).map(w=>`<span data-w="${esc(w)}">${esc(w)}</span>`).join(' ')}</div>`;}
+    if(a==='abbr'){const o={};box.querySelector('#elAbbr').value.split('\n').forEach(l=>{const m=/^\s*([A-Za-z]{2,8})\s*[=:]\s*(.+?)\s*$/.exec(l);if(m)o[m[1].toUpperCase()]=m[2]});setAbbr(o);b.textContent='Đã lưu';setTimeout(()=>{b.textContent='Lưu viết tắt'},1200)}
     if(a==='prev')go(-1);if(a==='next')go(1);if(a==='nextch'){openChapter(cur.book,cur.ch+1);return}
     if(a==='del'&&confirm(cur.book?'Xoá tiến độ chương này?':'Xoá bài này khỏi máy?')){saveLessons(lessons().filter(l=>l.id!==cur.id));cur=null;home()}
   };
