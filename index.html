@@ -996,7 +996,9 @@ function resegment(list,fixCaps){
     if(/[.?!…]["”'’)\]]*$/.test(w)&&(!abbr.test(w)||(/^(jr|sr|etc)\.$/i.test(w)&&nxt&&/^[A-Z]/.test(nxt.w))))b=Math.max(b,5);
     else if(/[;:]["”'’)]*$/.test(w)||/[—–-]$/.test(w))b=Math.max(b,3);
     else if(/,["”'’)]*$/.test(w))b=Math.max(b,2);
-    if(x.cueEnd)b=Math.max(b,x.gap>=0.6?2.5:0.6);
+    if(x.cueEnd)b=Math.max(b,x.gap>=0.6?3:2);
+    /* cắt giữa một dòng phụ đề thì mốc giờ chỉ là ước đoán, dễ nghe lẫn câu bên cạnh: chỉ cắt khi có dấu câu rõ */
+    else if(b<5)b=b>=2?b-1.5:0;
     if(nxt&&CONJ.test(nxt.w.replace(/[^\w']/g,'')))b=Math.max(b,b>=2?b+0.5:1.2);
     return b});
   const pen=len=>len<3?14:len<5?6:len<6?2:len<=14?0:len<=18?(len-14)*1.2:len<=24?4.8+(len-18)*2.2:18+(len-24)*4;
@@ -1249,13 +1251,17 @@ function playSeg(){
   if(!cur)return;
   if(!playerReady){$('dInErr').textContent='Video đang tải, đợi một chút rồi bấm lại.';return}
   $('dInErr').textContent='';
-  const s=cur.segs[idx],end=s.e+0.4;
+  const s=cur.segs[idx],nx=cur.segs[idx+1],st=Math.max(0,s.s-0.12),end=nx?Math.min(s.e+0.25,nx.s+0.05):s.e+0.5;
   clearInterval(stopTimer);applyRate();
-  player.seekTo(Math.max(0,s.s-0.25),true);player.playVideo();
+  try{player.pauseVideo()}catch(e){}
+  player.seekTo(st,true);player.playVideo();
+  /* chỉ bắt đầu canh điểm dừng khi video đã thực sự nhảy tới đầu câu, tránh đọc nhầm thời gian cũ */
+  let settled=false;const t0=Date.now();
   stopTimer=setInterval(()=>{
     let t=0;try{t=player.getCurrentTime()}catch(e){}
+    if(!settled){if(t>=st-0.6&&t<=st+1.5||Date.now()-t0>2500)settled=true;else return}
     if(t>=end){try{player.pauseVideo()}catch(e){}clearInterval(stopTimer);stopTimer=null}
-  },60);
+  },50);
   $('dIn').focus();
 }
 function check(){
