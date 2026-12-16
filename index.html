@@ -198,6 +198,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:30px 16px 50px
 .chips,.subtabs{flex-wrap:wrap}
 h1,h2,h3,p,li,b,span,a,label{overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}.card:hover,.btn:hover,.stat:hover{transform:none}.jf,.bub,.bigjf,.jf .bell{animation:none}.bub{display:none}}
+.dclock{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--ink)}.dclock b{font-variant-numeric:tabular-nums;font-size:16px}.dclock .btn{height:30px;min-width:34px;padding:0 8px;font-size:12px}
 </style>
 <script src="wde.js?v=1"></script>
 <link rel="stylesheet" href="theme.css?v=8">
@@ -365,6 +366,7 @@ h1,h2,h3,p,li,b,span,a,label{overflow-wrap:anywhere}
           <div class="segnav" style="margin-bottom:14px">
             <button class="btn" id="dBack" type="button">← Danh sách bài</button>
             <span class="small" id="dLessonTitle"></span>
+            <span class="dclock" id="dClock" role="timer" aria-live="off" title="Thời gian làm bài này">⏱ <b id="dClkS">00:00</b><span class="small" id="dClkT"></span><button class="btn" type="button" id="dClkP" aria-label="Tạm dừng đồng hồ">❚❚</button></span>
           </div>
           <div class="dlay">
             <div>
@@ -1036,7 +1038,7 @@ function loadYT(){
   });
   return ytP;
 }
-function stopPlayer(){clearInterval(stopTimer);stopTimer=null;try{player&&playerReady&&player.pauseVideo()}catch(e){}}
+function stopPlayer(){if(typeof clockStop==='function')clockStop();clearInterval(stopTimer);stopTimer=null;try{player&&playerReady&&player.pauseVideo()}catch(e){}}
 
 function lessonStats(l){
   const sc=Object.values(l.scores||{});
@@ -1190,7 +1192,17 @@ $('dList').addEventListener('click',e=>{
   if(d){const k=lessons.findIndex(l=>l.id===d.dataset.ldel);if(k<0)return;const l=lessons[k];lessons.splice(k,1);save();renderLib();
     toast('Đã xóa bài "'+l.title+'"',()=>{lessons.splice(k,0,l);save();renderLib()})}
 });
-$('dBack').onclick=showLib;
+$('dBack').onclick=()=>{clockStop();showLib()};
+/* đồng hồ: đếm từ lúc mở bài, tự dừng khi chuyển tab, cộng dồn vào tổng thời gian của bài */
+let clk={t:0,iv:null,on:false,last:0};
+const fmtT=x=>{x=Math.floor(x);const h=Math.floor(x/3600),m=Math.floor(x%3600/60),ss=x%60;return (h?h+':':'')+String(m).padStart(2,'0')+':'+String(ss).padStart(2,'0')};
+function clockDraw(){$('dClkS').textContent=fmtT(clk.t);const tot=(cur&&cur.time)||0;$('dClkT').textContent=tot>clk.t+5?' · tổng '+fmtT(tot):'';$('dClkP').textContent=clk.on?'❚❚':'▶';$('dClkP').setAttribute('aria-label',clk.on?'Tạm dừng đồng hồ':'Chạy tiếp đồng hồ')}
+function clockTick(){if(!clk.on||!cur)return;const n=Date.now(),d=Math.min(5,(n-clk.last)/1000);clk.last=n;clk.t+=d;cur.time=(cur.time||0)+d;clockDraw();if(Math.floor(clk.t)%15===0)save()}
+function clockStart(reset){if(reset)clk.t=0;clk.on=true;clk.last=Date.now();clearInterval(clk.iv);clk.iv=setInterval(clockTick,1000);clockDraw()}
+function clockPause(){clockTick();clk.on=false;clearInterval(clk.iv);clk.iv=null;clockDraw();save()}
+function clockStop(){if(clk.on)clockPause()}
+$('dClkP').onclick=()=>clk.on?clockPause():clockStart(false);
+document.addEventListener('visibilitychange',()=>{if(!cur||$('dPractice').hidden)return;if(document.hidden){if(clk.on){clockPause();clk.auto=true}}else if(clk.auto){clk.auto=false;clockStart(false)}});
 
 async function openLesson(id){
   cur=lessons.find(l=>l.id===id);if(!cur)return;
@@ -1201,7 +1213,7 @@ async function openLesson(id){
       const po=old[Math.min(cur.pos||0,old.length-1)];cur.pos=po?near(po.s):0;cur.segs=ns;cur.scores=sc}
     cur.seg2=1;save()}
   $('dLib').hidden=true;$('dPractice').hidden=false;$('dLessonTitle').textContent=cur.title;
-  $('dInErr').textContent='';
+  $('dInErr').textContent='';clockStart(true);
   goSeg(Math.min(cur.pos||0,cur.segs.length-1),false);
   window.scrollTo({top:$('dictView').offsetTop-80,behavior:'smooth'});
   try{await loadYT()}catch(e){$('dInErr').textContent='Không tải được trình phát YouTube. Kiểm tra mạng rồi tải lại trang.';return}
