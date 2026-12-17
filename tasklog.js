@@ -25,7 +25,7 @@ function kind(x){
 }
 function total(x){
   const t=x.task||'',a=x.link||'';
-  if(/dolenglish|thi-thu|^Thi thử|full|Vol \d|\bT\d\b(?!.*\b(P|Part|Passage|Section)\s*\d)/i.test(t+' '+a))return 40;
+  if(/dolenglish|^Thi thử|full|cả đề|Vol \d|\bT\d\b(?!.*\b(P|Part|Passage|Section)\s*\d)/i.test(t+' '+a))return 40;
   if(/passage|^R\b/i.test(t)||/practice\/reading/.test(a))return 13;
   return 10;
 }
