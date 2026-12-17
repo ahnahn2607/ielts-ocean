@@ -35,10 +35,10 @@ const rng=x=>{const s=mins(x.time);return s==null?'Cả ngày':hm(s)+' – '+hm(
 const durTxt=m=>m<60?m+' phút':(m%60?Math.floor(m/60)+' giờ '+m%60+' phút':m/60+' giờ');
 function catOf(x){
   const l=x.link||'';const c=CATS.find(c=>c.m.includes(l));if(c)return c;
-  if(/youpass\.vn\/practice\/reading|dolenglish.*-reading/.test(l))return CATS[1];
+  if(/youpass\.vn\/(practice|thi-thu)\/reading|dolenglish.*-reading/.test(l))return CATS[1];
   if(/dolenglish.*-listening/.test(l))return CATS[0];
   if(/luyennoi\.com/.test(l))return CATS[3];
-  if(/youpass\.vn\/practice\/listening/.test(l))return CATS[0];
+  if(/youpass\.vn\/(practice|thi-thu)\/listening/.test(l))return CATS[0];
   if(/^matxich/.test(l))return CATS[2];
   const t=(x.task||'')+' '+(x.note||'');
   if(/với cô|phụ đạo|giáo trình|buổi học/i.test(x.task||''))return CATS[5];

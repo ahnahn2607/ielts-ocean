@@ -8,8 +8,8 @@ function skill(x){
   const t=(x.task||'').trim(),a=x.link||'';
   const m=/^(?:Thi thử\s*·\s*)?(L|R|W|S)\b/.exec(t);if(m)return m[1];
   const nt=t+' '+(x.note||'');
-  if(/practice\/listening|-listening$|dictation/i.test(a)||/listening|YouPass (Gap|Multiple|Map|Matching)/i.test(nt))return 'L';
-  if(/practice\/reading|-reading$/i.test(a)||/reading|passage/i.test(nt))return 'R';
+  if(/(practice|thi-thu)\/listening|-listening$|dictation/i.test(a)||/listening|YouPass (Gap|Multiple|Map|Matching)/i.test(nt))return 'L';
+  if(/(practice|thi-thu)\/reading|-reading$/i.test(a)||/reading|passage/i.test(nt))return 'R';
   if(/matxich|writing/i.test(a)||/writing|task [12]/i.test(t))return 'W';
   if(/luyennoi|speaking/i.test(a)||/speaking/i.test(t))return 'S';
   return '';
@@ -17,7 +17,7 @@ function skill(x){
 /* kind: 'lr' = nhập số câu đúng, 'band' = nhập band, '' = chỉ ghi chú (không bắt buộc) */
 function kind(x){
   const t=x.task||'',a=x.link||'',sk=skill(x);
-  const test=/youpass\.vn\/practice|dolenglish\.vn|matxich\.html#thi-/.test(a)||/^Thi thử|YouPass|Moss \d|Cam \d|Vol \d|\bTest \d|\bT\d\b.*\b(P|Part|Passage|Section)\s*\d/i.test(t);
+  const test=/youpass\.vn\/(practice|thi-thu)|dolenglish\.vn|matxich\.html#thi-/.test(a)||/^Thi thử|YouPass|Moss \d|Cam \d|Vol \d|\bTest \d|\bT\d\b.*\b(P|Part|Passage|Section)\s*\d/i.test(t);
   if(!test)return '';
   if(sk==='L'||sk==='R')return 'lr';
   if(sk==='W'||sk==='S')return 'band';
@@ -25,7 +25,7 @@ function kind(x){
 }
 function total(x){
   const t=x.task||'',a=x.link||'';
-  if(/dolenglish|^Thi thử|full|Vol \d|\bT\d\b(?!.*\b(P|Part|Passage|Section)\s*\d)/i.test(t+' '+a))return 40;
+  if(/dolenglish|thi-thu|^Thi thử|full|Vol \d|\bT\d\b(?!.*\b(P|Part|Passage|Section)\s*\d)/i.test(t+' '+a))return 40;
   if(/passage|^R\b/i.test(t)||/practice\/reading/.test(a))return 13;
   return 10;
 }
