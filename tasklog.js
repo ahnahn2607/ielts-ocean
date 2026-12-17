@@ -7,8 +7,9 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 function skill(x){
   const t=(x.task||'').trim(),a=x.link||'';
   const m=/^(?:Thi thử\s*·\s*)?(L|R|W|S)\b/.exec(t);if(m)return m[1];
-  if(/practice\/listening|-listening$|dictation/i.test(a)||/listening|YouPass (Gap|Multiple|Map|Matching)/i.test(t))return 'L';
-  if(/practice\/reading|-reading$/i.test(a)||/reading|passage/i.test(t))return 'R';
+  const nt=t+' '+(x.note||'');
+  if(/practice\/listening|-listening$|dictation/i.test(a)||/listening|YouPass (Gap|Multiple|Map|Matching)/i.test(nt))return 'L';
+  if(/practice\/reading|-reading$/i.test(a)||/reading|passage/i.test(nt))return 'R';
   if(/matxich|writing/i.test(a)||/writing|task [12]/i.test(t))return 'W';
   if(/luyennoi|speaking/i.test(a)||/speaking/i.test(t))return 'S';
   return '';
@@ -35,11 +36,19 @@ function summary(v,short){
   if(v.s!=null&&v.t)b.push(v.s+'/'+v.t+' câu ('+Math.round(v.s/v.t*100)+'%)');
   if(v.b!=null)b.push('band '+(+v.b).toFixed(1));
   if(v.u)b.push('hiểu ~'+v.u+'%');
-  if(!short&&v.e&&v.e.length)b.push('sai vì: '+v.e.join(', '));
+  if(!short&&v.w&&v.w.length){const c={};v.w.forEach(w=>c[w.ty]=(c[w.ty]||0)+1);b.push('sai: '+Object.entries(c).map(([t,n])=>t+' ×'+n).join(', '))}
+  if(!short&&v.e&&v.e.length)b.push('lý do: '+v.e.join(', '));
   if(v.n)b.push(short?'“'+(v.n.length>40?v.n.slice(0,40)+'…':v.n)+'”':'“'+v.n+'”');
   return b.join(' · ');
 }
 const ERR={L:['Không nghe kịp','Không biết từ','Bẫy, đổi ý','Chính tả, số','Lạc vị trí câu'],R:['Hết giờ','Không biết từ','Không tìm ra chỗ','Bẫy paraphrase','Hiểu sai câu hỏi'],'':['Hết giờ','Không biết từ','Hiểu sai đề']};
+const QT={
+  L:['Form / Note / Table completion','Sentence completion','Summary completion','Multiple choice (1 đáp án)','Multiple choice (nhiều đáp án)','Matching','Map / Plan labelling','Diagram / Flow-chart','Short answer'],
+  R:['True / False / Not Given','Yes / No / Not Given','Matching headings','Matching information','Matching features','Matching sentence endings','Multiple choice','Sentence completion','Summary / Note / Table completion','Diagram labelling','Short answer']};
+QT['']=QT.L.concat(QT.R.filter(x=>!QT.L.includes(x)));
+const WHY={L:['Không nghe kịp','Không biết từ','Bẫy, đổi ý','Chính tả, số ít/nhiều','Lạc vị trí câu','Sai dạng từ, ngữ pháp','Đoán mò'],
+  R:['Hết giờ','Không biết từ','Không tìm ra chỗ','Bẫy paraphrase','Hiểu sai câu hỏi','Nhầm Not Given với False','Đoán mò']};
+WHY['']=WHY.L.concat(WHY.R.filter(x=>!WHY.L.includes(x)));
 const BANDS=['3.0','3.5','4.0','4.5','5.0','5.5','6.0','6.5','7.0','7.5','8.0','8.5','9.0'];
 
 function css(){
@@ -62,6 +71,14 @@ function css(){
 .tl .act{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .tl .act .btn{height:40px}
 .tl .act .go{background:var(--glow);color:var(--accent-ink);border-color:transparent}
+.tl .wl{display:grid;gap:6px}
+.tl .wr{display:grid;grid-template-columns:62px minmax(0,1.4fr) minmax(0,1fr) 28px;gap:6px;align-items:center}
+.tl .wr .wn{grid-column:1/4;height:34px;font-size:13px}
+.tl .wr input,.tl .wr select{height:36px;font-size:13px;padding:0 8px;width:100%;box-sizing:border-box}
+.tl .wr .wq{width:100%}
+.tl .wx{grid-row:1;grid-column:4;border:0;background:none;font-size:20px;color:var(--mute);cursor:pointer}
+.tl .wr{padding-bottom:6px;border-bottom:1px dashed var(--line)}
+.tl{width:min(560px,100%)}
 .tl :focus-visible{outline:2px solid #78966d;outline-offset:2px}
 `;document.head.appendChild(s);
 }
@@ -78,7 +95,7 @@ function modal(o){
     ${k==='lr'?`<label class="q">Số câu đúng <span class="row"><input type="number" id="tlS" min="0" max="60" inputmode="numeric" value="${p.s!=null?p.s:''}" aria-label="Số câu đúng"> / <input type="number" id="tlT" min="1" max="60" inputmode="numeric" value="${tt}" aria-label="Tổng số câu"> <span class="pct" id="tlP"></span></span></label>`:''}
     ${k==='band'?`<label class="q">Band của bài này <select id="tlB"><option value="">Chọn band</option>${BANDS.map(b=>`<option${p.b!=null&&(+p.b).toFixed(1)===b?' selected':''}>${b}</option>`).join('')}</select></label>`:''}
     ${k==='lr'?`<div class="q" style="display:grid;gap:6px;font-size:14px;font-weight:600">${hearT}<div class="chips" role="group" aria-label="${esc(hearT)}">${[25,50,75,100].map(u=>`<button type="button" class="chip" data-u="${u}" aria-pressed="${p.u===u}">${u===100?'Gần hết':'~'+u+'%'}</button>`).join('')}</div></div>
-     <div class="q" style="display:grid;gap:6px;font-size:14px;font-weight:600"><span>Sai chủ yếu vì <small class="hint2">(chọn nếu có)</small></span><div class="chips" role="group" aria-label="Lý do sai">${(ERR[sk]||ERR['']).map(e=>`<button type="button" class="chip" data-e="${esc(e)}" aria-pressed="${!!(p.e||[]).includes(e)}">${esc(e)}</button>`).join('')}</div></div>`:''}
+     <div class="q" style="display:grid;gap:6px;font-size:14px;font-weight:600"><span>Các câu sai <small class="hint2">mỗi câu chọn dạng bài, lý do nếu biết</small></span><div id="tlW" class="wl"></div><button type="button" class="btn" data-addw style="justify-self:start;height:34px">+ Thêm câu sai</button></div>`:''}
     <label class="q"><span>Ghi chú ngắn <small class="hint2">(không bắt buộc)</small></span><input type="text" id="tlN" maxlength="160" value="${esc(p.n||'')}" placeholder="${k==='lr'?(sk==='R'?'VD: câu 9 không tìm ra chỗ đoạn C':'VD: câu 7 nghe nhầm fifteen với fifty'):k==='band'?'VD: hết giờ, chưa viết kết bài':'VD: còn 5 từ chưa nhớ'}"></label>
     <p class="err" id="tlE" aria-live="polite"></p>
     <div class="act"><button type="button" class="btn" data-x>Huỷ</button><button type="button" class="btn go" data-ok>${need?'Lưu và tick xong':'Lưu ghi chú'}</button></div>
@@ -86,26 +103,73 @@ function modal(o){
   document.body.appendChild(bg);
   const $=s=>bg.querySelector(s),E=$('#tlE');
   const st={u:p.u||0,e:(p.e||[]).slice()};
+  const QL=QT[sk]||QT[''],WL=WHY[sk]||WHY[''];
+  const row=(w={})=>`<div class="wr"><input type="number" min="1" max="60" class="wq" placeholder="Câu" value="${w.q||''}" aria-label="Số câu"><select class="wt" aria-label="Dạng bài"><option value="">Dạng bài…</option>${QL.map(t=>`<option${w.ty===t?' selected':''}>${esc(t)}</option>`).join('')}</select><select class="wy" aria-label="Lý do sai"><option value="">Lý do…</option>${WL.map(t=>`<option${w.r===t?' selected':''}>${esc(t)}</option>`).join('')}</select><input type="text" class="wn" maxlength="80" placeholder="Ghi thêm (nếu cần)" value="${esc(w.n||'')}"><button type="button" class="wx" data-delw aria-label="Bỏ dòng này">×</button></div>`;
+  const W=$('#tlW');
+  const fill=()=>{if(!W)return;const have=W.children.length,s0=$('#tlS'),t0=$('#tlT');const wrong=s0&&s0.value!==''?Math.max(0,Math.round(+t0.value)-Math.round(+s0.value)):0;const want=Math.min(15,wrong);for(let i=have;i<want;i++)W.insertAdjacentHTML('beforeend',row())};
+  if(W){(p.w||[]).forEach(w=>W.insertAdjacentHTML('beforeend',row(w)));if(!(p.w||[]).length)fill()}
   const pct=()=>{const s=$('#tlS'),t=$('#tlT'),P=$('#tlP');if(!s||!P)return;const a=+s.value,b=+t.value;P.textContent=s.value!==''&&b>0&&a<=b?Math.round(a/b*100)+'% đúng':''};
   pct();
   const close=()=>{bg.remove();document.removeEventListener('keydown',kd)};
   const kd=e=>{if(e.key==='Escape'){close();o.onCancel&&o.onCancel()}};document.addEventListener('keydown',kd);
-  bg.addEventListener('input',e=>{E.textContent='';pct()});
+  bg.addEventListener('input',e=>{E.textContent='';pct();if(e.target.id==='tlS'||e.target.id==='tlT')fill()});
   bg.onclick=e=>{
     if(e.target===bg||e.target.closest('[data-x]')){close();o.onCancel&&o.onCancel();return}
     const u=e.target.closest('[data-u]');if(u){st.u=st.u===+u.dataset.u?0:+u.dataset.u;bg.querySelectorAll('[data-u]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.u===st.u));return}
+    if(e.target.closest('[data-addw]')){W.insertAdjacentHTML('beforeend',row());return}
+    const dw=e.target.closest('[data-delw]');if(dw){dw.parentElement.remove();return}
     const er=e.target.closest('[data-e]');if(er){const v=er.dataset.e,i=st.e.indexOf(v);i<0?st.e.push(v):st.e.splice(i,1);er.setAttribute('aria-pressed',i<0);return}
     if(e.target.closest('[data-ok]')){
       const v={v:1,at:Date.now()};
       if(k==='lr'){const s=$('#tlS'),t=$('#tlT');const a=s.value===''?NaN:Math.round(+s.value),b=Math.round(+t.value);
         if(isNaN(a)){E.textContent='Nhập số câu đúng trước đã.';s.focus();return}
         if(!(b>0)||a<0||a>b){E.textContent='Số câu đúng phải từ 0 đến '+(b>0?b:'tổng số câu')+'.';s.focus();return}
-        v.s=a;v.t=b;if(st.u)v.u=st.u;if(st.e.length)v.e=st.e.slice(0,5)}
+        v.s=a;v.t=b;if(st.u)v.u=st.u;
+        const rows=[...W.querySelectorAll('.wr')].map(r=>({q:+r.querySelector('.wq').value||0,ty:r.querySelector('.wt').value,r:r.querySelector('.wy').value,n:r.querySelector('.wn').value.trim().slice(0,80),el:r})).filter(w=>w.q||w.ty||w.r||w.n);
+        const miss=rows.find(w=>!w.ty);if(miss){E.textContent='Chọn dạng bài cho từng câu sai (hoặc bấm × để bỏ dòng đó).';miss.el.querySelector('.wt').focus();return}
+        if(b-a>0&&!rows.length){E.textContent='Ghi ít nhất một câu sai: chọn dạng bài để hệ thống theo dõi.';const f=W.querySelector('.wt');f?f.focus():W.insertAdjacentHTML('beforeend',row());return}
+        if(rows.length)v.w=rows.slice(0,40).map(w=>{const o={ty:w.ty};if(w.q)o.q=w.q;if(w.r)o.r=w.r;if(w.n)o.n=w.n;return o});
+        const ee=[...new Set(rows.map(w=>w.r).filter(Boolean))];if(ee.length)v.e=ee.slice(0,5)}
       if(k==='band'){const b=$('#tlB').value;if(!b){E.textContent='Chọn band trước đã.';$('#tlB').focus();return}v.b=+b}
       const n=$('#tlN').value.trim().slice(0,160);if(n)v.n=n;
       close();o.onSave&&o.onSave(v)}
   };
   const f=$('#tlS')||$('#tlB')||$('#tlN');setTimeout(()=>f&&f.focus(),30);
 }
-window.MossyLog={kind,skill,total,summary,modal,isLog};
+/* ---- thống kê: % đúng theo thời gian, lỗi theo dạng bài và lý do ---- */
+function statsHTML(items,done,days){
+  days=days||30;const byId={};(items||[]).forEach(x=>byId[x.id]=x);const t0=Date.now()-days*864e5;
+  const pts={L:[],R:[]},ty={},why={};let nw=0;
+  Object.keys(done||{}).filter(k=>/^\d{8}_/.test(k)&&isLog(done[k])).sort().forEach(k=>{const v=done[k],x=byId[k.slice(9)];if(!x)return;const sk=skill(x)||'L';
+    const d=new Date(+k.slice(0,4),+k.slice(4,6)-1,+k.slice(6,8));if(d<t0)return;
+    if(v.t&&pts[sk])pts[sk].push({d,p:Math.round(v.s/v.t*100),u:v.u||null,lb:k.slice(6,8)+'/'+k.slice(4,6)});
+    (v.w||[]).forEach(w=>{const key=sk+'|'+w.ty;ty[key]=(ty[key]||0)+1;nw++;if(w.r)why[w.r]=(why[w.r]||0)+1})});
+  if(!pts.L.length&&!pts.R.length)return '';
+  /* đường % đúng */
+  const W=560,H=170,pl=30,pr=10,pt=10,pb=24,all=pts.L.concat(pts.R).map(p=>p.d.getTime());const mn=Math.min(...all),mx=Math.max(...all,mn+864e5);
+  const X=t=>pl+(t-mn)/(mx-mn)*(W-pl-pr),Y=p=>pt+(100-p)/100*(H-pt-pb);
+  const col={L:'#2F6FC4',R:'#C8333A'};
+  let svg=`<svg viewBox="0 0 ${W} ${H}" class="st-svg" role="img" aria-label="Phần trăm câu đúng theo ngày">`;
+  [0,25,50,75,100].forEach(g=>{svg+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(g)}" y2="${Y(g)}" stroke="currentColor" stroke-opacity=".12"/><text x="${pl-6}" y="${Y(g)+4}" text-anchor="end" class="st-t">${g}</text>`});
+  ['L','R'].forEach(sk=>{const P=pts[sk];if(!P.length)return;
+    svg+=`<polyline fill="none" stroke="${col[sk]}" stroke-width="2.4" stroke-linejoin="round" points="${P.map(p=>X(p.d.getTime()).toFixed(1)+','+Y(p.p).toFixed(1)).join(' ')}"/>`;
+    P.forEach(p=>{svg+=`<circle cx="${X(p.d.getTime()).toFixed(1)}" cy="${Y(p.p).toFixed(1)}" r="3.6" fill="${col[sk]}"><title>${sk==='L'?'Listening':'Reading'} ${p.lb}: ${p.p}% đúng${p.u?' · tự thấy hiểu ~'+p.u+'%':''}</title></circle>`})});
+  const lbs=[mn,(mn+mx)/2,mx].map(t=>{const d=new Date(t);return [X(t),d.getDate()+'/'+(d.getMonth()+1)]});
+  lbs.forEach(([x,l],i)=>{svg+=`<text x="${x}" y="${H-6}" text-anchor="${i===0?'start':i===2?'end':'middle'}" class="st-t">${l}</text>`});
+  svg+='</svg>';
+  const avg=P=>P.length?Math.round(P.reduce((a,p)=>a+p.p,0)/P.length):null;
+  const half=P=>{if(P.length<4)return '';const h=Math.floor(P.length/2),a=avg(P.slice(0,h)),b=avg(P.slice(h));return b>a?` · đang lên ${b-a} điểm %`:b<a?` · đang xuống ${a-b} điểm %`:''};
+  const leg=['L','R'].filter(k=>pts[k].length).map(k=>`<span><i style="background:${col[k]}"></i>${k==='L'?'Listening':'Reading'} · TB ${avg(pts[k])}% (${pts[k].length} bài)${half(pts[k])}</span>`).join('');
+  /* cột lỗi theo dạng bài */
+  const T=Object.entries(ty).sort((a,b)=>b[1]-a[1]).slice(0,8),mxT=T.length?T[0][1]:1;
+  const bars=T.map(([k,n])=>{const [sk,t]=k.split('|');return `<div class="st-b"><span>${sk} · ${esc(t)}</span><b style="width:${Math.max(6,n/mxT*100)}%;background:${col[sk]||'#66752A'}"></b><em>${n}</em></div>`}).join('');
+  const Wh=Object.entries(why).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const tip=T.length?`Nên ưu tiên luyện thêm: <b>${T.slice(0,2).map(([k])=>esc(k.split('|')[1])+' ('+(k[0]==='L'?'Listening':'Reading')+')').join('</b> và <b>')}</b>${Wh.length?`. Lý do sai hay gặp nhất: <b>${esc(Wh[0][0])}</b>`:''}.`:'';
+  return `<div class="st"><style>.st{display:grid;gap:10px}.st-svg{width:100%;max-width:640px;height:auto;color:var(--ink)}.st-t{font-size:11px;fill:var(--mute)}.st-leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px}.st-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}.st-b{display:grid;grid-template-columns:minmax(0,220px) 1fr 28px;gap:8px;align-items:center;font-size:13px}.st-b b{height:12px;border-radius:6px;display:block}.st-b em{font-style:normal;color:var(--mute)}.st-tip{margin:0;padding:10px 12px;border-radius:12px;background:#F7F9E6;border:1px solid #DDE7B4;font-size:14px}</style>
+    <div class="st-leg">${leg}</div>${svg}
+    ${T.length?`<h4 style="margin:6px 0 0;font-size:14px">Câu sai theo dạng bài · ${nw} câu trong ${days} ngày</h4>${bars}`:'<p class="small" style="margin:0">Chưa có câu sai nào được ghi theo dạng bài.</p>'}
+    ${Wh.length?`<p class="small" style="margin:0">Lý do sai: ${Wh.map(([r,n])=>esc(r)+' ('+n+')').join(' · ')}</p>`:''}
+    ${tip?`<p class="st-tip">${tip}</p>`:''}</div>`;
+}
+window.MossyLog={kind,skill,total,summary,modal,isLog,statsHTML,QT,WHY};
 })();

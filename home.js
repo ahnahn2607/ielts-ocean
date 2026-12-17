@@ -207,7 +207,9 @@ function renderToday(){
   const pick=(L,n)=>{const d=new Date(),i=(d.getFullYear()*372+d.getMonth()*31+d.getDate())%L.length;return L[i].replace('{n}',n)};
   const msg=k.today?'Hôm nay: '+bits.join(' · '):k.cur?pick(QK,k.cur):pick(QS,0);
   if(hasAsg()&&window.MossyGarden){
-    b.innerHTML=asgHTML()+'<div id="gdBox"></div>';
+    const stH=window.MossyLog&&window.MossyLog.statsHTML?window.MossyLog.statsHTML(ASG.doc.items,ASG.doc.done||{},30):'';
+    b.innerHTML=asgHTML()+(stH?`<details class="sbox" style="margin-top:12px" ${localStorage.getItem('mossy.st.open')?'open':''} id="stBox"><summary style="cursor:pointer;font-weight:600">Tiến bộ và lỗi sai (30 ngày)</summary>${stH}</details>`:'')+'<div id="gdBox"></div>';
+    {const sb=b.querySelector('#stBox');if(sb)sb.ontoggle=()=>{try{sb.open?localStorage.setItem('mossy.st.open','1'):localStorage.removeItem('mossy.st.open')}catch(e){}}}
     gardenMount(b.querySelector('#gdBox'),{msgLine:msg,extra:`<div class="gd-row"><button class="btn" type="button" data-off style="height:36px">${td.x?'Bỏ đánh dấu học ngoài web':'Hôm nay tôi học ngoài web'}</button></div>`});
   }else
   b.innerHTML=asgHTML()+`<div class="sbox"><div><b style="font-size:15px">${esc(msg)}</b><div class="strk" style="margin-top:8px" aria-label="14 ngày gần nhất">${strip.join('')}</div></div>
@@ -415,7 +417,8 @@ function resultsHTML(items,done){
   const t0=Date.now()-14*864e5,agg={};
   rows.forEach(k=>{const v=done[k],x=itemOfKey(items,k);if(!x||v.at<t0)return;const sk=L.skill(x)||'?';const a=agg[sk]=agg[sk]||{s:0,t:0,u:0,un:0,b:0,bn:0,n:0};a.n++;if(v.t){a.s+=v.s;a.t+=v.t}if(v.u){a.u+=v.u;a.un++}if(v.b!=null){a.b+=v.b;a.bn++}});
   const SN={L:'Listening',R:'Reading',W:'Writing',S:'Speaking','?':'Khác'};const sum=Object.entries(agg).map(([sk,a])=>`<span class="pill">${SN[sk]||sk} · ${a.n} bài${a.t?` · đúng <b>${Math.round(a.s/a.t*100)}%</b>`:''}${a.un?` · tự thấy hiểu ~${Math.round(a.u/a.un)}%`:''}${a.bn?` · band TB <b>${(a.b/a.bn).toFixed(1)}</b>`:''}</span>`).join('');
-  return `<h3>Kết quả làm bài</h3>${sum?`<div class="res-sum">${sum}</div><p class="small" style="margin:0">Tính trong 14 ngày gần nhất. Nếu % đúng cao hơn hẳn mức em tự thấy hiểu, có thể em đang đoán đúng nhiều.</p>`:''}
+  const stH=L.statsHTML?L.statsHTML(items,done,30):'';
+  return `<h3>Kết quả làm bài</h3>${stH}${sum?`<div class="res-sum">${sum}</div><p class="small" style="margin:0">Tính trong 14 ngày gần nhất. Nếu % đúng cao hơn hẳn mức em tự thấy hiểu, có thể em đang đoán đúng nhiều.</p>`:''}
     <div style="overflow-x:auto"><table class="res-t"><thead><tr><th>Ngày</th><th>Bài</th><th>Kết quả</th></tr></thead><tbody>${rows.slice(0,30).map(k=>{const x=itemOfKey(items,k);return `<tr><td>${dateOfKey(k)}</td><td>${esc(x?x.task:'(bài đã xoá)')}</td><td>${esc(L.summary(done[k]))}</td></tr>`}).join('')}</tbody></table></div>`;
 }
 function renderGiao(){
