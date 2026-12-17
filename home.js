@@ -64,6 +64,17 @@ function css(){
 .asg h3{margin:0;font-size:15px}
 .todo li.dn{opacity:.75}
 .todo li.dn b{text-decoration:line-through}
+.asg .old{margin-top:12px;padding:10px 12px;border-radius:14px;border:1px dashed rgba(155,52,116,.35);background:rgba(155,52,116,.04)}
+.asg .old summary{cursor:pointer}
+.asg .old .oldd{display:inline-block;margin-right:8px;padding:1px 8px;border-radius:99px;background:#F3DDE8;color:#7A2557;font-size:12px;font-weight:600}
+#oldToast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9500;display:flex;gap:12px;align-items:center;max-width:min(420px,calc(100vw - 32px));padding:14px 16px;border-radius:18px;background:#FFF7FA;border:1px solid #F0C6D8;box-shadow:0 12px 32px rgba(90,35,72,.22);color:#5A2348;animation:otIn .35s cubic-bezier(.3,1.4,.5,1)}
+#oldToast .cry{font-size:38px;line-height:1;animation:otCry 1s ease-in-out infinite alternate}
+#oldToast b{font-size:15px}#oldToast p{margin:2px 0 0;font-size:14px}
+#oldToast button{margin-left:auto;align-self:flex-start;border:0;background:none;font-size:20px;color:#9B3474;cursor:pointer}
+#oldToast.out{opacity:0;transform:translate(-50%,12px);transition:.3s}
+@keyframes otIn{from{opacity:0;transform:translate(-50%,20px) scale(.9)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes otCry{from{transform:rotate(-6deg)}to{transform:rotate(6deg) translateY(-2px)}}
+@media (prefers-reduced-motion:reduce){#oldToast,#oldToast .cry{animation:none}}
 .todo .needsc{margin-left:8px;font-size:11px;padding:2px 8px;border-radius:99px;background:rgba(102,117,42,.12);color:#4F5B1F;white-space:nowrap}
 .todo .logl{color:#4F5B1F!important}
 .lnk{background:none;border:0;padding:0;color:var(--glow);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
@@ -333,7 +344,26 @@ function asgHTML(){
   return `<div class="asg"><h3>Bài cần làm hôm nay${L.length?` · ${done}/${L.length} xong`:''}</h3>
     ${L.length?`<div class="asg-pg" role="progressbar" aria-valuemin="0" aria-valuemax="${L.length}" aria-valuenow="${done}" aria-label="Tiến độ hôm nay"><i style="width:${pct}%"></i></div><p class="small" style="margin:0">${done===L.length?'Xong hết bài hôm nay.':`Còn ${L.length-done} bài. Tick ô bên trái khi làm xong.`}</p>`:''}
     ${L.length?`<ul class="todo">${L.map(x=>itemLi(x,t,false)).join('')}</ul>`:'<p class="small" style="margin:0">Hôm nay cô không giao bài. Nghỉ ngơi hoặc làm gợi ý bên dưới nhé.</p>'}
+    ${oldHTML(t)}
     <div class="gb-row"><button class="btn" type="button" data-golich style="height:36px">Mở lịch học (${D.items.length} bài mỗi tuần)</button><span class="small">Xem theo ngày, tuần, tháng, tick bài các ngày trước và thêm vào Google Calendar.</span></div></div>`;
+}
+/* Bài cũ còn nợ: 7 ngày gần nhất, chưa tick */
+let OLD_OPEN=false;
+function oldHTML(t){
+  const D=ASG.doc,out=[];
+  for(let b=1;b<=7;b++){const d=new Date(t);d.setDate(t.getDate()-b);d.setHours(12,0,0,0);
+    sortIt(D.items.filter(x=>x.day===wd(d)&&inWk(x,d))).forEach(x=>{if(!(D.done||{})[akey(d,x.id)])out.push([x,d])})}
+  if(!out.length)return '';
+  OLD_OPEN=!!window.__oldOpen;
+  return `<details class="old" ${out.length<=3||OLD_OPEN?'open':''} ontoggle="window.__oldOpen=this.open"><summary><b>Bài cũ còn nợ · ${out.length}</b> <span class="small">của 7 ngày qua, làm bù rồi tick ở đây</span></summary>
+    <ul class="todo">${out.map(([x,d])=>itemLi(x,d,true).replace('<b>',`<span class="oldd">${d.getDate()}/${d.getMonth()+1}</span><b>`)).join('')}</ul></details>`;
+}
+function oldToast(){
+  let el=document.getElementById('oldToast');if(el)el.remove();
+  el=document.createElement('div');el.id='oldToast';el.setAttribute('role','status');
+  el.innerHTML=`<span class="cry" aria-hidden="true">😭</span><div><b>Nhớ hoàn thành đủ bài đúng ngày nhen</b><p>Chị biết, chị buồn lắm đó huhu.</p></div><button type="button" aria-label="Đóng">×</button>`;
+  document.body.appendChild(el);const x=()=>{el.classList.add('out');setTimeout(()=>el.remove(),300)};
+  el.querySelector('button').onclick=x;setTimeout(x,5000);
 }
 const itemOfKey=(items,k)=>{const id=k.slice(9);return (items||[]).find(i=>i.id===id)};
 const dateOfKey=k=>k.slice(6,8)+'/'+k.slice(4,6);
@@ -349,6 +379,7 @@ function commitAsg(k,val){
   const f=F(),m=mail();if(!f||!m||!ASG.doc)return;
   if(val&&!(ASG.doc.done||{})[k]&&window.MossyGame)MossyGame.award(10,'xong bài');
   ASG.doc.done=ASG.doc.done||{};const was=ASG.doc.done[k];ASG.doc.done[k]=val;
+  if(val&&!was&&k.slice(0,8)<akey(new Date(),'').slice(0,8))setTimeout(oldToast,150);
   if(val&&!was){const p=P(),d=p.days=p.days||{},key=dkey(new Date());d[key]=d[key]||{};d[key].s=(d[key].s||0)+1;put(p)}
   f.updateDoc(f.doc(f.db,'assignments',m),{['done.'+k]:val}).catch(e=>{console.warn(e);ASG.doc.done[k]=was;alert('Chưa lưu được. Kiểm tra mạng rồi thử lại.');reAsg()});
   reAsg();
