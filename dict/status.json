@@ -96,8 +96,9 @@
   "err": "RequestBlocked: \nCould not retrieve a transcript for the video https://www.youtube.com/watch?v=wSgwNecMX_4! This is most likely caused by:\n\nYouTube is blocking requests from your IP. This usually is due to one of the"
  },
  "N5vBLtVW3po": {
-  "ok": false,
-  "err": "RequestBlocked: \nCould not retrieve a transcript for the video https://www.youtube.com/watch?v=N5vBLtVW3po! This is most likely caused by:\n\nYouTube is blocking requests from your IP. This usually is due to one of the"
+  "ok": true,
+  "kind": "manual",
+  "cues": 310
  },
  "DN_o3DrGtL4": {
   "ok": false,
