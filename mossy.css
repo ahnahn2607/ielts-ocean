@@ -53,31 +53,56 @@ html body .brand em{font:400 22px/1 var(--f-tay)!important;font-style:normal;col
   html body .side .acct .who{display:none!important}
 }
 
-/* ---------- Hero trang chủ ---------- */
-html body .mhero{position:relative;margin:0;padding:0;min-height:clamp(560px,86vh,760px);overflow:hidden;color:var(--nen-the);isolation:isolate;border-radius:0}
-html body .mhero .mh-bg{position:absolute;inset:0;z-index:-2;background:linear-gradient(90deg,rgba(20,16,12,.55),rgba(20,16,12,.1) 60%),url(img/komorebi.webp) center 30%/cover}
-html body .mh-in{max-width:var(--wmax);margin:0 auto;padding:150px 24px 140px;box-sizing:border-box;position:relative;z-index:2}
-html body .mh-eyebrow{margin:0 0 6px;font:500 14px/1 var(--f-serif)!important;letter-spacing:.32em;text-transform:uppercase;color:rgba(255,251,246,.9)}
-html body .mh-word{margin:0;position:relative;display:inline-block;line-height:.8;font-weight:400}
-html body .mh-m{display:block;font:800 clamp(110px,17vw,250px)/.8 var(--f-head)!important;letter-spacing:-.06em;color:var(--nen-the);text-shadow:0 8px 40px rgba(0,0,0,.18)}
-html body .mh-star{position:absolute;right:-.35em;top:-.15em;font:800 clamp(60px,8vw,120px)/1 var(--f-head)!important;color:var(--nhan)}
-html body .mh-e{position:absolute;right:-.2em;bottom:-.55em;font:400 clamp(56px,8vw,118px)/1 var(--f-tay)!important;color:var(--nhan-nhat);transform:rotate(-8deg);text-shadow:0 4px 18px rgba(58,21,48,.35)}
-html body .mh-tag{margin:70px 0 14px;font:400 clamp(20px,2vw,24px)/1.3 var(--f-body)!important;color:var(--nen-the)}
-html body .mh-tag em{font-family:var(--f-serif)!important;font-style:italic}
-html body .mh-pills{display:flex;flex-wrap:wrap;gap:8px}
-html body .mh-pills .pill{background:rgba(255,251,246,.92);color:var(--chinh);border:0;border-radius:999px;padding:7px 14px;font:500 13px var(--f-body);box-shadow:0 4px 12px rgba(40,30,20,.12)}
-html body .mh-pills .pill b{color:var(--chinh);font-weight:700;font-size:13px}
+/* ---------- Komorebi · đôi mèo bên cửa sổ ---------- */
+html body .mhero{position:relative;isolation:isolate;display:flex;align-items:center;min-height:max(480px,40vw);margin:0;padding:0;overflow:hidden;color:var(--nen-the);background:#58602D;border-radius:0}
+html body .mhero img.mh-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:54% center;z-index:-2;pointer-events:none}
+html body .mhero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,rgba(29,41,17,.68),rgba(40,47,20,.43) 32%,rgba(52,49,22,.1) 43%,transparent 54%)}
+html body .mh-in{position:relative;box-sizing:border-box;margin:0 0 0 5.4vw;padding:clamp(96px,6.5vw,132px) 0 clamp(32px,3.5vw,90px);width:33.3vw;z-index:2}
+html body .mh-eyebrow{margin:0 0 .65em;font:500 clamp(11px,.88vw,17px)/1.5 var(--f-body)!important;letter-spacing:.18em;text-transform:uppercase;color:#FFFBE4}
+html body .mh-word{position:relative;display:inline-block;margin:0 0 .2em;line-height:1;font-size:9.7vw;letter-spacing:0}
+html body .mh-m{display:block;font:800 9.7vw/.94 var(--f-head)!important;letter-spacing:-.065em;color:var(--nen-the)}
+html body .mh-star{position:absolute;right:-.53em;top:.02em;font:800 5.05vw/1 var(--f-head)!important;color:#F2B6E4}
+html body .mh-e{position:absolute;right:-.12em;top:95%;font:400 4.7vw/1 var(--f-tay)!important;color:#FAD4F1;transform:rotate(-6deg);text-shadow:0 2px 9px #39213938}
+html body .mh-tag{margin:2.65vw 0 0;font:500 clamp(19px,1.62vw,36px)/1.35 var(--f-body)!important;color:var(--nen-the)}
+html body .mh-tag em{font:italic 500 1.05em/1.35 Georgia,serif!important;color:#F1F4BC}
+html body .mhero .mh-start{display:inline-flex;align-items:center;gap:20px;min-height:48px;margin:18px 0 0;padding:12px 22px;background:var(--chinh);color:var(--nen-the);border:1px solid #F4CDEC95;box-shadow:0 4px 0 #38142E80;border-radius:999px;font:600 15px/1.3 var(--f-body);transition:background .2s,box-shadow .2s}
+html body .mhero .mh-start:hover,html body .mhero .mh-start:focus-visible{background:#79305F;box-shadow:0 5px 0 #38142E80;outline-color:#FFFBF6}
+html body .mh-pills{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-top:21px}
+html body .mh-pills:empty{display:none}
+html body .mh-pills .pill{box-sizing:border-box;max-width:100%;display:inline-block;white-space:normal;background:#FFFBF6F5;color:var(--chinh);border:0;border-radius:12px;padding:7px 10px;font:500 clamp(11px,.77vw,14px)/1.4 var(--f-body);box-shadow:0 2px 5px #30341A14}
+html body .mh-pills .pill b{color:inherit;font-weight:700;font-size:inherit}
 html body .mh-pills .pill.hot{background:var(--khich-le);color:var(--tien-bo-dam)}
-html body .mh-pol{position:absolute;right:max(24px,calc((100vw - var(--wmax))/2 + 40px));top:180px;width:420px;height:330px;z-index:1}
-html body .mh-pol .pol{position:absolute;background:#fff;padding:10px 10px 34px;box-shadow:0 18px 40px rgba(0,0,0,.28)}
-html body .mh-pol .pol div{background:center/cover no-repeat}
-html body .mh-pol .p1{left:0;top:60px;transform:rotate(-6deg)}html body .mh-pol .p1 div{width:200px;height:210px}
-html body .mh-pol .p2{right:0;top:0;transform:rotate(5deg)}html body .mh-pol .p2 div{width:220px;height:250px}
-html body .mh-pol .exe{position:absolute;left:110px;top:70px;width:200px;background:var(--nen-the);border:2px solid var(--chinh);border-radius:6px;box-shadow:6px 6px 0 var(--nhan);transform:rotate(-4deg);z-index:2}
-html body .mh-pol .exe b{display:flex;justify-content:space-between;font:400 16px var(--f-pixel)!important;color:var(--nen-the);background:var(--chinh);padding:2px 8px}
+html body .mh-pol{position:absolute;left:40%;top:58%;z-index:1;pointer-events:none}
+html body .mh-pol .exe{width:clamp(140px,11vw,188px);background:var(--nen-the);border:1.5px solid var(--chinh);border-radius:7px;overflow:hidden;box-shadow:4px 4px 0 var(--nhan);transform:rotate(-5deg)}
+html body .mh-pol .exe b{display:flex;justify-content:space-between;font:400 15px/1.25 var(--f-pixel)!important;color:var(--nen-the);background:var(--chinh);padding:2px 7px}
 html body .mh-pol .exe i{font-style:normal}
-html body .mh-pol .exe p{margin:0;padding:6px 10px 8px;font:400 22px/1.05 var(--f-pixel)!important;color:var(--chinh)}
-html body .mh-moss{position:absolute;left:0;right:0;bottom:-2px;width:100%;height:110px;object-fit:cover;object-position:center bottom;z-index:1;pointer-events:none}
+html body .mh-pol .exe p{margin:0;padding:8px 10px;font:400 clamp(16px,1.16vw,21px)/1.05 var(--f-pixel)!important;color:var(--chinh)}
+@media(min-width:651px){
+  html body.is-home .side{top:18px;padding-inline:5.4vw;gap:10px}
+  html body.is-home .side .acct{flex-wrap:nowrap;max-width:260px}
+  html body.is-home .side .acct .btn{flex:0 0 auto;margin:0}
+  html body.is-home .side .acct .who{max-width:110px}
+  html body.is-home .side .nav{flex-wrap:nowrap;min-width:0;overflow-x:auto;scrollbar-width:none;padding-block:6px}
+  html body.is-home .side .navlink{white-space:nowrap;flex:none}
+}
+@media(min-width:651px) and (max-width:1270px){
+  html body.is-home .side .nav{justify-content:flex-start}
+  html body.is-home .side .navlink{padding-inline:11px}
+  html body.is-home .side .acct .who{display:none!important}
+  html body .mh-pol{display:none}
+  html body .mh-in{width:36vw;margin-left:4.5vw}
+}
+@media(min-width:651px) and (max-width:1050px){
+  html body.is-home .side{position:relative;top:auto;padding:6px 3vw;background:var(--nen-the)}
+  html body.is-home .side .navlink,html body.is-home .side .brand,html body.is-home .side .acct{box-shadow:none}
+  html body .mhero{min-height:43vw}
+  html body .mh-in{width:41vw;padding:32px 0;margin-left:4vw}
+  html body .mh-pills{margin-top:15px;gap:5px}
+  html body .mh-pills .pill{padding:5px 8px}
+  html body .mhero::before{background:linear-gradient(90deg,#293512BB,#3B421091 34%,transparent 55%)}
+  html body .mhero img.mh-bg{object-position:58% center}
+  html body .mh-eyebrow{font-size:10px!important;letter-spacing:.11em}
+}
 html body .marq{background:var(--chinh);color:var(--khich-le);overflow:hidden;white-space:nowrap;padding:9px 0;font:400 18px var(--f-serif)!important;letter-spacing:.08em}
 html body .marq>div{display:inline-flex;animation:mq 50s linear infinite}
 html body .marq span{padding-right:0}
@@ -157,15 +182,19 @@ html body :is(h2,h3){font-family:var(--f-head)!important}
   html body .brand{box-shadow:none;background:none;padding:4px 0;font-size:22px!important}
   html body .mainc>.band,html body .topbar,html body .skills,html body .mainc>footer{padding-inline:14px!important}
   html body .mainc>.koi{width:calc(100% - 28px)}
-  html body .mhero{min-height:0}
-  html body .mh-in{padding:44px 18px 110px}
-  html body .mh-eyebrow{font-size:11px!important;letter-spacing:.24em}
-  html body .mh-m{font-size:clamp(84px,27vw,120px)!important}
-  html body .mh-star{font-size:56px!important;right:-.45em}
-  html body .mh-e{font-size:56px!important;right:-.1em;bottom:-.5em}
-  html body .mh-tag{margin-top:44px}
+  html body .mhero{display:block;min-height:0;overflow:hidden;background:#505A24}
+  html body .mhero img.mh-bg{display:block;position:relative;width:100%;height:66vw;object-position:95% center}
+  html body .mhero::before{background:linear-gradient(0deg,#505A24 0%,transparent 100%);inset:58vw 0 auto;height:8.1vw}
+  html body .mh-in{width:auto;padding:12px 20px 24px;margin:0}
+  html body .mh-eyebrow{font-size:10px!important;letter-spacing:.13em}
+  html body .mh-m{font-size:clamp(68px,20vw,105px)!important}
+  html body .mh-star{font-size:clamp(38px,11vw,62px)!important}
+  html body .mh-e{font-size:clamp(42px,11vw,60px)!important;top:93%}
+  html body .mh-tag{margin-top:clamp(30px,8vw,44px);font-size:18px!important}
   html body .mh-pol{display:none}
-  html body .mh-moss{height:70px}
+  html body .mhero .mh-start{margin-top:12px;min-height:45px;font-size:14px}
+  html body .mh-pills{margin-top:16px;gap:6px}
+  html body .mh-pills .pill{font-size:11px;padding:6px 8px}
   html body .marq{font-size:15px!important}
   html body #home{margin-top:56px}
   html body .hm{grid-template-columns:1fr;padding:30px 16px 18px;border-radius:22px}
