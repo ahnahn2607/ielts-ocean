@@ -216,7 +216,74 @@ footer{border-top:1px solid var(--line);padding-top:14px}
 @media (max-width:650px){.mxbar{padding:14px 0 60px}.mxnav{order:3;flex:1 0 100%;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.mxwho{display:none}}
 @media (max-width:640px){.formula{grid-template-columns:1fr}.formula .arrow{justify-self:center;transform:rotate(90deg)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-</style>
+
+/* Mossy Writing journey — presentation only; same exercises and storage. */
+.mxbar{padding-block:16px 54px}
+.wrap{max-width:1120px;gap:20px}
+.wrap>header{padding:4px 0 12px;align-items:center}
+.wrap>header .sub{max-width:510px;font-size:14px}
+.wrap>header nav{flex-wrap:wrap}
+.journey-hero{background:linear-gradient(90deg,#fffaf1 0%,#fffaf1f5 44%,#fffaf100 83%),url(img/mossy-vineyard.webp) center 65%/cover;border:1px solid #e2deca;border-radius:24px;padding:26px 28px;min-height:164px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:9px}
+.journey-hero h2{font-size:clamp(23px,3.1vw,34px);max-width:480px;text-wrap:balance}
+.journey-hero p{max-width:420px;margin:0;font-size:14px;color:#50423b}
+.journey-hero .eyebrow{font-size:12px;color:#576222;font-weight:700;letter-spacing:.04em}
+.journey-path{display:grid;grid-template-columns:repeat(var(--stations,5),minmax(0,1fr));gap:8px;position:relative;padding:7px 0}
+.journey-path:before{content:"";position:absolute;top:30px;left:9%;right:9%;height:3px;background:#e1d6d1;border-radius:9px;pointer-events:none}
+.journey-path button{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;padding:5px 2px;border:0;background:transparent;color:var(--muted);cursor:pointer;font:600 12px var(--body);text-align:center;min-width:0}
+.journey-path button .seed{display:grid;place-items:center;width:44px;height:44px;border:2px solid #dcd3c3;background:#fffaf4;color:#695962;border-radius:50% 50% 46% 54%;font:700 18px var(--display);box-shadow:0 2px 0 #e8dfd2}
+.journey-path button.current .seed{background:#5a2348;border-color:#5a2348;color:#fff;box-shadow:0 0 0 4px #ead8e7}
+.journey-path button.complete .seed{background:#e2e9ab;border-color:#778637;color:#394414;box-shadow:0 2px 0 #bfc88d}
+.journey-path button.current{color:var(--accent)}
+.journey-path button:disabled{cursor:default;opacity:.65}
+.journey-path button:disabled .seed{background:#f0ebe4;box-shadow:none}
+.journey-stage{border:1px solid #e7ddd7;background:#fffdf7;border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:13px;min-width:0}
+.journey-stage h2{font-size:clamp(19px,2.4vw,25px)}
+.journey-stage>.small{margin:0}
+.journey-stage-header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.journey-kicker{font-size:12px;color:var(--green);font-weight:700}
+.journey-actions{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;border-top:1px solid var(--line);padding-top:12px;margin-top:6px}
+.journey-actions .btn{min-height:42px}
+.journey-resource{background:#f8f4ed;border-color:#e4d9cc}
+.journey-resource summary{font-size:13px;color:var(--accent)}
+.journey-resource[open]>summary{margin-bottom:10px}
+.journey-resource .drill{padding:12px}
+.journey-result{background:#f2f3db;border:1px solid #dfe3b9;border-radius:16px;padding:14px}
+.journey-progress{display:flex;gap:8px;align-items:center;color:var(--green);font-size:12px;font-weight:600}
+.journey-progress .track{height:8px;background:#f1eee6}
+.journey-path .journey-label{max-width:100%;overflow-wrap:anywhere}
+#v1,#v2,#v5,#v7{gap:17px}
+#t1work:not([hidden]),#t2work:not([hidden]),#v5 .split,#v7 .split{display:flex!important;gap:18px}
+#t1work>.pane-l,#t2work>.pane-l,#v5 .pane-l,#v7 .pane-l{position:static;overflow:visible;max-height:none;padding-right:0}
+#t1work>.pane-r,#t2work>.pane-r,#v5 .pane-r,#v7 .pane-r{gap:14px}
+#t1work .pane-l #t1visual,#v5 #f1visual,#v7 #mo-visual{max-width:680px;margin-inline:auto;width:100%}
+#t1work .formula{grid-template-columns:1fr auto 1fr}
+#t1work textarea{min-height:90px}
+#t2work .body-block{border-top:0;padding-top:0}
+#t2work .chain{padding:2px 0}
+#t2work .link{background:#fff;border:1px solid #e7ded5;box-shadow:0 2px 0 #f0e9e1;padding:12px}
+#t2work .link.gap{background:var(--red-soft);border-color:var(--red)}
+#t2work .link .guide{display:block}
+#t2work .link-head .tag{color:#586424;line-height:1.4}
+#t2work .joint .line{background:#a3af67}
+#t2work .copybox{background:#f8faeb}
+#t2work .stage-submit{margin-top:8px}
+#v5 .journey-stage textarea{min-height:125px}
+#v5 #f1text{min-height:240px}
+#t2work .steps{position:static}
+#t1empty,#t2empty{background:#f7f5e8;border:1px solid #e8e2c3;padding:20px}
+#v3 .err-list li,#v4 .err-list li{padding:15px;border-radius:15px}
+@media(min-width:900px){
+  #t1work>.pane-r,#t2work>.pane-r,#v5 .pane-r,#v7 .pane-r{width:100%;max-width:820px;margin:auto}
+  #t1work>.pane-l,#t2work>.pane-l,#v5 .pane-l,#v7 .pane-l{width:100%;max-width:820px;margin:auto}
+}
+@media(max-width:640px){
+ .journey-hero{padding:18px;min-height:132px;background-image:linear-gradient(90deg,#fffaf1 5%,#fffaf1ef 62%,#fffaf144),url(img/mossy-vineyard.webp)}
+ .journey-stage{padding:14px;border-radius:15px}
+ .journey-path{gap:2px}.journey-path button{font-size:10px}.journey-path button .seed{width:35px;height:35px;font-size:15px}.journey-path:before{top:25px}
+ #t1work .formula{grid-template-columns:1fr}#t1work .formula .arrow{justify-self:center}
+ .wrap>header nav a{padding:7px 10px;font-size:12px}
+}
+@media(min-width:1000px){#t1work:not([hidden]),#v5 .split,#v7 .split{display:grid!important;grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}#t1work>.pane-l,#v5 .pane-l,#v7 .pane-l{position:sticky;top:18px;max-height:calc(100vh - 36px);overflow:auto}#t1work>.pane-r,#v5 .pane-r,#v7 .pane-r{margin:0}}</style>
 
 <div class="mxbar"><div class="mxbar-in">
   <a class="mxbrand" href="./" aria-label="Mossy English">mossy<span class="bs">*</span><em>English</em></a>
@@ -2044,7 +2111,7 @@ function renderDe(){
     let st=""; const tr=store.get("wmx.test."+x.d+"-"+x.t,null); if(tr&&tr.res) st+=`<span class="st st-done">Thi thử · band ${esc(tr.res.overall)}</span> `;
     if(x.t===2){const i=PROMPTS.findIndex(p=>p.dd===x.d&&p.src==="wde"); if(i>=0&&prog.t2Done.includes(i)) st+=`<span class="st st-done">Luyện: đạt</span>`; else if(i>=0&&(pk(2).tried.includes(i)||(prog.cur2&&prog.cur2.p===i))) st+=`<span class="st st-fail">Đang luyện</span>`;}
     else {const r=f1Done(x.d); if(r) st+=`<span class="st ${r.pass?"st-done":"st-fail"}">Luyện: TA ${r.ta}</span>`; if(chartFor(x.d)) st+=` <span class="tag">có hình vẽ lại</span>`;}
-    return `<li><div class="row" style="justify-content:space-between"><b>${esc(x.d)}/2026 · ${esc(x.tp)} ${st}</b><span class="crit">${esc(x.k)}</span></div><span class="small">${esc(x.q)}</span><div class="row"><a class="btn" href="#thi-${esc(x.d)}-${x.t}" style="text-decoration:none;padding:7px 16px">Làm bài · ${x.t===1?20:40} phút</a><a class="btn ghost" href="#de-${esc(x.d)}-${x.t}" style="text-decoration:none;padding:7px 16px">Luyện tập</a>${x.t===1&&!chartFor(x.d)?`<a class="small" href="${WSRC}#De-thi-IELTS-Writing-thang-${x.m}2026" target="_blank" rel="noopener">Xem hình đề gốc ↗</a>`:""}</div></li>`}).join("")||`<li class="small">Không có đề nào khớp.</li>`;
+    return `<li><div class="row" style="justify-content:space-between"><b>${esc(x.d)}/2026 · ${esc(x.tp)} ${st}</b><span class="crit">${esc(x.k)}</span></div><span class="small">${esc(x.q)}</span><div class="row"><a class="btn" href="#thi-${esc(x.d)}-${x.t}" style="text-decoration:none;padding:7px 16px">Làm bài · ${x.t===1?20:40} phút</a><a class="btn ghost" href="#de-${esc(x.d)}-${x.t}" style="text-decoration:none;padding:7px 16px">Luyện ${x.t===1?"từng đoạn":"từng mắt xích"}</a>${x.t===1?`<a class="btn ghost" href="#mo-${esc(x.d)}" style="text-decoration:none;padding:7px 16px">Chỉ viết mở bài</a>`:""}${x.t===1&&!chartFor(x.d)?`<a class="small" href="${WSRC}#De-thi-IELTS-Writing-thang-${x.m}2026" target="_blank" rel="noopener">Xem hình đề gốc ↗</a>`:""}</div></li>`}).join("")||`<li class="small">Không có đề nào khớp.</li>`;
 }
 document.addEventListener("click",e=>{const c=e.target.closest&&e.target.closest("#v4 [data-dt]"); if(c){deT=+c.dataset.dt; deKind="Tất cả"; renderDe();}});
 $("#deKind").onchange=e=>{deKind=e.target.value;renderDe()};
@@ -2204,6 +2271,194 @@ function showTestRes(){
   items.forEach(it=>{const r=R.tasks[it.t].r; if(it.t===1) r.full=true; renderResult(r,$("#tr"+it.t),it.t===1?"TA":"TR")});
   $("#tAgain").onclick=()=>{store.set(testKey(d,mode),null); renderTest(d,mode)};
 }
+
+
+/* Visual journey layer. Original routes, graders, homework, XP and draft keys remain intact. */
+const UI = (() => {
+  const q = s => document.querySelector(s);
+  const make = (tag,cls,html="") => {const e=document.createElement(tag);e.className=cls;e.innerHTML=html;return e};
+  const group = (nodes,cls="journey-stage") => {
+    const list=nodes.filter(Boolean), box=make("div",cls);
+    list[0].before(box);list.forEach(n=>box.append(n));return box;
+  };
+  const hero=(section,title,desc,eyebrow)=>{
+    const el=make("div","journey-hero",'<span class="eyebrow">'+eyebrow+'</span><h2>'+title+'</h2><p>'+desc+'</p>');
+    section.prepend(el);return el;
+  };
+  const path=(host,labels)=>{
+    const nav=make("div","journey-path");nav.style.setProperty("--stations",labels.length);
+    const buttons=labels.map((label,i)=>{
+      const b=make("button","",'<span class="seed">'+(i+1)+'</span><span class="journey-label">'+label+'</span>');
+      b.type="button";nav.append(b);return b;
+    });host.prepend(nav);
+    return {nav,buttons,paint(active,done,allowed,go){
+      buttons.forEach((b,i)=>{
+        b.className=(i===active?"current ":"")+(done[i]?"complete":"");
+        b.querySelector(".seed").textContent=done[i]?"✓":String(i+1);
+        b.disabled=!allowed[i];b.setAttribute("aria-current",i===active?"step":"false");
+        b.setAttribute("aria-label",labels[i]+(done[i]?" · Đã xong":!allowed[i]?" · Chưa mở":""));
+        b.onclick=()=>go(i);
+      });
+    }};
+  };
+  const actions=(host,onBack,onNext)=>{
+    const a=make("div","journey-actions",'<button type="button" class="btn ghost">← Quay lại</button><button type="button" class="btn">Mắt xích tiếp theo →</button>');
+    const [back,next]=a.querySelectorAll("button");back.onclick=onBack;next.onclick=onNext;host.append(a);return {a,back,next};
+  };
+  const header=(host)=>{const h=make("div","journey-stage-header",'<span class="journey-kicker"></span><h2></h2>');host.prepend(h);return (i,name,total)=>{h.firstElementChild.textContent="Chặng "+(i+1)+" / "+total;h.lastElementChild.textContent=name}};
+  const scroll=(el)=>el.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth",block:"start"});
+  const collapse=(nodes,title)=>{
+    const box=make("details","journey-resource");const sum=make("summary","",title);box.append(sum);
+    nodes[0].before(box);nodes.forEach(n=>box.append(n));return box;
+  };
+  hero(q("#v1"),"Một câu viết tốt, một mắt xích mới.","Đọc hình, ghép nhận xét với số liệu rồi sửa lại câu của mình.","TASK 1 · LUYỆN CÂU");
+  hero(q("#v2"),"Xây từng mắt xích, thành một lập luận.","Mỗi lần chỉ tập trung vào một phần; có thể quay lại bản nháp.","TASK 2 · LUYỆN DÀN Ý");
+  hero(q("#v5"),"Từng đoạn nhỏ, thành một bài hoàn chỉnh.","Luyện theo nhịp của em, không cần viết cả bài một lượt.","TASK 1 · LUYỆN CẢ BÀI");
+  hero(q("#v7"),"Hôm nay chỉ viết một câu mở bài.","Đọc đề, tìm cách diễn đạt lại rồi tự kiểm tra.","TASK 1 · INTRODUCTION");
+  q("header .sub").textContent="Luyện Writing từng mắt xích. Chọn bài, làm từng chặng nhỏ và theo dõi tiến độ.";
+  q("#t1empty strong").textContent="Bắt đầu một lượt luyện câu";
+  q("#t2empty strong").textContent="Bắt đầu một lượt dựng lập luận";
+  q("#draw1").textContent="Bắt đầu luyện câu →";q("#draw2").textContent="Bắt đầu dựng ý →";
+  const bank=make("button","btn ghost","Chọn đề luyện cả bài từng đoạn →");bank.type="button";
+  bank.onclick=()=>{deT=1;deKind="Tất cả";deQ="";q("#deQ").value="";goHash("de2026")};
+  q("#v1 .journey-hero").append(bank);
+  // Task 1 sentence drill: all original fields, timers and result handlers stay mounted.
+  const p1=q("#t1work .pane-r"), path1=path(p1,["Đọc đề","Ghép câu","Chữa lỗi"]);
+  const drill=q("#t1work .drill"), formula=q("#t1work .formula");
+  const preview=q("#t1preview").parentElement, framework=preview.nextElementSibling;
+  const grade=q("#grade1").parentElement, finish=q("#finish1").parentElement;
+  const work1=group([formula,preview,framework,grade]);
+  const review1=group([q("#out1"),q("#copy1"),finish]);
+  const h1=header(work1), hr1=header(review1);
+  const read1=make("div","journey-stage",'<div class="journey-stage-header"><span class="journey-kicker">Chặng 1 / 3</span><h2>Quan sát trước khi viết</h2></div><p class="small">Đọc hình và yêu cầu. Xác định đối tượng, đặc điểm nổi bật và số liệu cần dùng. Khi bấm vào ô viết, đồng hồ 70 giây mới chạy.</p><button type="button" class="btn">Sẵn sàng, viết câu →</button>');
+  drill.after(read1);read1.querySelector("button").onclick=()=>{stage1=1;paint1();scroll(work1)};
+  let key1="",stage1=0;
+  function paint1(){
+    const c=prog.cur1;if(!c)return;
+    const key=c.chart+":"+c.drill+":"+c.at;
+    if(key!==key1){key1=key;stage1=c.graded?2:(c.started||c.submitted?1:0)}
+    if(c.graded)stage1=2;else if(c.started||c.submitted)stage1=1;
+    path1.paint(stage1,[stage1>0,!!c.graded,!!c.graded&&!q("#finish1").disabled],[!c.started&&!c.submitted,!c.graded,!!c.graded],i=>{stage1=i;paint1();scroll(i===0?read1:i===1?work1:review1)});
+    read1.hidden=stage1!==0;work1.hidden=stage1!==1;review1.hidden=stage1!==2;
+    h1(1,"Nhận xét → số liệu",3);hr1(2,"Sửa câu, nối mắt xích",3);
+    drill.hidden=stage1===2;
+  }
+  // Task 2: one stage visible; the original mandatory correction lock remains authoritative.
+  const p2=q("#t2work .pane-r");q("#steps2").hidden=true;
+  const labels2=["Thesis","Thân bài 1","Thân bài 2","Viết đoạn","Chữa bài"];
+  const path2=path(p2,labels2);
+  const partTh=q('[data-part="thesis"]'), bodies=q("#bodies"), partEssay=q('[data-part="essay"]');
+  const essayGroup=group([partEssay,q("#grade2").parentElement]);
+  const review2=group([q("#out2"),q("#copy2"),q("#finish2").parentElement]);
+  const title2=make("div","journey-stage-header",'<span class="journey-kicker"></span><h2></h2>');
+  path2.nav.after(title2);
+  const refs=q("#t2work .pane-l");
+  collapse([q("#sample2"),q("#gram2").parentElement],"Bài mẫu và ngữ pháp bắt buộc");
+  collapse([q("#next2").parentElement],"Đổi đề luyện");
+  partTh.classList.add("journey-stage");bodies.classList.add("journey-stage");
+  const a2=actions(p2,()=>select2(stage2-1),()=>select2(stage2+1));
+  let key2="",stage2=0,lastGrade=null;
+  function state2(){
+    const r=st.res||{}, done=["thesis","b0","b1"].map(k=>!!r[k]&&(!partSlots(k)||!!(st.copied||{})[k]));
+    done.push(!!prog.cur2?.graded,!!prog.cur2?.graded&&!q("#finish2").disabled);
+    const pending=pendingPart(), idx=["thesis","b0","b1"].indexOf(pending);
+    const first=done.findIndex(x=>!x);
+    const limit=idx>=0?idx:first<0?4:Math.min(4,first);
+    // Legacy drafts can contain an already submitted later section. Keep every such section accessible.
+    const allowed=labels2.map((_,i)=>idx>=0?i===idx:i<=limit||done[i]||(i===4&&!!prog.cur2?.graded));
+    return {done,allowed,idx,limit};
+  }
+  function select2(i){
+    const v=state2();
+    if(i<0||i>4||!v.allowed[i])return;
+    stage2=i;paint2();scroll(title2);
+  }
+  function paint2(){
+    if(!prog.cur2||q("#t2work").hidden)return;
+    const v=state2(), key=prog.cur2.p+":"+prog.cur2.at, graded=prog.cur2.graded;
+    if(key!==key2){key2=key;stage2=v.idx>=0?v.idx:graded?4:v.limit;lastGrade=graded}
+    if(v.idx>=0)stage2=v.idx;
+    else if(graded&&graded!==lastGrade)stage2=4;
+    else if(!v.allowed[stage2])stage2=v.limit;
+    lastGrade=graded;
+    path2.paint(stage2,v.done,v.allowed,select2);
+    title2.firstElementChild.textContent="Chặng "+(stage2+1)+" / 5";
+    title2.lastElementChild.textContent=["Viết thông điệp của bài","Dựng chuỗi ý thứ nhất","Dựng chuỗi ý thứ hai","Biến chuỗi ý thành đoạn","Đọc phản hồi và sửa bài"][stage2];
+    partTh.hidden=stage2!==0;bodies.hidden=stage2!==1&&stage2!==2;
+    bodies.querySelectorAll("[data-part]").forEach(el=>el.hidden=el.dataset.part!=="b"+(stage2-1));
+    essayGroup.hidden=stage2!==3;review2.hidden=stage2!==4;
+    a2.back.hidden=stage2===0||!v.allowed[stage2-1];
+    a2.next.hidden=stage2===4||!v.allowed[stage2+1];
+    a2.a.hidden=a2.back.hidden&&a2.next.hidden;
+    a2.next.textContent="Mắt xích tiếp theo →";
+  }
+  // Task 1 full essay: guided editor writes into the very same saved full-text draft.
+  // Existing irregular-format drafts remain in the full editor, unmodified.
+  const p5=q("#v5 .pane-r"), full=q("#f1text"), fullRow=q("#f1grade").parentElement;
+  const fullInfo=full.previousElementSibling, fullLint=q("#f1lint"), fullOut=q("#f1out");
+  const editor=group([fullInfo,full,fullLint,fullRow,fullOut]);
+  const names5=["Đọc hình","Mở bài","Overview","Thân bài 1","Thân bài 2"];
+  const path5=path(p5,names5);const guided=make("div","journey-stage");
+  editor.before(guided);const title5=header(guided);
+  const desc=make("p","small");guided.append(desc);
+  const field=make("textarea","");field.id="journeyParagraph";field.setAttribute("aria-label","Đoạn đang luyện");guided.append(field);
+  const tiny=make("div","journey-progress",'<div class="track"><div class="fill"></div></div><span></span>');
+  guided.append(tiny);
+  const a5=actions(guided,()=>choose5(step5-1),()=>{if(step5===4)showFull5();else choose5(step5+1)});
+  const mode=make("div","row",'<button class="btn ghost" type="button">Xem cả bài / chấm bài</button><span class="small">Bản nháp vẫn được lưu trên trình duyệt.</span>');
+  p5.append(mode);const toggle=mode.querySelector("button");
+  const fullTip=make("p","small","Đọc lại cả bài, điều chỉnh nếu cần rồi nộp để nhận phản hồi ước tính từ hệ thống chấm hiện có.");editor.prepend(fullTip);
+  let step5=0, parts5=["","","",""], fullMode=false, irregular=false;
+  const prompts5=["Xác định loại biểu đồ, các nhóm hoặc giai đoạn, và điểm nổi bật. Chưa cần viết câu nào.","Diễn đạt lại đề bằng một câu; giữ đúng đối tượng, nơi chốn và thời gian nếu có.","Nêu hai đặc điểm chính, không liệt kê chi tiết số liệu.","Chọn nhóm số liệu hoặc giai đoạn đầu. Viết từng câu rõ ràng rồi nối thành đoạn.","Tả nhóm hoặc giai đoạn còn lại; so sánh nếu phù hợp. Sau đó ghép và kiểm tra cả bài."];
+  function split5(text){
+    if(!text.trim())return ["","","",""];
+    const p=text.includes("\n\n")?text.split("\n\n"):text.split("\n");
+    if(p.length>4||(p.length===1&&nW(text)>45))return null;
+    return Array.from({length:4},(_,i)=>p[i]||"");
+  }
+  function update5(){
+    const done=parts5.map(x=>!!x.trim()), completed=done.filter(Boolean).length;
+    path5.paint(fullMode?4:step5,[step5>0||completed>0,...done],[true,true,true,true,true],i=>{if(!irregular)choose5(i)});
+    path5.nav.hidden=irregular;
+    tiny.querySelector(".fill").style.width=completed*25+"%";
+    tiny.lastElementChild.textContent=completed+"/4 đoạn có bản nháp";
+    a5.next.disabled=step5>0&&!parts5[step5-1].trim();
+  }
+  function paint5(){
+    guided.hidden=fullMode;editor.hidden=!fullMode;toggle.hidden=irregular;
+    toggle.textContent=fullMode?"← Quay lại từng chặng":"Xem cả bài / chấm bài";
+    title5(step5,names5[step5],5);desc.textContent=prompts5[step5];field.hidden=step5===0;
+    field.placeholder=["","The chart illustrates …","Overall, …","Viết đoạn thân bài thứ nhất…","Viết đoạn thân bài thứ hai…"][step5];
+    field.value=step5?parts5[step5-1]:"";
+    a5.back.hidden=step5===0;a5.next.textContent=step5===4?"Ghép bài và kiểm tra →":"Mắt xích tiếp theo →";
+    update5();
+  }
+  function choose5(i){
+    if(i<0||i>4||irregular)return;
+    if(fullMode){const p=split5(full.value);if(!p){irregular=true;paint5();return}parts5=p}
+    step5=i;fullMode=false;paint5();scroll(guided);
+  }
+  function showFull5(){fullMode=true;paint5();scroll(editor)}
+  field.addEventListener("input",()=>{
+    if(!step5)return;parts5[step5-1]=field.value;
+    full.value=parts5.slice(0,Math.max(1,parts5.findLastIndex(x=>!!x.trim())+1)).join("\n\n");
+    full.dispatchEvent(new Event("input",{bubbles:true}));update5();
+  });
+  toggle.onclick=()=>fullMode?choose5(step5):showFull5();
+  function reset5(){
+    const p=split5(full.value);irregular=!p;parts5=p||["","","",""];
+    const first=parts5.findIndex(x=>!x.trim());step5=parts5.some(x=>!!x.trim())?(first<0?4:first+1):0;
+    fullMode=irregular||!!fullOut.textContent.trim();paint5();
+  }
+  // Keep existing progression hooks, add presentation updates only.
+  const r1=renderT1, f1=showFinish1, r2=renderSteps2, f2=showFinish2, r5=renderF1;
+  renderT1=function(){r1();paint1()};
+  showFinish1=function(){f1();paint1()};
+  renderSteps2=function(){r2();paint2()};
+  showFinish2=function(){f2();paint2()};
+  renderF1=function(){r5();if(f1Item())reset5()};
+  return {paint1,paint2};
+})();
 
 renderT1(); renderT2(); route(); initDb();
 
