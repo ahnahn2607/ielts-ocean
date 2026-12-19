@@ -1297,7 +1297,7 @@ function playSeg(){
   if(!playerReady){$('dInErr').textContent='Video đang tải, đợi một chút rồi bấm lại.';return}
   $('dInErr').textContent='';
   if(cur.selfCheck)refreshSelfSegments();
-  const s=cur.segs[idx],nx=cur.segs[idx+1],st=Math.max(0,s.s-0.12),end=nx?Math.min(s.e+0.25,nx.s+0.05):s.e+0.5;
+  const s=cur.segs[idx],nx=cur.segs[idx+1],st=Math.max(0,s.s-0.12),end=s.e+1.1;/* nghe thêm khoảng 1 giây sau câu để không bị ngắt sớm */
   clearInterval(stopTimer);applyRate();
   try{player.pauseVideo()}catch(e){}
   player.seekTo(st,true);player.playVideo();
