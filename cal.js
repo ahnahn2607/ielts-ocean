@@ -39,6 +39,7 @@ function catOf(x){
   if(/dolenglish.*-listening/.test(l))return CATS[0];
   if(/luyennoi\.com/.test(l))return CATS[3];
   if(/youpass\.vn\/(practice|thi-thu)\/listening/.test(l))return CATS[0];
+  if(/^rvocab/.test(l))return CATS[1];
   if(/^matxich/.test(l))return CATS[2];
   const t=(x.task||'')+' '+(x.note||'');
   if(/với cô|phụ đạo|giáo trình|buổi học/i.test(x.task||''))return CATS[5];
