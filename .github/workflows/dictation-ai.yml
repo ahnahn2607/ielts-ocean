@@ -1,0 +1,172 @@
+name: Mossy Dictation AI
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'dict/ai-queue.json'
+      - 'tools/transcribe_queue.py'
+      - 'tools/test_transcribe_queue.py'
+      - '.github/workflows/dictation-ai.yml'
+  schedule:
+    - cron: '43 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      video_id:
+        description: YouTube video ID (11 characters, optional)
+        required: false
+        type: string
+      media_url:
+        description: Public direct audio/video file of the same recording, with reuse permission
+        required: false
+        type: string
+      rights:
+        description: Permission for publishing the transcript
+        type: choice
+        options: [owned, cc-by, public-domain, written-permission]
+        default: owned
+      credit:
+        description: Creator, source, and permission or license reference
+        required: false
+        type: string
+      retry:
+        description: Retry previously failed jobs
+        type: boolean
+        default: false
+      smoke_test:
+        description: Test real Whisper inference using synthetic speech
+        type: boolean
+        default: false
+# Share the lock with the existing subtitle job.
+concurrency: transcripts
+permissions:
+  contents: read
+jobs:
+  transcribe:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    outputs:
+      changed: ${{ steps.changed.outputs.changed }}
+    env:
+      MOSSY_VIDEO_ID: ${{ inputs.video_id || '' }}
+      MOSSY_MEDIA_URL: ${{ inputs.media_url || '' }}
+      MOSSY_RIGHTS: ${{ inputs.rights || '' }}
+      MOSSY_CREDIT: ${{ inputs.credit || '' }}
+      MOSSY_RETRY: ${{ inputs.retry || false }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate and test queue
+        run: |
+          python -m unittest discover -s tools -p test_transcribe_queue.py
+          python tools/transcribe_queue.py --validate-only
+      - name: Prepare worker
+        id: pending
+        shell: bash
+        run: |
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import sys, os
+          sys.path.insert(0, 'tools')
+          import transcribe_queue as t
+          jobs = t.read_json(t.ROOT/'ai-queue.json', [])
+          statuses = t.read_json(t.ROOT/'ai-status.json', {})
+          retry = os.environ.get('MOSSY_RETRY') == 'true'
+          pending = any(not (t.ROOT/(j['video_id']+'.vtt')).exists() and
+                        (retry or statuses.get(j['video_id'], {}).get('fingerprint') != t.fingerprint(t.normalize(j)) or
+                         statuses.get(j['video_id'], {}).get('status') != 'failed')
+                        for j in jobs)
+          print('work=' + str(pending or bool(os.environ.get('MOSSY_VIDEO_ID'))).lower())
+          PY
+      - name: Install Whisper and media tools
+        if: steps.pending.outputs.work == 'true' || inputs.smoke_test == true || github.event_name == 'push'
+        run: |
+          python -m pip install --disable-pip-version-check -r tools/requirements-transcription.txt
+          command -v ffmpeg >/dev/null || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+      - name: Smoke test with synthetic speech
+        if: inputs.smoke_test == true || (github.event_name == 'push' && steps.pending.outputs.work == 'false')
+        run: |
+          sudo apt-get update && sudo apt-get install -y espeak-ng
+          espeak-ng -v en-us -s 135 -w /tmp/mossy-smoke.wav "Practice your English listening every day. Listen carefully and write the words you hear."
+          python - <<'PY'
+          from faster_whisper import WhisperModel
+          m = WhisperModel('base.en', device='cpu', compute_type='int8')
+          segments, _ = m.transcribe('/tmp/mossy-smoke.wav', language='en', beam_size=3)
+          text = ' '.join(s.text for s in segments)
+          assert len(text.split()) >= 5, 'No usable speech recognized'
+          print('Real model smoke test passed')
+          PY
+      - name: Process queued jobs
+        if: steps.pending.outputs.work == 'true'
+        run: |
+          if [[ "$MOSSY_RETRY" == "true" ]]; then
+            python tools/transcribe_queue.py --retry
+          else
+            python tools/transcribe_queue.py
+          fi
+      - name: Check output
+        id: changed
+        shell: bash
+        run: |
+          if [[ -n "$(git status --porcelain -- dict/)" ]]; then
+            echo 'changed=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'changed=false' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Pass transcripts to publisher
+        if: steps.changed.outputs.changed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: mossy-transcripts
+          path: |
+            dict/*.vtt
+            dict/ai-status.json
+          retention-days: 1
+          if-no-files-found: error
+  publish:
+    needs: transcribe
+    if: needs.transcribe.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          name: mossy-transcripts
+          path: incoming
+      - name: Merge new subtitle files and status
+        run: |
+          python - <<'PY'
+          import re, pathlib, json, shutil
+          d=pathlib.Path('dict')
+          incoming=pathlib.Path('incoming')
+          valid=re.compile(r'^[A-Za-z0-9_-]{11}\.vtt$')
+          for f in incoming.rglob('*.vtt'):
+              if not valid.fullmatch(f.name):
+                  raise ValueError('Invalid subtitle filename')
+              target=d/f.name
+              if not target.exists() and f.read_text(encoding='utf-8').startswith('WEBVTT'):
+                  shutil.copyfile(f,target)
+          status_file=d/'ai-status.json'
+          status=json.loads(status_file.read_text()) if status_file.exists() else {}
+          incoming_status=next(incoming.rglob('ai-status.json'))
+          for vid, record in json.loads(incoming_status.read_text()).items():
+              if re.fullmatch(r'[A-Za-z0-9_-]{11}', vid):
+                  if record.get('status') != 'ready' or (d/(vid+'.vtt')).exists():
+                      if (status.get(vid,{}).get('review') == 'approved' and record.get('status') == 'ready'):
+                          continue
+                      status[vid]=record
+          status_file.write_text(json.dumps(status,ensure_ascii=False,indent=2,sort_keys=True)+'\n')
+          ids=sorted(f.stem for f in d.glob('*.vtt') if valid.fullmatch(f.name))
+          (d/'index.json').write_text(json.dumps(ids,indent=2)+'\n')
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add dict/*.vtt dict/ai-status.json dict/index.json
+          git diff --cached --quiet || (git commit -m "Mossy: lưu phụ đề AI đã xử lý" && git push)
