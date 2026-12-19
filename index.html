@@ -130,6 +130,11 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:30px 16px 50px
 .pbar i{display:block;height:100%;background:var(--glow);width:0;transition:width .3s}
 .ctrls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .ctrls select{height:44px;border-radius:999px;border:1px solid var(--line);background:var(--inset);padding:0 12px;font-size:15px}
+.dgap{font-size:19px;line-height:2.3;background:var(--inset);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
+.gapin{font:inherit;font-size:18px;border:0;border-bottom:2px solid var(--green,#456d4d);background:transparent;color:inherit;padding:0 4px;margin:0 2px;text-align:center;border-radius:4px}
+.gapin:focus{outline:2px solid var(--gold,#f4d879);outline-offset:2px}
+.gapin.ok{background:rgba(63,110,60,.15);border-color:#3f6e3c}.gapin.no{background:rgba(162,65,47,.15);border-color:#a2412f}
+.gapans{color:#3f6e3c;font-weight:700;font-size:15px;margin-left:2px}
 .dinput{width:100%;min-height:96px;border-radius:14px;border:1px solid var(--line);background:var(--inset);padding:12px;font-size:17px;line-height:1.5;resize:vertical}
 .hint{font:15px/1.7 ui-monospace,monospace;color:var(--glow);letter-spacing:.5px;margin:0}
 .result{font-size:17px;line-height:1.8}
@@ -388,8 +393,10 @@ h1,h2,h3,p,li,b,span,a,label{overflow-wrap:anywhere}
                 <select id="dRate" aria-label="Tốc độ phát"><option value="1">1x</option><option value="0.75">0.75x</option><option value="0.5">0.5x</option></select>
                 <button class="btn" id="dHint" type="button">Gợi ý</button>
                 <button class="btn" id="dShow" type="button">Đáp án</button>
+                <select id="dMode" aria-label="Cách làm"><option value="gap">Điền từ khó</option><option value="full">Gõ cả câu</option></select>
               </div>
               <p class="hint" id="dHintBox" hidden></p>
+              <div class="dgap" id="dGap" hidden></div>
               <textarea class="dinput" id="dIn" placeholder="Gõ những gì bạn nghe được…" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
               <div class="ctrls">
                 <button class="btn pri" id="dCheck" type="button">Kiểm tra</button>
@@ -1277,14 +1284,58 @@ function fillTitle(){
   setTimeout(()=>{try{const t=player.getVideoData().title;if(t&&cur&&cur.autoTitle){cur.title=t;cur.autoTitle=false;$('dLessonTitle').textContent=t;save()}}catch(e){}},1500);
 }
 function applyRate(){try{player.setPlaybackRate(Number($('dRate').value))}catch(e){}}
-$('dRate').onchange=()=>{applyRate();$('dIn').focus()};
+$('dRate').onchange=()=>{applyRate();dFocus()};
 
+/* Chế độ điền từ: hiện cả câu, chỉ để trống 1–2 từ khó (ưu tiên danh từ, nhất là danh từ số nhiều) */
+let dMode='gap';try{dMode=localStorage.getItem('mossy-dmode')||'gap'}catch(e){}
+const GSTOP=new Set("the a an and or but of to in on at for with from by as is are was were be been being have has had do does did this that these those there here they them their we our you your he she his her it its my me not no so very just also can could will would should may might must about into over than then when what which who how why where all some any more most such one two three four five six seven eight nine ten because while after before through out up down off only own same other each few both many much well even still like really going gonna yeah okay just thing things something anything everything people lot lots kind sort".split(' '));
+const GDET=new Set("a an the my your his her their our its this that these those some many few several every each another two three four five".split(' '));
+const gapOn=()=>dMode==='gap'&&cur&&!cur.selfCheck;
+function gapPick(t){
+  const parts=t.split(/(\s+)/),cand=[];let prev='',words=0;
+  parts.forEach((p,i)=>{if(!p||/^\s+$/.test(p))return;const core=p.replace(/^[^A-Za-z0-9']+|[^A-Za-z0-9']+$/g,''),lw=core.toLowerCase();
+    if(core.length>=4&&!GSTOP.has(lw)&&/^[A-Za-z][A-Za-z-]*$/.test(core)){let sc=core.length;
+      if(/(?<![su])s$/.test(lw)||/es$/.test(lw))sc+=4;if(GDET.has(prev))sc+=3;
+      if(/(tion|sion|ment|ness|ity|ance|ence|ship|ism|ist|ure|age|er|or)s?$/.test(lw))sc+=2;
+      if(/(ly|ing|ed)$/.test(lw))sc-=4;if(words===0)sc-=2;cand.push({i,sc})}
+    prev=lw;words++});
+  return {parts,g:cand.sort((a,b)=>b.sc-a.sc).slice(0,words>=9?2:1).map(c=>c.i).sort((a,b)=>a-b)};
+}
+const gapCore=w=>w.replace(/^[^A-Za-z0-9']+|[^A-Za-z0-9']+$/g,'');
+const gapNorm=w=>w.toLowerCase().replace(/[’‘`´]/g,"'").replace(/[^a-z0-9']/g,'');
+function drawGap(){
+  const on=gapOn();$('dGap').hidden=!on;$('dIn').hidden=on;if(!on)return;
+  const {parts,g}=gapPick(cur.segs[idx].t);cur._gap={parts,g};
+  if(!g.length){$('dGap').hidden=true;$('dIn').hidden=false;return}
+  $('dGap').innerHTML=parts.map((p,i)=>{if(!g.includes(i))return esc(p);const core=gapCore(p),k=p.indexOf(core);
+    return esc(p.slice(0,k))+`<input class="gapin" data-i="${i}" size="${Math.max(5,core.length+1)}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Từ còn thiếu">`+esc(p.slice(k+core.length))}).join('');
+  $('dGap').querySelectorAll('.gapin').forEach(inp=>inp.addEventListener('keydown',e=>{
+    if(e.key==='Enter'&&!e.isComposing){e.preventDefault();checked?next():check()}
+    else if(e.key==='Tab'&&!e.shiftKey&&!e.ctrlKey&&!e.altKey&&!e.metaKey){e.preventDefault();if(!e.repeat)playSeg()}
+  }));
+}
+const dFocus=()=>{const f=gapOn()&&!$('dGap').hidden?$('dGap').querySelector('.gapin:not([readonly])'):null;(f||$('dIn')).focus()};
+function checkGap(){
+  const ins=[...$('dGap').querySelectorAll('.gapin')];
+  if(ins.every(x=>!x.value.trim())){$('dInErr').textContent='Điền từ còn thiếu trước đã.';ins[0].focus();return}
+  let ok=0;const miss=[];
+  ins.forEach(x=>{const ans=gapCore(cur._gap.parts[+x.dataset.i]);const good=gapNorm(x.value)===gapNorm(ans);x.readOnly=true;x.classList.add(good?'ok':'no');
+    if(good)ok++;else{miss.push([x.value.trim(),ans]);x.insertAdjacentHTML('afterend',`<span class="gapans">${esc(ans)}</span>`)}});
+  const pct=Math.round(ok/ins.length*100);
+  if(pct===100&&cur.scores&&cur.scores[idx]!==100&&window.MossyGame)MossyGame.award(2,'dictation','dict:'+cur.videoId+':'+Math.round(cur.segs[idx].s*100));
+  cur.scores=cur.scores||{};cur.scores[idx]=pct;checked=true;logStudy('d');save();
+  $('dBar').style.width=Math.round(Object.keys(cur.scores).length/cur.segs.length*100)+'%';
+  $('dRes').innerHTML=`<p><span class="pct">${ok}/${ins.length}</span> <span class="small">${pct===100?'Đúng hết!':'Sai: '+miss.map(([a,b])=>`<s>${esc(a||'(trống)')}</s> → <b>${esc(b)}</b>`).join(', ')+'. Nhớ soát s/es của danh từ.'}</span></p>`;
+  $('dCheck').textContent=idx<cur.segs.length-1?'Câu tiếp':'Xem kết quả';
+}
+$('dMode').value=dMode;
+$('dMode').onchange=()=>{dMode=$('dMode').value;try{localStorage.setItem('mossy-dmode',dMode)}catch(e){}if(cur)goSeg(idx,false);dFocus()};
 function goSeg(i,autoplay){
   if(!cur)return;
   idx=Math.max(0,Math.min(i,cur.segs.length-1));checked=false;cur.pos=idx;
   $('dCount').textContent=`Câu ${idx+1}/${cur.segs.length}`;
   $('dBar').style.width=Math.round(Object.keys(cur.scores||{}).length/cur.segs.length*100)+'%';
-  $('dIn').value='';$('dHintBox').hidden=true;$('dInErr').textContent='';
+  $('dIn').value='';$('dHintBox').hidden=true;$('dInErr').textContent='';drawGap();
   const prev=(cur.scores||{})[idx];
   $('dRes').innerHTML=prev!=null?`<p class="small">Lần trước: ${prev}%</p>`:'';
   $('dCheck').textContent='Kiểm tra';
@@ -1308,10 +1359,11 @@ function playSeg(){
     if(!settled){if(t>=st-0.6&&t<=st+1.5||Date.now()-t0>2500)settled=true;else return}
     if(t>=end){try{player.pauseVideo()}catch(e){}clearInterval(stopTimer);stopTimer=null}
   },50);
-  $('dIn').focus();
+  dFocus();
 }
 function check(){
   if(!cur)return;
+  if(gapOn()&&!$('dGap').hidden){checkGap();return}
   const typed=$('dIn').value.trim();
   if(!typed){$('dInErr').textContent='Gõ câu bạn nghe được trước đã.';$('dIn').focus();return}
   if(cur.selfCheck){checked=true;$('dRes').innerHTML='<p class="small">Bật nút CC trên video, nghe lại đoạn này rồi so sánh từng từ với phần bạn vừa gõ. Nếu video không có CC, hãy nghe lại để tự sửa; không có đáp án tự động.</p>';$('dCheck').textContent='Đã đối chiếu';return}
@@ -1335,10 +1387,11 @@ $('dNext').onclick=()=>goSeg(idx+1,true);
 $('dCheck').onclick=()=>checked?next():check();
 $('dHint').onclick=()=>{
   if(!cur)return;
+  if(gapOn()&&!$('dGap').hidden){$('dGap').querySelectorAll('.gapin').forEach(x=>{const a=gapCore(cur._gap.parts[+x.dataset.i]);x.placeholder=a.charAt(0)+'_'.repeat(Math.max(0,a.length-1))});dFocus();return}
   $('dHintBox').textContent=expTokens(cur.segs[idx].t).map(x=>x.o.charAt(0)+'_'.repeat(Math.max(0,x.n.length-1))).join(' ');
   $('dHintBox').hidden=false;$('dIn').focus();
 };
-$('dShow').onclick=()=>{if(!cur)return;if(cur.selfCheck){$('dRes').innerHTML='<p class="small">Bật CC trong trình phát YouTube rồi bấm Nghe đoạn này để đối chiếu phần bạn vừa gõ. Video không có CC sẽ không có đáp án sẵn.</p>';return}$('dRes').innerHTML=`<p class="small">Đáp án:</p><p>${esc(cur.segs[idx].t)}</p>`;$('dIn').focus()};
+$('dShow').onclick=()=>{if(!cur)return;if(cur.selfCheck){$('dRes').innerHTML='<p class="small">Bật CC trong trình phát YouTube rồi bấm Nghe đoạn này để đối chiếu phần bạn vừa gõ. Video không có CC sẽ không có đáp án sẵn.</p>';return}$('dRes').innerHTML=`<p class="small">Đáp án:</p><p>${esc(cur.segs[idx].t)}</p>`;dFocus()};
 $('dIn').addEventListener('input',()=>{$('dInErr').textContent=''});
 $('dIn').addEventListener('keydown',e=>{
   if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();checked?next():check()}
