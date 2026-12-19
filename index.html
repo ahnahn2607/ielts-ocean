@@ -344,7 +344,7 @@ h1,h2,h3,p,li,b,span,a,label{overflow-wrap:anywhere}
             <form id="dForm" class="form" novalidate>
               <label class="full">Link YouTube<input id="dUrl" inputmode="url" placeholder="https://www.youtube.com/watch?v=..."></label>
               <label class="full">Tên bài (không bắt buộc)<input id="dTitle" maxlength="120" placeholder="Để trống thì lấy tên video"></label>
-              <label class="full">Transcript<textarea id="dText" style="height:170px" placeholder="Dán bản chép lời có mốc thời gian, ví dụ:&#10;0:03&#10;Have you ever wondered&#10;0:06&#10;why we dream at night?"></textarea></label>
+              <label class="full">Transcript (không bắt buộc nếu tự đối chiếu)<textarea id="dText" style="height:170px" placeholder="Dán bản chép lời có mốc thời gian, ví dụ:&#10;0:03&#10;Have you ever wondered&#10;0:06&#10;why we dream at night?"></textarea></label>
             </form>
             <label class="chk" style="margin-top:10px"><input type="checkbox" id="dClean"> Tự làm sạch transcript: bỏ yeah, um, uh, oh…, tiếng động như [Music], [Applause], tên người nói, chữ lặp do phụ đề tự động; sửa “i” thành “I”. Khi chấm cũng không bắt gõ các từ đệm này.</label>
             <div class="formacts" style="justify-content:flex-start;margin-top:10px"><button class="btn" id="dOpenYT" type="button" hidden>Mở video trên YouTube để copy transcript ↗</button></div>
@@ -357,7 +357,8 @@ h1,h2,h3,p,li,b,span,a,label{overflow-wrap:anywhere}
           <h2 style="margin-top:34px">Bài của bạn</h2>
           <div class="lessons" id="dList"></div>
           <h2 style="margin-top:40px">Thư viện gợi ý</h2>
-          <p class="small" style="max-width:70ch">Band là mức gợi ý theo tốc độ nói, giọng và độ khó từ vựng. Video gắn nhãn "Mở là học ngay" đã có sẵn phụ đề, bấm là vào học luôn. Video còn lại thì bấm "Chọn bài", rồi mở video trên YouTube: "…" → Hiện bản chép lời → copy và dán vào ô Transcript ở trên. Nếu bản chép lời có chọn ngôn ngữ, ưu tiên "English" thay vì "English (auto-generated)" để câu có dấu chấm, cắt câu đẹp hơn.</p>
+          <p class="small" style="max-width:70ch">Band là mức gợi ý theo tốc độ nói, giọng và độ khó từ vựng. Video gắn nhãn "Mở là học ngay" đã có sẵn phụ đề, bấm là vào học luôn. Video chưa có phụ đề lưu sẵn vẫn có thể luyện ngay theo từng đoạn 10 giây và tự đối chiếu bằng nút CC của YouTube. Chế độ này không chấm điểm tự động. Bạn cũng có thể bổ sung phụ đề được phép sử dụng để tạo bài chấm tự động.</p>
+          <label class="chk" style="margin:14px 0"><input type="checkbox" id="libReadyOnly"> Chỉ hiện bài có phụ đề chấm tự động</label>
           <div class="chips" id="libChips" role="group" aria-label="Lọc thư viện theo thể loại"></div>
           <div class="lessons" id="libList" style="margin-top:14px"></div>
         </section>
@@ -371,7 +372,7 @@ h1,h2,h3,p,li,b,span,a,label{overflow-wrap:anywhere}
           <div class="dlay">
             <div>
               <div class="player"><div id="ytp"></div></div>
-              <p class="small">Mẹo: tắt phụ đề (CC) trên video để không nhìn thấy đáp án.</p>
+              <p class="small">Mẹo: tắt phụ đề (CC) khi nghe. Nếu đang tự đối chiếu, bật lại CC sau khi gõ.</p>
             </div>
             <div class="dpanel">
               <div class="segnav">
@@ -1044,17 +1045,18 @@ function stopPlayer(){if(typeof clockStop==='function')clockStop();clearInterval
 
 function lessonStats(l){
   const sc=Object.values(l.scores||{});
+  if(l.selfCheck)return{done:Object.keys(l.selfDone||{}).length,avg:null};
   return{done:sc.length,avg:sc.length?Math.round(sc.reduce((a,b)=>a+b,0)/sc.length):0};
 }
 function renderLib(){
   renderLibrary();
-  if(!lessons.length){$('dList').innerHTML='<p class="small">Chưa có bài nào. Dán link và transcript ở trên để tạo bài đầu tiên.</p>';return}
+  if(!lessons.length){$('dList').innerHTML='<p class="small">Chưa có bài nào. Chọn một video trong thư viện hoặc dán link YouTube để luyện ngay.</p>';return}
   $('dList').innerHTML=lessons.map(l=>{
     const st=lessonStats(l);
     return`<article class="card">
       <div class="thumb" style="background-image:url('https://i.ytimg.com/vi/${esc(l.videoId)}/mqdefault.jpg')"></div>
       <h3>${esc(l.title)}</h3>
-      <p class="note">${st.done}/${l.segs.length} câu đã làm${st.done?' · trung bình '+st.avg+'%':''}</p>
+      <p class="note">${st.done}/${l.segs.length} ${l.selfCheck?'đoạn đã đối chiếu · Tự kiểm tra':'câu đã làm'+(st.done?' · trung bình '+st.avg+'%':'')}</p>
       <div class="acts"><button type="button" class="btn pri" data-open="${l.id}">${st.done?'Luyện tiếp':'Bắt đầu'}</button><button type="button" data-ldel="${l.id}">Xóa</button></div>
     </article>`}).join('');
 }
@@ -1119,9 +1121,32 @@ const LIB=[
   ['dg90EiwWILA',5,9,'Astrolabe Rebirth · Chapter 18: Astrolabe Rebirth','Voices by INaudio · audiobook chính thức','37:03',0,'6.5–8.0'],
   ['eT49680Gkrw',5,9,'Astrolabe Rebirth · Epilogue','Voices by INaudio · audiobook chính thức','13:25',0,'6.5–8.0']
 ].map(([id,c,tp,title,ch,len,cc,band])=>({id,cat:LIB_CATS[c],topic:LIB_TOPICS[tp],title,ch,len,cc:!!cc,band}));
-let libCat='Tất cả';
+let libCat='Tất cả';let libReadyOnly=false;
 /* Phụ đề dựng sẵn trong thư mục dict/ (tools/fetch_transcripts.py tạo ra). Có file thì khỏi dán transcript. */
 const DICT_READY=new Set();
+const SELF_WINDOW=10;
+function selfSegments(duration){
+  if(!Number.isFinite(duration)||duration<=0)return [];
+  return Array.from({length:Math.ceil(duration/SELF_WINDOW)},(_,i)=>({s:i*SELF_WINDOW,e:Math.min(duration,(i+1)*SELF_WINDOW),t:''}));
+}
+function refreshSelfSegments(){
+  if(!cur||!cur.selfCheck||!playerReady)return;
+  let duration;try{duration=player.getDuration()}catch(e){return}
+  const segments=selfSegments(duration);
+  if(!segments.length||cur.segs.length===segments.length&&cur.segs.at(-1).e===segments.at(-1).e)return;
+  cur.segs=segments;idx=Math.min(idx,segments.length-1);cur.pos=idx;
+  drawSelfCount();save();
+}
+function drawSelfCount(){
+  const seg=cur.segs[idx];
+  $('dCount').textContent='Đoạn '+(idx+1)+'/'+cur.segs.length+' · '+fmtT(seg.s)+'–'+fmtT(seg.e);
+  $('dBar').style.width=Math.round(Object.keys(cur.selfDone||{}).length/cur.segs.length*100)+'%';
+}
+function makeSelfLesson(id,title){
+  const l={id:'d'+Date.now(),videoId:id,title:title||'Video '+id,autoTitle:!title,segs:[{s:0,e:SELF_WINDOW,t:''}],pos:0,scores:{},selfCheck:true,selfDone:{},seg2:1,created:Date.now()};
+  lessons.unshift(l);save();openLesson(l.id);
+}
+
 fetch('dict/index.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(a=>{(Array.isArray(a)?a:[]).forEach(id=>DICT_READY.add(id));if(!$('dLib').hidden)renderLibrary()}).catch(()=>{});
 async function bakedSegs(id){
   if(!/^[\w-]{11}$/.test(id))return null;
@@ -1134,31 +1159,33 @@ function makeLesson(id,title,segs){
   openLesson(l.id);
 }
 function libCard(x){
-  const mine=lessons.find(l=>l.videoId===x.id);
-  const long=!!x.len&&(x.len.split(':').length>2||parseInt(x.len)>=25),ready=DICT_READY.has(x.id);
+  const ready=DICT_READY.has(x.id);
+  const mine=lessons.find(l=>l.videoId===x.id&&(!ready||!l.selfCheck));
+  const long=!!x.len&&(x.len.split(':').length>2||parseInt(x.len)>=25);
   return`<article class="card">
       <div class="thumb" style="background-image:url('https://i.ytimg.com/vi/${x.id}/mqdefault.jpg')"></div>
-      <div class="top"><span class="tag b">Band ${esc(x.band)}</span><span class="tag">${esc(x.cat)}</span>${x.len?`<span class="tag s">${esc(x.len)}</span>`:''}${ready?'<span class="tag b">Mở là học ngay</span>':''}${x.cc?'<span class="tag s">Phụ đề chuẩn</span>':''}</div>
+      <div class="top"><span class="tag b">Band ${esc(x.band)}</span><span class="tag">${esc(x.cat)}</span>${x.len?`<span class="tag s">${esc(x.len)}</span>`:''}${ready?'<span class="tag b">Mở là học ngay</span>':'<span class="tag">Tự đối chiếu CC</span>'}${x.cc?'<span class="tag s">Phụ đề chuẩn</span>':''}</div>
       <h3>${esc(x.title)}</h3>
       <p class="note">${esc(x.ch)}${long?' · Video dài: mỗi lần làm 15–20 câu là vừa.':''}</p>
-      <div class="acts">${mine?`<button type="button" class="btn pri" data-open="${mine.id}">Luyện tiếp</button>`:`<button type="button" class="btn pri" data-pick="${x.id}">${ready?'Học ngay':'Chọn bài'}</button>`}
+      <div class="acts">${mine?`<button type="button" class="btn pri" data-open="${mine.id}">Luyện tiếp</button>`:`<button type="button" class="btn pri" data-pick="${x.id}">${ready?'Học ngay':'Luyện ngay'}</button>`}${!ready?`<button type="button" class="btn" data-import="${x.id}">Thêm phụ đề</button>`:''}
       <a class="btn" style="display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)" href="https://www.youtube.com/watch?v=${x.id}" target="_blank" rel="noopener">Mở trên YouTube ↗</a></div>
     </article>`;
 }
 function renderLibrary(){
   $('libChips').innerHTML=['Tất cả',...LIB_TOPICS].map(c=>`<button type="button" class="chip" data-lc="${esc(c)}" aria-pressed="${c===libCat}">${esc(c)}</button>`).join('');
   $('libList').innerHTML=LIB_TOPICS.filter(t=>libCat==='Tất cả'||t===libCat).map(t=>{
-    const g=LIB.filter(x=>x.topic===t);
+    const g=LIB.filter(x=>x.topic===t&&(!libReadyOnly||DICT_READY.has(x.id)));if(!g.length)return '';
     return`<section style="grid-column:1/-1;margin-top:18px"><h3 style="font:600 20px var(--m-head-font,'Lexend',sans-serif);margin:0 0 12px">${esc(t)} <span class="small">${g.length} video</span></h3><div class="lessons">${g.map(libCard).join('')}</div></section>`;
-  }).join('');
+  }).join('')||'<p class="small">Chưa có bài chấm tự động trong chủ đề này.</p>';
 }
+$('libReadyOnly').addEventListener('change',e=>{libReadyOnly=e.target.checked;renderLibrary()});
 $('libChips').addEventListener('click',e=>{const b=e.target.closest('[data-lc]');if(!b)return;libCat=b.dataset.lc;renderLibrary()});
 $('libList').addEventListener('click',e=>{
   const o=e.target.closest('[data-open]');if(o){openLesson(o.dataset.open);return}
+  const imp=e.target.closest('[data-import]');if(imp){const x=LIB.find(v=>v.id===imp.dataset.import);if(x)pickManual(x);return}
   const p=e.target.closest('[data-pick]');if(!p)return;
   const x=LIB.find(v=>v.id===p.dataset.pick);if(!x)return;
-  if(DICT_READY.has(x.id)){p.disabled=true;p.textContent='Đang mở…';bakedSegs(x.id).then(segs=>{if(segs){makeLesson(x.id,x.title,segs);return}p.disabled=false;p.textContent='Chọn bài';pickManual(x)});return}
-  pickManual(x);
+  p.disabled=true;p.textContent='Đang mở…';bakedSegs(x.id).then(segs=>{if(segs){makeLesson(x.id,x.title,segs);return}makeSelfLesson(x.id,x.title)});
 });
 function pickManual(x){
   $('dUrl').value='https://www.youtube.com/watch?v='+x.id;$('dTitle').value=x.title;$('dText').value='';$('dErr').textContent='';
@@ -1182,11 +1209,12 @@ $('dCreate').onclick=async()=>{
   const id=ytId($('dUrl').value);
   if(!id){$('dErr').textContent='Link YouTube chưa đúng. Dán link dạng youtube.com/watch?v=… hoặc youtu.be/…';$('dUrl').focus();return}
   let segs=parseTranscript($('dText').value);
-  if(!segs.length&&DICT_READY.has(id))segs=await bakedSegs(id)||[];
-  if(!segs.length){$('dErr').textContent='Không đọc được mốc thời gian trong transcript. Copy cả phần số giây như 0:03 nhé.';$('dText').focus();return}
+  const manual=$('dText').value.trim();
+  if(!segs.length&&!manual)segs=await bakedSegs(id)||[];
+  if(!segs.length&&manual){$('dErr').textContent='Không đọc được mốc thời gian trong phụ đề. Bạn có thể sửa định dạng hoặc để trống để tự đối chiếu.';$('dText').focus();return}
   const title=$('dTitle').value.trim()||(LIB.find(v=>v.id===id)||{}).title||'';
   $('dUrl').value='';$('dTitle').value='';$('dText').value='';$('dText').dispatchEvent(new Event('input'));
-  makeLesson(id,title,segs);
+  if(segs.length)makeLesson(id,title,segs);else makeSelfLesson(id,title);
 };
 $('dList').addEventListener('click',e=>{
   const o=e.target.closest('[data-open]'),d=e.target.closest('[data-ldel]');
@@ -1216,6 +1244,7 @@ async function openLesson(id){
     cur.seg2=1;save()}
   $('dLib').hidden=true;$('dPractice').hidden=false;$('dLessonTitle').textContent=cur.title;
   $('dInErr').textContent='';clockStart(true);
+  $('dHint').hidden=!!cur.selfCheck;$('dShow').textContent=cur.selfCheck?'Cách đối chiếu':'Đáp án';$('dPlay').textContent=cur.selfCheck?'Nghe đoạn này':'Nghe câu này';
   goSeg(Math.min(cur.pos||0,cur.segs.length-1),false);
   window.scrollTo({top:$('dictView').offsetTop-80,behavior:'smooth'});
   try{await loadYT()}catch(e){$('dInErr').textContent='Không tải được trình phát YouTube. Kiểm tra mạng rồi tải lại trang.';return}
@@ -1225,6 +1254,7 @@ async function openLesson(id){
     playerVars:{playsinline:1,rel:0,modestbranding:1,cc_load_policy:0,origin:location.origin},
     events:{
       onReady:()=>{playerReady=true;applyRate();fillTitle()},
+      onStateChange:e=>{if(cur&&cur.selfCheck&&(e.data===1||e.data===5))refreshSelfSegments()},
       onError:e=>{stopPlayer();$('dInErr').textContent=(e.data===101||e.data===150)?'Chủ kênh không cho phép nhúng video này. Hãy chọn video khác.':'Không phát được video này (mã lỗi '+e.data+').'}
     }});
 }
@@ -1244,13 +1274,15 @@ function goSeg(i,autoplay){
   const prev=(cur.scores||{})[idx];
   $('dRes').innerHTML=prev!=null?`<p class="small">Lần trước: ${prev}%</p>`:'';
   $('dCheck').textContent='Kiểm tra';
+  if(cur.selfCheck){drawSelfCount();$('dCheck').textContent='Tự đối chiếu';$('dRes').innerHTML=cur.selfDone?.[idx]?'<p class="small">Bạn đã đối chiếu đoạn này.</p>':'<p class="small">Tắt CC khi nghe và gõ. Sau đó bật CC trên trình phát để tự so sánh. Chế độ này không chấm điểm tự động.</p>';}
   save();
-  if(autoplay)playSeg();
+  if(autoplay&&!cur.selfCheck)playSeg();
 }
 function playSeg(){
   if(!cur)return;
   if(!playerReady){$('dInErr').textContent='Video đang tải, đợi một chút rồi bấm lại.';return}
   $('dInErr').textContent='';
+  if(cur.selfCheck)refreshSelfSegments();
   const s=cur.segs[idx],nx=cur.segs[idx+1],st=Math.max(0,s.s-0.12),end=nx?Math.min(s.e+0.25,nx.s+0.05):s.e+0.5;
   clearInterval(stopTimer);applyRate();
   try{player.pauseVideo()}catch(e){}
@@ -1268,6 +1300,7 @@ function check(){
   if(!cur)return;
   const typed=$('dIn').value.trim();
   if(!typed){$('dInErr').textContent='Gõ câu bạn nghe được trước đã.';$('dIn').focus();return}
+  if(cur.selfCheck){checked=true;$('dRes').innerHTML='<p class="small">Bật nút CC trên video, nghe lại đoạn này rồi so sánh từng từ với phần bạn vừa gõ. Nếu video không có CC, hãy nghe lại để tự sửa; không có đáp án tự động.</p>';$('dCheck').textContent='Đã đối chiếu';return}
   const r=compare(cur.segs[idx].t,typed);
   if(r.pct===100&&cur.scores&&cur.scores[idx]!==100&&window.MossyGame)MossyGame.award(2,'dictation');
   cur.scores=cur.scores||{};cur.scores[idx]=r.pct;checked=true;logStudy('d');save();
@@ -1276,6 +1309,7 @@ function check(){
   $('dCheck').textContent=idx<cur.segs.length-1?'Câu tiếp':'Xem kết quả';
 }
 function next(){
+  if(cur.selfCheck){cur.selfDone=cur.selfDone||{};if(!cur.selfDone[idx]){cur.selfDone[idx]=true;logStudy('d');save()}drawSelfCount();if(idx<cur.segs.length-1){goSeg(idx+1,false);return}stopPlayer();checked=false;$('dCheck').textContent='Tự đối chiếu';$('dRes').innerHTML='<p>Đã đối chiếu '+Object.keys(cur.selfDone).length+'/'+cur.segs.length+' đoạn.</p>';return}
   if(idx<cur.segs.length-1){goSeg(idx+1,true);return}
   stopPlayer();const st=lessonStats(cur);
   $('dRes').innerHTML=`<p><span class="pct">Xong bài!</span></p><p class="small">Đã làm ${st.done}/${cur.segs.length} câu, trung bình ${st.avg}%. Bấm ‹ để quay lại những câu điểm thấp.</p>`;
@@ -1290,7 +1324,7 @@ $('dHint').onclick=()=>{
   $('dHintBox').textContent=expTokens(cur.segs[idx].t).map(x=>x.o.charAt(0)+'_'.repeat(Math.max(0,x.n.length-1))).join(' ');
   $('dHintBox').hidden=false;$('dIn').focus();
 };
-$('dShow').onclick=()=>{if(!cur)return;$('dRes').innerHTML=`<p class="small">Đáp án:</p><p>${esc(cur.segs[idx].t)}</p>`;$('dIn').focus()};
+$('dShow').onclick=()=>{if(!cur)return;if(cur.selfCheck){$('dRes').innerHTML='<p class="small">Bật CC trong trình phát YouTube rồi bấm Nghe đoạn này để đối chiếu phần bạn vừa gõ. Video không có CC sẽ không có đáp án sẵn.</p>';return}$('dRes').innerHTML=`<p class="small">Đáp án:</p><p>${esc(cur.segs[idx].t)}</p>`;$('dIn').focus()};
 $('dIn').addEventListener('input',()=>{$('dInErr').textContent=''});
 $('dIn').addEventListener('keydown',e=>{
   if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();checked?next():check()}
