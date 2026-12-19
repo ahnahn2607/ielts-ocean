@@ -135,6 +135,16 @@ def to_vtt(segments, duration):
     return "\n".join(lines) + "\n", count
 
 
+def load_pcm(path):
+    """Decode our normalized 16 kHz mono PCM without PyAV version-dependent APIs."""
+    import wave
+    import numpy as np
+    with wave.open(str(path), "rb") as audio:
+        if (audio.getnchannels(), audio.getsampwidth(), audio.getframerate()) != (1, 2, 16000):
+            raise ValueError("expected 16 kHz mono 16-bit PCM")
+        return np.frombuffer(audio.readframes(audio.getnframes()), dtype="<i2").astype(np.float32) / 32768.0
+
+
 def transcribe(job):
     with tempfile.TemporaryDirectory(prefix="mossy-audio-") as tmp:
         media = Path(tmp) / "source.media"
@@ -152,12 +162,12 @@ def transcribe(job):
         subprocess.run(
             ["ffmpeg", "-nostdin", "-v", "error", "-protocol_whitelist", "file,pipe", "-format_whitelist", MEDIA_FORMATS,
              "-i", str(media), "-map", "0:a:0", "-t", str(duration),
-             "-vn", "-ac", "1", "-ar", "16000", "-y", str(wave)],
+             "-vn", "-ac", "1", "-ar", "16000", "-acodec", "pcm_s16le", "-y", str(wave)],
             check=True, capture_output=True, timeout=300,
         )
         from faster_whisper import WhisperModel
         model = WhisperModel(MODEL, device="cpu", compute_type="int8", cpu_threads=4)
-        segments, _ = model.transcribe(str(wave), language="en", beam_size=3, vad_filter=True,
+        segments, _ = model.transcribe(load_pcm(wave), language="en", beam_size=3, vad_filter=True,
                                        condition_on_previous_text=False)
         return (*to_vtt(((s.start, s.end, s.text) for s in segments), duration), round(duration, 2))
 

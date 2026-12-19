@@ -174,7 +174,7 @@ function render(target,api){
   const now=new Date(),p=P(),g=p.goals||{},bd=B(),left=daysTo(g.exam),ov=g.O!=null?+g.O:overallOf({L:g.L,R:g.R,W:bd.tw,S:bd.ts});
   el.innerHTML=`<section class="card hm" aria-labelledby="hmD">
     <div class="hm-top">
-      <div><h2 class="hm-title">Hôm nay<span>ba việc nhỏ</span></h2>
+      <div><h2 class="hm-title">Hôm nay<span>từng việc một</span></h2>
         <p class="hm-sub"><span id="hmG">${greet(now.getHours())}</span> · <span id="hmD">${todayStr(now)}</span> · <span id="hmT" aria-label="Giờ hiện tại">${now.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}</span></p></div>
     </div>
     <div class="hm-pills" id="hmPills">
@@ -185,7 +185,7 @@ function render(target,api){
       ${left!=null&&left>0&&g.min?`<span class="pill">≈ <b>${Math.round(left*(+(g.days||7))/7*(+g.min)/60)}</b> giờ học còn lại</span>`:''}
     </div>
     <div class="tabs" role="tablist">
-      <button class="tab" role="tab" data-hm="today" aria-selected="${tab==='today'}">Gợi ý hôm nay</button>
+      <button class="tab" role="tab" data-hm="today" aria-selected="${tab==='today'}">Hôm nay</button>
       <button class="tab" role="tab" data-hm="goals" aria-selected="${tab==='goals'}">Mục tiêu</button>
       <button class="tab" role="tab" data-hm="prefs" aria-selected="${tab==='prefs'}">Sở thích học</button>
       <button class="tab" role="tab" data-hm="test" aria-selected="${tab==='test'}">Test đầu vào</button>
@@ -341,9 +341,12 @@ function asgHTML(){
   const mon=new Date(t);mon.setDate(t.getDate()-w);
   const done=L.filter(x=>(D.done||{})[akey(t,x.id)]).length;
   const pct=L.length?Math.round(done/L.length*100):0;
+  const next=L.find(x=>!(D.done||{})[akey(t,x.id)]),link=next&&okLink(next.link||'')?next.link:'';
+  const action=next?'<div class="hm-next"><div><span class="hm-next-label">Bài tiếp theo</span><strong>'+esc(next.task)+'</strong></div>'+(link?'<a class="btn pri" href="'+esc(link)+'"'+(link==='#lrT'?' data-jump':'')+extA(link)+'>Làm ngay →</a>':'')+'</div>':'';
   return `<div class="asg"><h3>Bài cần làm hôm nay${L.length?` · ${done}/${L.length} xong`:''}</h3>
     ${L.length?`<div class="asg-pg" role="progressbar" aria-valuemin="0" aria-valuemax="${L.length}" aria-valuenow="${done}" aria-label="Tiến độ hôm nay"><i style="width:${pct}%"></i></div><p class="small" style="margin:0">${done===L.length?'Xong hết bài hôm nay.':`Còn ${L.length-done} bài. Tick ô bên trái khi làm xong.`}</p>`:''}
-    ${L.length?`<ul class="todo">${L.map(x=>itemLi(x,t,false)).join('')}</ul>`:'<p class="small" style="margin:0">Hôm nay cô không giao bài. Nghỉ ngơi hoặc làm gợi ý bên dưới nhé.</p>'}
+    ${action}
+    ${L.length?`<ul class="todo">${L.map(x=>itemLi(x,t,false)).join('')}</ul>`:'<p class="small" style="margin:0">Hôm nay cô không giao bài. Bạn có thể nghỉ hoặc luyện nghe theo sở thích.</p><a class="btn" href="#dictation">Luyện dictation →</a>'}
     ${oldHTML(t)}
     <div class="gb-row"><button class="btn" type="button" data-golich style="height:36px">Mở lịch học (${D.items.length} bài mỗi tuần)</button><span class="small">Xem theo ngày, tuần, tháng, tick bài các ngày trước và thêm vào Google Calendar.</span></div></div>`;
 }
@@ -377,11 +380,10 @@ function tickAsg(k,on){
 }
 function commitAsg(k,val){
   const f=F(),m=mail();if(!f||!m||!ASG.doc)return;
-  if(val&&!(ASG.doc.done||{})[k]&&window.MossyGame)MossyGame.award(10,'xong bài');
   ASG.doc.done=ASG.doc.done||{};const was=ASG.doc.done[k];ASG.doc.done[k]=val;
   if(val&&!was&&k.slice(0,8)<akey(new Date(),'').slice(0,8))setTimeout(oldToast,150);
   if(val&&!was){const p=P(),d=p.days=p.days||{},key=dkey(new Date());d[key]=d[key]||{};d[key].s=(d[key].s||0)+1;put(p)}
-  f.updateDoc(f.doc(f.db,'assignments',m),{['done.'+k]:val}).catch(e=>{console.warn(e);ASG.doc.done[k]=was;alert('Chưa lưu được. Kiểm tra mạng rồi thử lại.');reAsg()});
+  f.updateDoc(f.doc(f.db,'assignments',m),{['done.'+k]:val}).then(()=>{if(val&&!was&&window.MossyGame)MossyGame.award(10,'xong bài','assignment:'+k)}).catch(e=>{console.warn(e);ASG.doc.done[k]=was;alert('Chưa lưu được. Kiểm tra mạng rồi thử lại.');reAsg()});
   reAsg();
 }
 function noteAsg(k){

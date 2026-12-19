@@ -10,7 +10,7 @@ const dk=d=>{const x=d||new Date();return x.getFullYear()+'-'+String(x.getMonth(
 const wkKey=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return dk(d)};
 const who=()=>{const u=io&&io.user&&io.user();return u&&u.email?u.email.toLowerCase():'khach'};
 const KEY=()=>'mossy.game.'+who();
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY())||'{}');return{xp:+s.xp||0,days:s.days||{},best:+s.best||0}}catch(e){return{xp:0,days:{},best:0}}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY())||'{}');return{xp:+s.xp||0,days:s.days||{},best:+s.best||0,earned:s.earned||{}}}catch(e){return{xp:0,days:{},best:0,earned:{}}}}
 function store(s){try{localStorage.setItem(KEY(),JSON.stringify(s))}catch(e){}}
 function level(xp){let i=0;while(i<LV.length-1&&xp>=LV[i+1][0])i++;const cur=LV[i],nx=LV[i+1];return{i,name:cur[1],icon:cur[2],from:cur[0],to:nx?nx[0]:null,next:nx?nx[1]:null}}
 function streak(s){let n=0;const d=new Date();if(!((s.days[dk(d)]||0)>=10))d.setDate(d.getDate()-1);
@@ -19,9 +19,11 @@ function weekXp(s){const d=new Date(),out=[];d.setHours(0,0,0,0);const m=new Dat
   for(let i=0;i<7;i++){const x=new Date(m);x.setDate(m.getDate()+i);t+=s.days[dk(x)]||0}return t}
 
 /* ---- cộng XP ---- */
-function award(n,why){
+function award(n,why,eventId){
   n=Math.round(+n||0);if(n<=0)return;
   const s=load(),before=level(s.xp).i,today=dk();
+  if(eventId && Object.prototype.hasOwnProperty.call(s.earned,eventId))return;
+  if(eventId)s.earned[eventId]=1;
   s.xp+=n;s.days[today]=(s.days[today]||0)+n;
   const keys=Object.keys(s.days).sort();while(keys.length>120)delete s.days[keys.shift()];
   const st=streak(s);if(st>s.best)s.best=st;store(s);
@@ -45,19 +47,15 @@ let hudEl=null;
 function hud(el){hudEl=el;paint()}
 function paint(){
   if(!hudEl)return;
-  const s=load(),L=level(s.xp),st=streak(s),td=s.days[dk()]||0,pct=L.to?Math.round((s.xp-L.from)/(L.to-L.from)*100):100,g=Math.min(1,td/GOAL);
-  const C=2*Math.PI*22;
-  hudEl.innerHTML=`<div class="mg-hud">
-   <div class="mg-lv"><span class="mg-ic" aria-hidden="true">${L.icon}</span><div><b>${esc(L.name)}</b><span class="small">${s.xp.toLocaleString('vi-VN')} XP${L.to?` · còn ${(L.to-s.xp).toLocaleString('vi-VN')} XP lên ${esc(L.next)}`:''}</span>
-     <div class="mg-bar"><i style="width:${pct}%"></i></div></div></div>
-   <div class="mg-st" title="Chuỗi ngày học (mỗi ngày từ 10 XP)"><span class="mg-fl${st?'':' off'}" aria-hidden="true">🔥</span><div><b>${st} ngày</b><span class="small">kỷ lục ${Math.max(s.best,st)}</span></div></div>
-   <div class="mg-goal" title="Mục tiêu hôm nay ${GOAL} XP"><svg viewBox="0 0 52 52" width="52" height="52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="#F1E1F0" stroke-width="6"/><circle cx="26" cy="26" r="22" fill="none" stroke="#66752A" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-g)}" transform="rotate(-90 26 26)"/></svg><div><b>${td}/${GOAL} XP</b><span class="small">${td>=GOAL?'Xong mục tiêu ngày':'mục tiêu hôm nay'}</span></div></div>
-   <button class="btn" type="button" data-mgboard>🏆 Bảng xếp hạng</button>
-  </div>
-  <p class="small mg-how">Cách kiếm XP: xong một bài trong lịch +10 · từ vựng đúng ngay +2, xong lượt +10, xong màn +50 · dictation đúng hết một câu +2 · câu mở bài Mắt Xích đạt +5. Học từ 10 XP mỗi ngày để giữ chuỗi 🔥.</p>`;
+  const s=load(),L=level(s.xp),st=streak(s),td=s.days[dk()]||0,pct=L.to?Math.round((s.xp-L.from)/(L.to-L.from)*100):100;
+  const monday=new Date();monday.setHours(0,0,0,0);monday.setDate(monday.getDate()-((monday.getDay()+6)%7));
+  const week=['T2','T3','T4','T5','T6','T7','CN'].map((label,i)=>{const d=new Date(monday);d.setDate(d.getDate()+i);const xp=s.days[dk(d)]||0,now=dk(d)===dk();return `<div class="mg-day ${xp>=10?'grown':''} ${now?'today':''}" title="${label}: ${xp} XP" ${now?'aria-current="date"':''}><span>${label}</span><i aria-hidden="true">${xp>=10?'✿':xp?'·':'○'}</i><small>${xp} XP</small></div>`}).join('');
+  const ranks=LV.map((r,i)=>`<div class="mg-rank ${i<L.i?'passed':i===L.i?'current':''}" title="${esc(r[1])} · ${r[0]} XP" ${i===L.i?'aria-current="step"':''}><span aria-hidden="true">${r[2]}</span><small>${esc(r[1])}</small></div>`).join('');
+  hudEl.innerHTML=`<section class="mg-hud mg-forest" aria-label="Tiến độ học tập"><div class="mg-landscape"><div class="mg-level-art" aria-hidden="true">${L.icon}</div><div class="mg-overview"><span>Khu rừng của em</span><h3>${esc(L.name)}</h3><strong>${s.xp.toLocaleString('vi-VN')} XP</strong><div class="mg-bar" role="progressbar" aria-label="Tiến độ lên cấp" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div><small>${L.to?`Còn ${(L.to-s.xp).toLocaleString('vi-VN')} XP lên ${esc(L.next)}`:'Đã đạt cấp cao nhất'}</small></div></div>
+  <div class="mg-details"><div class="mg-metrics"><div><b>${st} ngày</b><small>Chuỗi học · tốt nhất ${Math.max(s.best,st)}</small></div><div><b>${td}/${GOAL} XP</b><small>${td>=GOAL?'Đã đạt mục tiêu':'Mục tiêu hôm nay'}</small></div><div><b>${weekXp(s)} XP</b><small>Tuần này</small></div></div><div class="mg-week" aria-label="Hoạt động tuần này">${week}</div><div class="mg-rankpath" aria-label="Các cấp độ rêu">${ranks}</div><button class="btn" type="button" data-mgboard>🏆 Bảng xếp hạng</button></div></section>
+  <details class="mg-help"><summary>Cách kiếm XP và giữ chuỗi học</summary><p class="small">Xong bài trong lịch +10 · từ vựng đúng ngay +2, xong lượt +10, xong màn +50 · dictation đúng hết một câu +2 · câu mở bài Mắt Xích đạt +5. Học từ 10 XP mỗi ngày để giữ chuỗi.</p></details>`;
   hudEl.querySelector('[data-mgboard]').onclick=board;
 }
-
 /* ---- Firestore: board/{uid} ---- */
 const FB='https://www.gstatic.com/firebasejs/10.12.2/';
 let FS=null;

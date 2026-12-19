@@ -202,6 +202,7 @@ h1,h2,h3,p,li,b,span,a,label{overflow-wrap:anywhere}
 </style>
 <script src="wde.js?v=1"></script>
 <link rel="stylesheet" href="theme.css?v=8">
+<link rel="stylesheet" href="mossy-flow.css?v=1">
 <link rel="stylesheet" href="mossy.css?v=5">
 </head>
 <body>
@@ -293,6 +294,7 @@ h1,h2,h3,p,li,b,span,a,label{overflow-wrap:anywhere}
       <h1 class="mh-word"><span class="mh-m">mossy</span><span class="mh-star" aria-hidden="true">*</span><span class="mh-e">English</span></h1>
       <p class="mh-tag">Lên band <em>chắc chắn</em>.</p>
       <div class="mh-pills" id="mhPills"></div>
+      <button type="button" class="btn mh-start" id="mhStart">Vào học hôm nay <span aria-hidden="true">↘</span></button>
     </div>
     <div class="mh-pol" aria-hidden="true">
       <div class="pol p1"><div style="background-image:url(img/water.webp)"></div></div>
@@ -339,8 +341,9 @@ h1,h2,h3,p,li,b,span,a,label{overflow-wrap:anywhere}
       <div id="dictView" hidden>
         <div id="elevenBox" hidden></div>
         <section id="dLib">
-          <div class="panel" style="margin-top:0">
-            <h2>Tạo bài dictation</h2>
+          <div class="dict-intro"><div><p class="dict-kicker">Listening</p><h2>Dictation</h2><p>Chọn bài, nghe từng đoạn và sửa những từ nghe sai.</p></div><button type="button" class="btn dict-jump" id="dLibraryJump">Tìm bài trong thư viện ↓</button></div>
+          <details class="panel dict-create" id="dCreatePanel">
+            <summary>Tạo bài từ link YouTube</summary>
             <form id="dForm" class="form" novalidate>
               <label class="full">Link YouTube<input id="dUrl" inputmode="url" placeholder="https://www.youtube.com/watch?v=..."></label>
               <label class="full">Tên bài (không bắt buộc)<input id="dTitle" maxlength="120" placeholder="Để trống thì lấy tên video"></label>
@@ -353,12 +356,14 @@ h1,h2,h3,p,li,b,span,a,label{overflow-wrap:anywhere}
             <p class="small" id="dPreview">Trên YouTube: bấm "…" dưới video → Hiện bản chép lời → bôi đen toàn bộ và copy. Cũng nhận phụ đề dạng SRT hoặc VTT.</p>
             <p class="err" id="dErr" role="alert"></p>
             <div class="formacts"><button class="btn pri" id="dCreate" type="button">Tạo bài</button></div>
-          </div>
-          <h2 style="margin-top:34px">Bài của bạn</h2>
+          </details>
+          <h2 style="margin-top:26px">Bài của bạn</h2>
           <div class="lessons" id="dList"></div>
-          <h2 style="margin-top:40px">Thư viện gợi ý</h2>
+          <h2 style="margin-top:30px" id="dLibraryHeading">Thư viện gợi ý</h2>
           <p class="small" style="max-width:70ch">Band là mức gợi ý theo tốc độ nói, giọng và độ khó từ vựng. Video gắn nhãn "Mở là học ngay" đã có sẵn phụ đề, bấm là vào học luôn. Video chưa có phụ đề lưu sẵn vẫn có thể luyện ngay theo từng đoạn 10 giây và tự đối chiếu bằng nút CC của YouTube. Chế độ này không chấm điểm tự động. Bạn cũng có thể bổ sung phụ đề được phép sử dụng để tạo bài chấm tự động.</p>
+          <div id="dictAiSummary" class="dict-ai-summary" aria-live="polite"></div>
           <label class="chk" style="margin:14px 0"><input type="checkbox" id="libReadyOnly"> Chỉ hiện bài có phụ đề chấm tự động</label>
+          <input class="search dict-search" id="libSearch" type="search" placeholder="Tìm chủ đề, kênh hoặc video…" aria-label="Tìm video trong thư viện">
           <div class="chips" id="libChips" role="group" aria-label="Lọc thư viện theo thể loại"></div>
           <div class="lessons" id="libList" style="margin-top:14px"></div>
         </section>
@@ -466,8 +471,8 @@ h1,h2,h3,p,li,b,span,a,label{overflow-wrap:anywhere}
 <script src="cal.js?v=8" defer></script>
 <script src="garden.js?v=4" defer></script>
 <script src="tasklog.js?v=4" defer></script>
-<script src="game.js?v=1" defer></script>
-<script src="home.js?v=22" defer></script>
+<script src="game.js?v=2" defer></script>
+<script src="home.js?v=23" defer></script>
 <script src="wtest.js?v=7" defer></script>
 <script src="speak.js?v=4" defer></script>
 <script src="eleven.js?v=10" defer></script>
@@ -730,6 +735,7 @@ function showAuth(){
   $('app').hidden=true;$('authScreen').hidden=false;$('authLoading').hidden=true;$('authBody').hidden=false;
   $('cfgWarn').hidden=!!fb;$('aErr').textContent='';$('aMsg').textContent='';
 }
+$('mhStart').onclick=()=>{const t=document.querySelector('#home [data-hm="today"]');if(t&&t.getAttribute('aria-selected')!=='true')t.click();document.getElementById('home').scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});};
 function showApp(){$('authScreen').hidden=true;$('app').hidden=false;acct();render();routeFromHash();window.scrollTo(0,0)}
 function enterLocal(){
   mode='local';user=null;lsSet(MODE_KEY,'local');
@@ -1121,9 +1127,11 @@ const LIB=[
   ['dg90EiwWILA',5,9,'Astrolabe Rebirth · Chapter 18: Astrolabe Rebirth','Voices by INaudio · audiobook chính thức','37:03',0,'6.5–8.0'],
   ['eT49680Gkrw',5,9,'Astrolabe Rebirth · Epilogue','Voices by INaudio · audiobook chính thức','13:25',0,'6.5–8.0']
 ].map(([id,c,tp,title,ch,len,cc,band])=>({id,cat:LIB_CATS[c],topic:LIB_TOPICS[tp],title,ch,len,cc:!!cc,band}));
-let libCat='Tất cả';let libReadyOnly=false;
+let libCat='Tất cả';let libReadyOnly=false;let libQuery='';
 /* Phụ đề dựng sẵn trong thư mục dict/ (tools/fetch_transcripts.py tạo ra). Có file thì khỏi dán transcript. */
 const DICT_READY=new Set();
+let DICT_AI={},DICT_QUEUE=new Set();
+Promise.all([fetch("dict/ai-status.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({})),fetch("dict/ai-queue.json",{cache:"no-cache"}).then(r=>r.ok?r.json():[]).catch(()=>[])]).then(([status,jobs])=>{DICT_AI=status&&typeof status==="object"?status:{};DICT_QUEUE=new Set((Array.isArray(jobs)?jobs:[]).map(j=>j.video_id));if(!$("dLib").hidden)renderLibrary()});
 const SELF_WINDOW=10;
 function selfSegments(duration){
   if(!Number.isFinite(duration)||duration<=0)return [];
@@ -1159,26 +1167,33 @@ function makeLesson(id,title,segs){
   openLesson(l.id);
 }
 function libCard(x){
-  const ready=DICT_READY.has(x.id);
+  const ready=DICT_READY.has(x.id),ai=DICT_AI[x.id],aiReady=ready&&ai?.status==="ready";
   const mine=lessons.find(l=>l.videoId===x.id&&(!ready||!l.selfCheck));
   const long=!!x.len&&(x.len.split(':').length>2||parseInt(x.len)>=25);
   return`<article class="card">
       <div class="thumb" style="background-image:url('https://i.ytimg.com/vi/${x.id}/mqdefault.jpg')"></div>
-      <div class="top"><span class="tag b">Band ${esc(x.band)}</span><span class="tag">${esc(x.cat)}</span>${x.len?`<span class="tag s">${esc(x.len)}</span>`:''}${ready?'<span class="tag b">Mở là học ngay</span>':'<span class="tag">Tự đối chiếu CC</span>'}${x.cc?'<span class="tag s">Phụ đề chuẩn</span>':''}</div>
+      <div class="top"><span class="tag b">Band ${esc(x.band)}</span><span class="tag">${esc(x.cat)}</span>${x.len?`<span class="tag s">${esc(x.len)}</span>`:''}${ready?'<span class="tag b">Mở là học ngay</span>':'<span class="tag">Tự đối chiếu CC</span>'}${aiReady?`<span class="tag s">${ai.review==='approved'?'AI đã soát':'AI · chưa soát'}</span>`:!ready&&ai?.status==='failed'?'<span class="tag">Chưa xử lý được</span>':!ready&&DICT_QUEUE.has(x.id)?'<span class="tag s">Đang chờ AI</span>':x.cc?'<span class="tag s">Có CC</span>':''}</div>
       <h3>${esc(x.title)}</h3>
-      <p class="note">${esc(x.ch)}${long?' · Video dài: mỗi lần làm 15–20 câu là vừa.':''}</p>
+      <p class="note">${esc(x.ch)}${long?' · Video dài: mỗi lần làm 15–20 câu là vừa.':''}${aiReady&&ai.credit?`<br><small>Phụ đề: ${esc(ai.credit)}</small>`:''}</p>
       <div class="acts">${mine?`<button type="button" class="btn pri" data-open="${mine.id}">Luyện tiếp</button>`:`<button type="button" class="btn pri" data-pick="${x.id}">${ready?'Học ngay':'Luyện ngay'}</button>`}${!ready?`<button type="button" class="btn" data-import="${x.id}">Thêm phụ đề</button>`:''}
       <a class="btn" style="display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)" href="https://www.youtube.com/watch?v=${x.id}" target="_blank" rel="noopener">Mở trên YouTube ↗</a></div>
     </article>`;
 }
 function renderLibrary(){
+  const count=LIB.filter(x=>DICT_READY.has(x.id)).length;
+  const pending=LIB.filter(x=>!DICT_READY.has(x.id)&&DICT_QUEUE.has(x.id)&&DICT_AI[x.id]?.status!=='failed').length;
+  const ai=LIB.filter(x=>DICT_READY.has(x.id)&&DICT_AI[x.id]?.status==='ready').length;
+  const teacher=!!(user&&user.email&&user.email.toLowerCase()==='lethucanh2607@gmail.com');
+  $('dictAiSummary').innerHTML='<strong>'+count+'/'+LIB.length+' bài chấm tự động</strong><span class="small">'+ai+' bài có phụ đề AI · '+pending+' video chờ xử lý</span>'+(teacher?'<a class="btn" href="https://github.com/ahnahn2607/ielts-ocean/actions/workflows/dictation-ai.yml" target="_blank" rel="noopener">Quản lý hàng đợi AI</a>':'');
   $('libChips').innerHTML=['Tất cả',...LIB_TOPICS].map(c=>`<button type="button" class="chip" data-lc="${esc(c)}" aria-pressed="${c===libCat}">${esc(c)}</button>`).join('');
   $('libList').innerHTML=LIB_TOPICS.filter(t=>libCat==='Tất cả'||t===libCat).map(t=>{
-    const g=LIB.filter(x=>x.topic===t&&(!libReadyOnly||DICT_READY.has(x.id)));if(!g.length)return '';
+    const g=LIB.filter(x=>x.topic===t&&(!libReadyOnly||DICT_READY.has(x.id))&&(!libQuery||[x.title,x.ch,x.topic,x.cat].join(' ').toLocaleLowerCase('vi').includes(libQuery))).sort((a,b)=>Number(DICT_READY.has(b.id))-Number(DICT_READY.has(a.id)));if(!g.length)return '';
     return`<section style="grid-column:1/-1;margin-top:18px"><h3 style="font:600 20px var(--m-head-font,'Lexend',sans-serif);margin:0 0 12px">${esc(t)} <span class="small">${g.length} video</span></h3><div class="lessons">${g.map(libCard).join('')}</div></section>`;
-  }).join('')||'<p class="small">Chưa có bài chấm tự động trong chủ đề này.</p>';
+  }).join('')||'<p class="small">Không tìm thấy bài phù hợp. Thử đổi bộ lọc hoặc từ khóa.</p>';
 }
 $('libReadyOnly').addEventListener('change',e=>{libReadyOnly=e.target.checked;renderLibrary()});
+$('libSearch').addEventListener('input',e=>{libQuery=e.target.value.trim().toLocaleLowerCase('vi');renderLibrary()});
+$('dLibraryJump').onclick=()=>{$('dLibraryHeading').scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});$('libSearch').focus({preventScroll:true})};
 $('libChips').addEventListener('click',e=>{const b=e.target.closest('[data-lc]');if(!b)return;libCat=b.dataset.lc;renderLibrary()});
 $('libList').addEventListener('click',e=>{
   const o=e.target.closest('[data-open]');if(o){openLesson(o.dataset.open);return}
@@ -1188,6 +1203,7 @@ $('libList').addEventListener('click',e=>{
   p.disabled=true;p.textContent='Đang mở…';bakedSegs(x.id).then(segs=>{if(segs){makeLesson(x.id,x.title,segs);return}makeSelfLesson(x.id,x.title)});
 });
 function pickManual(x){
+  $('dCreatePanel').open=true;
   $('dUrl').value='https://www.youtube.com/watch?v='+x.id;$('dTitle').value=x.title;$('dText').value='';$('dErr').textContent='';
   $('dPreview').innerHTML=`Đã chọn “${esc(x.title)}”. <a href="https://www.youtube.com/watch?v=${x.id}" target="_blank" rel="noopener">Mở video trên YouTube ↗</a>, bấm "…" → Hiện bản chép lời → copy toàn bộ và dán vào ô Transcript.`;
   $('dForm').scrollIntoView({behavior:'smooth',block:'center'});$('dText').focus({preventScroll:true});
@@ -1244,6 +1260,7 @@ async function openLesson(id){
     cur.seg2=1;save()}
   $('dLib').hidden=true;$('dPractice').hidden=false;$('dLessonTitle').textContent=cur.title;
   $('dInErr').textContent='';clockStart(true);
+  const ai=DICT_AI[cur.videoId];$('dLessonTitle').textContent=cur.title+(!cur.selfCheck&&ai?.status==='ready'&&ai.review!=='approved'?' · Phụ đề AI chưa soát':'');
   $('dHint').hidden=!!cur.selfCheck;$('dShow').textContent=cur.selfCheck?'Cách đối chiếu':'Đáp án';$('dPlay').textContent=cur.selfCheck?'Nghe đoạn này':'Nghe câu này';
   goSeg(Math.min(cur.pos||0,cur.segs.length-1),false);
   window.scrollTo({top:$('dictView').offsetTop-80,behavior:'smooth'});
@@ -1302,7 +1319,7 @@ function check(){
   if(!typed){$('dInErr').textContent='Gõ câu bạn nghe được trước đã.';$('dIn').focus();return}
   if(cur.selfCheck){checked=true;$('dRes').innerHTML='<p class="small">Bật nút CC trên video, nghe lại đoạn này rồi so sánh từng từ với phần bạn vừa gõ. Nếu video không có CC, hãy nghe lại để tự sửa; không có đáp án tự động.</p>';$('dCheck').textContent='Đã đối chiếu';return}
   const r=compare(cur.segs[idx].t,typed);
-  if(r.pct===100&&cur.scores&&cur.scores[idx]!==100&&window.MossyGame)MossyGame.award(2,'dictation');
+  if(r.pct===100&&cur.scores&&cur.scores[idx]!==100&&window.MossyGame)MossyGame.award(2,'dictation','dict:'+cur.videoId+':'+Math.round(cur.segs[idx].s*100));
   cur.scores=cur.scores||{};cur.scores[idx]=r.pct;checked=true;logStudy('d');save();
   $('dBar').style.width=Math.round(Object.keys(cur.scores).length/cur.segs.length*100)+'%';
   $('dRes').innerHTML=`<p><span class="pct">${r.pct}%</span> <span class="small">${r.pct===100?'Chuẩn từng từ!':'Chữ đỏ là phần nghe sót hoặc sai.'}</span></p><p>${r.html}</p>${r.extra?`<p class="small">Bạn gõ thừa hoặc sai: ${r.extra}</p>`:''}`;

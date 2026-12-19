@@ -1,0 +1,61 @@
+/* mossy · flow and progression — plum, lilac, chartreuse and warm paper */
+html body .mh-start{display:inline-flex;align-items:center;gap:14px;min-height:46px;padding:11px 19px;margin-top:14px;background:#FFFBF6;color:#5A2348;border-color:#FFFBF6;font-weight:700;box-shadow:0 6px 22px #3A153033;border-radius:13px}
+html body .mh-start:hover{background:#E3EA9A;color:#3A1530}
+html body .hm-next{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:17px 19px;margin:12px 0 18px;border:1px solid #D5DC9C;background:linear-gradient(120deg,#F2F4D8,#FFFBF6);border-radius:16px}
+html body .hm-next strong{display:block;color:#5A2348;overflow-wrap:anywhere}
+html body .hm-next-label{display:block;font-size:12px;color:#59631C;margin-bottom:4px;font-weight:650}
+html body .hm-next .btn{flex:none}
+html body .mg-hud.mg-forest{display:grid;grid-template-columns:minmax(180px,1fr) minmax(0,1.9fr);align-items:stretch;gap:0;padding:0;overflow:hidden;border:1px solid #E6DAE2;border-radius:22px;box-shadow:0 10px 28px #5A234812;background:#FFFBF6}
+html body .mg-forest>.mg-landscape{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:14px;min-height:245px;padding:24px;color:#FFFBF6;background:linear-gradient(155deg,#3A1530C9,#3A1530F0 83%),url('img/komorebi.webp') center/cover}
+html body .mg-level-art{display:grid;place-items:center;width:76px;height:76px;border-radius:24px;font-size:48px;background:linear-gradient(145deg,#FFFBF647,#C6D04F38);box-shadow:inset 0 1px 0 #FFFBF685,0 8px 20px #3A153055}
+html body .mg-overview{width:100%}
+html body .mg-overview>span,html body .mg-overview small{font-size:12px;color:#F1E1F0}
+html body .mg-overview h3{margin:2px 0 5px;color:#FFFBF6;font-size:clamp(20px,2.6vw,30px);line-height:1.2}
+html body .mg-overview strong{display:block;font-size:15px;color:#E3EA9A}
+html body .mg-overview .mg-bar{height:9px;background:#FFFBF63D;margin:10px 0 5px}
+html body .mg-overview .mg-bar i{background:linear-gradient(90deg,#98AA48,#C6D04F)}
+html body .mg-forest>.mg-details{display:grid;grid-template-columns:minmax(0,1fr);gap:15px;align-content:center;padding:19px}
+html body .mg-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+html body .mg-metrics>div{background:#F8F1F4;padding:10px 9px;border-radius:12px;min-width:0}
+html body .mg-metrics b{font-size:17px;color:#5A2348;line-height:1.25}
+html body .mg-metrics small{display:block;font-size:11px;line-height:1.4;color:#6E5C66;margin-top:4px}
+html body .mg-week,html body .mg-rankpath{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}
+html body .mg-day{display:grid;gap:3px;justify-items:center;font-size:11px;color:#6E5C66;padding:5px 1px;border:1px solid transparent;border-radius:10px}
+html body .mg-day i{font-style:normal;display:grid;place-items:center;width:28px;height:28px;border-radius:10px;background:#F1E1F0;font-size:19px;color:#9B3474}
+html body .mg-day.grown i{background:#E3EA9A;color:#59631C;font-size:20px}
+html body .mg-day.today{border-color:#9B3474;background:#FFFBF6}
+html body .mg-day small{font-size:9px;white-space:nowrap}
+html body .mg-rank{min-width:0;display:grid;justify-items:center;gap:3px;color:#6E5C66;border-radius:9px;padding:5px 1px}
+html body .mg-rank span{font-size:21px;filter:grayscale(1);opacity:.45;line-height:1.4}
+html body .mg-rank small{font-size:9px;line-height:1.3;overflow-wrap:anywhere}
+html body .mg-rank.passed span,html body .mg-rank.current span{filter:none;opacity:1}
+html body .mg-rank.current{background:#E3EA9A;color:#3E4B19;font-weight:700}
+html body .mg-forest [data-mgboard]{justify-self:start;min-height:40px}
+html body .mg-help{margin:8px 1px 15px;color:#6E5C66;font-size:12px}
+html body .mg-help summary{cursor:pointer;color:#5A2348}
+html body .mg-help p{margin:8px 0}
+html body .dict-intro{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;padding:24px;margin:0 0 17px;background:linear-gradient(115deg,#F1E1F0,#FFFBF6 60%,#E9EDCC);border:1px solid #E6DAE2;border-radius:20px}
+html body .dict-kicker{font-size:12px;font-weight:650;color:#9B3474;margin:0}
+html body .dict-intro h2{font-size:clamp(28px,4vw,40px);margin:2px 0;color:#5A2348;line-height:1.2}
+html body .dict-intro p:last-child{margin:6px 0 0;color:#6E5C66;font-size:14px}
+html body .dict-jump{background:#5A2348;color:#FFFBF6;border-color:#5A2348;min-height:44px}
+html body .dict-create{border-radius:16px;padding:17px 19px}
+html body .dict-create>summary{cursor:pointer;font-weight:650;color:#5A2348}
+html body .dict-create[open]>summary{margin-bottom:15px}
+html body .dict-ai-summary{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;border:1px solid #D6DC9B;border-radius:13px;background:#F1F4D9;padding:12px 15px;color:#3E4B19;margin:12px 0}
+html body .dict-ai-summary strong{font-size:14px}
+html body .dict-ai-summary .btn{margin-left:auto}
+html body .dict-search{display:block;width:100%;min-height:46px;margin:10px 0 14px;background:#FFFBF6;border:1px solid #D8C7D2;border-radius:12px;padding:10px 16px}
+html body #dLibraryHeading,html body #home{scroll-margin-top:20px}
+html body #libList .lessons>*{border-radius:16px;overflow:hidden;box-shadow:0 5px 18px #5A23480A}
+html body #libChips{gap:7px;flex-wrap:wrap}
+html body #libChips button{min-height:40px}
+html body #libChips [aria-pressed=true]{background:#5A2348;color:#FFFBF6}
+html body #dPractice .dpanel{border-radius:18px;box-shadow:0 8px 24px #5A23480D}
+html body #dPractice .ctrls button,html body #dPractice .segnav button{min-height:44px}
+html body #dPractice .dinput{min-height:130px;line-height:1.65}
+html body :is(.card,.panel,.lesson,.btn){transition:box-shadow .18s,border-color .18s,background-color .18s}
+html body :is(.btn,.chip,button,a,input,textarea,select,summary):focus-visible{outline:3px solid #9B3474;outline-offset:3px}
+@media(max-width:900px){html body .mg-hud.mg-forest{grid-template-columns:minmax(0,1fr)}html body .mg-forest>.mg-landscape{min-height:0;flex-direction:row;align-items:center;padding:18px}html body .mg-level-art{flex:none;width:66px;height:66px;font-size:38px}}
+@media(max-width:560px){html body .dict-intro{align-items:flex-start;flex-direction:column;padding:17px;gap:13px}html body .dict-jump{width:100%}html body .hm-next{padding:13px;align-items:flex-start;flex-direction:column}html body .hm-next .btn{width:100%;text-align:center}html body .mg-forest>.mg-details{padding:12px;gap:10px}html body .mg-metrics b{font-size:14px}html body .mg-metrics>div{padding:8px 6px}html body .mg-rank small{font-size:8px}html body .mg-rank span{font-size:18px}html body .dict-ai-summary .btn{margin-left:0}html body .mg-day i{width:25px;height:25px}html body #dPractice .ctrls{gap:7px}}
+@media(prefers-reduced-motion:reduce){html body *,html body *::before,html body *::after{scroll-behavior:auto!important;transition-duration:0.01ms!important;animation-duration:0.01ms!important}}

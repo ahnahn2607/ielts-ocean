@@ -6,6 +6,7 @@ on:
       - 'dict/ai-queue.json'
       - 'tools/transcribe_queue.py'
       - 'tools/test_transcribe_queue.py'
+      - 'tools/requirements-transcription.txt'
       - '.github/workflows/dictation-ai.yml'
   schedule:
     - cron: '43 */6 * * *'
@@ -91,10 +92,14 @@ jobs:
         run: |
           sudo apt-get update && sudo apt-get install -y espeak-ng
           espeak-ng -v en-us -s 135 -w /tmp/mossy-smoke.wav "Practice your English listening every day. Listen carefully and write the words you hear."
+          ffmpeg -v error -y -i /tmp/mossy-smoke.wav -ac 1 -ar 16000 -acodec pcm_s16le /tmp/mossy-smoke-16k.wav
           python - <<'PY'
+          import sys
+          sys.path.insert(0, "tools")
+          from transcribe_queue import load_pcm
           from faster_whisper import WhisperModel
           m = WhisperModel('base.en', device='cpu', compute_type='int8')
-          segments, _ = m.transcribe('/tmp/mossy-smoke.wav', language='en', beam_size=3)
+          segments, _ = m.transcribe(load_pcm('/tmp/mossy-smoke-16k.wav'), language='en', beam_size=3)
           text = ' '.join(s.text for s in segments)
           assert len(text.split()) >= 5, 'No usable speech recognized'
           print('Real model smoke test passed')
