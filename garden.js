@@ -1,5 +1,5 @@
 /* Mossy English · Vườn nho
-   Giàn nho của tuần: mỗi bài cô giao là một quả nho trong suốt, tick xong thì đậu thành quả thật.
+   Giàn nho của tuần: mỗi bài cô giao là một quả nho nhạt màu, tick xong thì đậu thành quả thật.
    Giữ chuỗi ngày học thì quả chín dần từ xanh sang tím. Tuần làm đủ 80% bài thì hái được một chùm bỏ giỏ.
    Chuông gió treo bên phải là huy hiệu, dải giấy bên trái là điều ước của em và lời nhắn của cô. */
 (function(){
@@ -82,110 +82,117 @@ function compute(o){
 
 /* ---------- Vẽ ---------- */
 const mix=(a,b,t)=>{const h=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));const A=h(a),B=h(b);return '#'+A.map((v,i)=>p2(Math.round(v+(B[i]-v)*t).toString(16))).join('')};
-function grapeCol(r){return r<.4?mix('#A3C25A','#8E6A86',r/.4):mix('#8E6A86','#3E1A48',(r-.4)/.6)}
-
-/* xếp quả thành chùm: hàng trên rộng, hẹp dần xuống dưới */
-function bunchPos(n){const seq=n<=6?[3,2,1,1]:[3,3,2,2,1,1,1,1,1,1];const rows=[];let left=n,i=0;while(left>0){const k=Math.min(seq[Math.min(i,seq.length-1)],left);rows.push(k);left-=k;i++}
-  const P=[];rows.forEach((k,ri)=>{for(let j=0;j<k;j++)P.push([(j-(k-1)/2)*27+(ri%2?2:-2),ri*23])});return P}
-
-const BG=(document.currentScript&&document.currentScript.src?document.currentScript.src.replace(/garden\.js.*$/,''):'')+'img/garden-bg.jpg?v=3';
-const BX=i=>160+i*84, BEAM=60, CH=[[726,60],[758,104],[790,72],[820,114],[848,66]];
-
+/* Grape clusters, paper wishes and fūrin use the same plum and moss inks as the site. */
+const BG=new URL('img/mossy-vineyard.webp',document.currentScript?.src||document.baseURI).href;
+const BX=i=>156+i*87;
+const inks=['#97AF37','#839636','#888149','#956578','#A45387','#983B79','#7C2D68','#5A2348'];
+function bunchPos(n){
+  const small=[[],[1],[2],[2,1],[3,1],[3,2],[3,2,1],[2,3,2],[3,2,2,1],[3,3,2,1]];
+  const rows=small[n]||[];
+  if(n>=10){
+    const cols=Math.max(4,Math.ceil(Math.sqrt(n*.8)));
+    let left=n;
+    while(left>6){const k=Math.min(left-3,cols-rows.length%2);rows.push(k);left-=k}
+    rows.push(...small[left]);
+  }
+  const cols=Math.max(1,...rows),r=Math.min(n<3?18:14,39/cols,51/Math.max(1,rows.length));
+  const points=rows.flatMap((count,y)=>Array.from({length:count},(_,i)=>[(i-(count-1)/2)*1.88*r+(y%2?1:-1),y*1.6*r]));
+  return {points,r};
+}
+const petals=(x,y,r,color)=>`<g transform="translate(${x} ${y}) scale(${r})" fill="${color}">${[0,72,144,216,288].map(a=>`<ellipse transform="rotate(${a})" cy="-3" rx="2.1" ry="3.2"/>`).join('')}<circle r="1.6" fill="#F3EC9E"/></g>`;
+const sprig=(x,y,a,k=1)=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(${k})"><path fill="#809025" d="M0 0Q4-18 29-14Q25 3 0 0"/><path fill="#BCC94D" d="M0 0Q4-18 29-14Q15-8 0 0"/><path d="M1 0L23 -12M10-5L12-12M14-7L21-6" stroke="#67762A" stroke-width="1" fill="none"/></g>`;
 function scene(D,o){
-  const W=900,H=340,src=BG;
-  let s=`<svg class="gd-svg" viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="gdT gdS"><title id="gdT">Giàn nho tuần này</title><desc id="gdS">${D.week.reduce((a,d)=>a+d.ok,0)} trên ${D.week.reduce((a,d)=>a+d.n,0)} bài của tuần đã thành quả nho. ${D.earned.length} chuông gió đã treo.</desc>
-  <defs>
-    <clipPath id="gdClip"><rect width="${W}" height="${H}" rx="18"/></clipPath>
-    <radialGradient id="gdGl" cx=".32" cy=".28" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".35" stop-color="#fff" stop-opacity=".35"/><stop offset=".75" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#FFF6C0" stop-opacity=".45"/></radialGradient>
-${Array.from({length:8},(_,q)=>{const c=grapeCol(q/7);return `<radialGradient id="gdG${q}" cx=".6" cy=".66" r=".72" fx=".64" fy=".72"><stop offset="0" stop-color="${mix(c,'#FFE3A0',.55)}"/><stop offset=".38" stop-color="${mix(c,'#FFE3A0',.12)}"/><stop offset=".78" stop-color="${c}"/><stop offset="1" stop-color="${mix(c,'#12051A',.62)}"/></radialGradient>`}).join('')}
-    <radialGradient id="gdBloom" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#E9E2F2" stop-opacity=".45"/><stop offset=".6" stop-color="#E9E2F2" stop-opacity=".12"/><stop offset="1" stop-color="#E9E2F2" stop-opacity="0"/></radialGradient>
-    <radialGradient id="gdBead" cx=".45" cy=".4" r=".6"><stop offset="0" stop-color="#FFFDF0" stop-opacity=".6"/><stop offset=".7" stop-color="#EEF4D0" stop-opacity=".42"/><stop offset="1" stop-color="#FFFDF0" stop-opacity=".4"/></radialGradient>
-    <filter id="gdBlur1" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="1.2"/></filter>
-    <radialGradient id="gdBud" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFFDE8"/><stop offset=".6" stop-color="#F4F3C4"/><stop offset="1" stop-color="#D9E79A"/></radialGradient>
-    <radialGradient id="gdHalo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFFDE6" stop-opacity=".9"/><stop offset="1" stop-color="#FFFDE6" stop-opacity="0"/></radialGradient>
-    <linearGradient id="gdGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".5" stop-color="#fff" stop-opacity=".15"/><stop offset="1" stop-color="#fff" stop-opacity=".5"/></linearGradient>
-    <filter id="gdPaint" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="2.5"/></filter>
-    <filter id="gdSoft2" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3"/></filter>
-    <filter id="gdShadow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5"/></filter>
-  </defs>
-  <g clip-path="url(#gdClip)">
-  <image href="${src}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="xMidYMid slice"/>`;
-  /* chùm nho theo ngày */
+  const desc=D.week.reduce((a,d)=>a+d.ok,0)+' trên '+D.week.reduce((a,d)=>a+d.n,0)+' bài đã hoàn thành. '+D.earned.length+' chuông gió đã treo.';
+  let s=`<svg class="gd-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 340" role="group" aria-label="Giàn nho tuần này. ${desc}">
+  <defs>${inks.map((c,i)=>`<linearGradient id="gdG${i}" x1="0%" y1="0%" x2="65%" y2="100%"><stop stop-color="${mix(c,'#FFEECC',.32)}"/><stop offset=".64" stop-color="${c}"/><stop offset="1" stop-color="${mix(c,'#47183F',.32)}"/></linearGradient>`).join('')}
+  <linearGradient id="gdPearl" x2="1" y2="1"><stop stop-color="#fffdf5"/><stop offset="1" stop-color="#EDD3EA"/></linearGradient>
+  <pattern id="gdWoven" width="14" height="8" patternUnits="userSpaceOnUse"><rect width="14" height="8" fill="#AE6A4E"/><path d="M0 2H12M7 6H14M0 6H5" stroke="#F1C88D" stroke-width="3"/></pattern></defs>
+  <image href="${BG}" width="900" height="340" preserveAspectRatio="xMidYMid slice" aria-hidden="true"/>`;
   D.week.forEach(d=>{
-    const x=BX(d.i),top=BEAM+66,P=bunchPos(d.n),isT=d.ago===0;
-    const tip=DN[d.i]+' '+d.dt.getDate()+'/'+(d.dt.getMonth()+1)+(d.n?': '+d.ok+'/'+d.n+' bài xong':': nghỉ');
-    s+=`<g class="gd-b${isT?' gd-today':''}" data-day="${d.i}" tabindex="0" role="button" aria-label="${esc(tip)}"><title>${esc(tip+(d.n?'\n'+d.slots.map(z=>(z.on?'✓ ':'○ ')+z.task).join('\n'):''))}</title>`;
-    s+=`<rect class="gd-hit" x="${x-42}" y="${BEAM+30}" width="84" height="${200}" rx="14" fill="#FFFBE0" fill-opacity="0"/>`;
+    const x=BX(d.i),top=[107,94,114,99,115,95,108][d.i],{points,r}=bunchPos(d.n),today=d.ago===0;
+    const start=[21,14,18,13,12,12,17][d.i],a=d.i%2?1:-1;
+    const label=DN[d.i]+' '+d.dt.getDate()+'/'+(d.dt.getMonth()+1)+(d.n?': '+d.ok+'/'+d.n+' bài xong':': nghỉ');
+    s+=`<g class="gd-b${today?' gd-today':''}" data-day="${d.i}" tabindex="0" role="button" aria-label="${esc(label)}"><title>${esc(label+(d.n?'\n'+d.slots.map(z=>(z.on?'✓ ':'○ ')+z.task).join('\n'):''))}</title>
+      <rect class="gd-hit" x="${x-42}" y="52" width="84" height="191" rx="22" fill="#FFFBE0" fill-opacity="0"/>
+      <path d="M${x-a*8} ${start} C${x+a*19} 43 ${x-a*15} ${top-33} ${x} ${top-6}" fill="none" stroke="#6C6031" stroke-width="2.9" stroke-linecap="round"/>
+      <path transform="translate(${x-a*3} ${top-31}) scale(${a} 1)" d="M0 0C-14 -15 -36 -2 -27 7C-19 14 -12 2 -21 1" fill="none" stroke="#8C9336" stroke-width="1.6" stroke-linecap="round"/>
+      ${sprig(x-a*2,top-24,a===1?-10:204,.92)}${sprig(x-a*2,top-24,a===1?224:-27,.62)}`;
     if(d.n){
-      const bot=top+(P.length?P[P.length-1][1]:0);
-      s+=`<ellipse cx="${x}" cy="${(top+bot)/2+10}" rx="38" ry="${(bot-top)/2+26}" fill="#3E5A20" opacity=".22" filter="url(#gdShadow)"/>`;
-      s+=`<path d="M${x},${BEAM+30} C${x-7},${BEAM+44} ${x+6},${top-24} ${x},${top-10}" fill="none" stroke="#6C5A2E" stroke-width="3.2" stroke-linecap="round"/>`;
-      s+=`<g fill="none" stroke="#7C7A3A" stroke-width="1.6" stroke-linecap="round" opacity=".7">`+P.map(([dx,dy])=>{const vx=dx,vy=dy+10,L=Math.hypot(vx,vy)||1,ex=x+dx-vx/L*13,ey=top+dy-vy/L*13;return L<16?'':`<path d="M${x},${top-10} Q${x+dx*.3},${top+dy*.3} ${ex.toFixed(1)},${ey.toFixed(1)}"/>`}).join('')+'</g>';
-      s+=`<g class="gd-bunch">`;
-      P.forEach(([dx,dy],j)=>{const z=d.slots[j],cx=x+dx,cy=top+dy;
-        const rr=14+((j*7+d.i*3)%5)*.35;
-        if(z.state==='g'){const q=Math.min(7,Math.round(z.r*7));
-          s+=`<g class="gd-g${o.fresh&&o.fresh.has(d.dt.getDate()+'_'+z.id)?' gd-pop':''}" style="transform-origin:${cx}px ${cy}px">
-            <circle cx="${cx}" cy="${cy}" r="${rr}" fill="url(#gdG${q})"/>
-            <circle cx="${cx}" cy="${cy}" r="${rr}" fill="url(#gdBloom)"/>
-            <circle cx="${cx-rr*.38}" cy="${cy-rr*.42}" r="${rr*.2}" fill="#FFFDF4" opacity=".75" filter="url(#gdBlur1)"/></g>`}
-        else{const w=z.state==='w',t=z.state==='t';
-          s+=`<g opacity="${w?.4:1}">${t?`<circle cx="${cx}" cy="${cy}" r="${rr+7}" fill="url(#gdHalo)"/>`:''}
-            <circle cx="${cx}" cy="${cy}" r="${rr-1}" fill="url(#gdBead)" stroke="#FFFDF0" stroke-opacity="${t?.95:.7}" stroke-width="1.1"/>
-            <path d="M${cx-rr*.62},${cy-rr*.15} A${rr*.66},${rr*.66} 0 0 1 ${cx-rr*.05},${cy-rr*.68}" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".85"/></g>`}});
-      s+='</g>';
-    }else{s+=`<path d="M${x},${BEAM+28} c6,14 -8,22 0,32 c6,8 14,-2 7,-8 c-5,-4 -9,2 -5,6" fill="none" stroke="#7E9A3C" stroke-width="2.2" stroke-linecap="round" opacity=".8"/>`}
-    const ly=Math.max(top+(P.length?P[P.length-1][1]:0)+40,BEAM+186);
-    s+=`<g transform="translate(${x} ${ly})"><rect x="-27" y="-13" width="54" height="23" rx="11.5" fill="${isT?'#5A2348':'#FFFDF2'}" fill-opacity="${isT?.95:.78}"/><text text-anchor="middle" y="3.5" class="gd-tx" fill="${isT?'#FFFBF6':'#3A1530'}">${isT?'Nay':DN[d.i]}${d.n?' '+d.ok+'/'+d.n:''}</text></g>`;
-    s+='</g>';
+      s+=`<g class="gd-bunch">${points.map(([dx,dy])=>`<path d="M${x} ${top-17} Q${x+dx*.45} ${top-17+dy*.6} ${x+dx} ${top+dy}" fill="none" stroke="#798339" stroke-width="1.6"/>`).join('')}`;
+      points.forEach(([dx,dy],j)=>{
+        const z=d.slots[j],cx=x+dx,cy=top+dy,q=Math.min(7,Math.max(0,Math.round(z.r*7)));
+        const fresh=o.fresh?.has(d.dt.getDate()+'_'+z.id);
+        s+=`<g transform="translate(${cx} ${cy}) scale(${r/14})"><g class="gd-g${fresh?' gd-pop':''}"><circle r="13.7" fill="${z.on?'url(#gdG'+q+')':'url(#gdPearl)'}" stroke="${z.on?'#FFFAEA':today?'#9B3474':'#AD82A3'}" stroke-width="${z.on?1:1.5}" ${!z.on&&d.ago>0?'stroke-dasharray="3 2"':''}/>
+          <path d="M-9-4 Q-7-9 -2-9" fill="none" stroke="#FFFCF1" stroke-opacity=".89" stroke-width="2.6" stroke-linecap="round"/>
+          ${z.on?'<circle cx="7" cy="5" r="1.3" fill="#FFEAB8" opacity=".48"/><circle cx="4" cy="8" r=".85" fill="#FFF7D4" opacity=".55"/>':'<circle r="2.2" fill="#BF94B6"/>'}</g></g>`;
+      });s+='</g>';
+    }else{s+=petals(x,top-3,1.7,'#CA8DC6')}
+    const full=d.n>0&&d.ok===d.n,ink=today?'#FFFBF6':full?'#424D16':'#5A2348';
+    if(full) s+=`<path transform="translate(${x+31} ${top-21})" d="M0 -8Q1 -1 6 0Q1 1 0 8Q-1 1-6 0Q-1 -1 0 -8" fill="#A6B533"/><circle cx="${x+36}" cy="${top-28}" r="1.7" fill="#C88BC8"/>`;
+    s+=`<g transform="translate(${x} 222)"><rect x="-35" y="-14" width="70" height="29" rx="14.5" fill="#5A2348" opacity=".16"/><rect class="gd-tag" x="-35" y="-16" width="70" height="29" rx="14.5" fill="${today?'#5A2348':full?'#E3EA9A':'#FFFBF6'}" stroke="${today?'#FFFBF6':full?'#939E34':'#D7B7D0'}" stroke-width="1.4"/><text text-anchor="middle" y="3" class="gd-tx" style="font-size:${d.n>=10?11.5:13}px" fill="${ink}">${today?'Nay':DN[d.i]}${d.n?' '+d.ok+'/'+d.n:' nghỉ'}</text></g></g>`;
   });
-  /* dải giấy ước và lời nhắn của cô */
-  const strip=(x,len,w,h,col,key,label,empty)=>`<g class="gd-sw" data-strip="${key}" tabindex="0" role="button" aria-label="${esc(label)}" style="transform-origin:${x}px ${BEAM}px;animation-delay:-${(x%7)*.4}s"><title>${esc(label)}</title><line x1="${x}" y1="${BEAM}" x2="${x}" y2="${BEAM+len}" stroke="#7A5636" stroke-width="1.3"/><circle cx="${x}" cy="${BEAM+len}" r="2.4" fill="#C0392B"/>
-    <rect x="${x-w/2+2}" y="${BEAM+len+5}" width="${w}" height="${h}" rx="2" fill="#3E5A20" opacity=".18" filter="url(#gdSoft2)"/>
-    <rect x="${x-w/2}" y="${BEAM+len+2}" width="${w}" height="${h}" rx="2" fill="${empty?'#FFFDF2':col}" fill-opacity="${empty?.6:.95}" stroke="${empty?'#5A2348':'none'}" stroke-opacity=".45" stroke-dasharray="${empty?'4 3':'none'}" filter="url(#gdPaint)"/>
-    ${empty?`<text x="${x}" y="${BEAM+len+2+h/2+5}" text-anchor="middle" class="gd-tx" fill="#5A2348">+</text>`:Array.from({length:Math.floor((h-16)/9)},(_,i)=>`<circle cx="${x-w/2+6+((i*7)%(w-10))}" cy="${BEAM+len+10+i*9}" r="${1.6+(i%3)*.6}" fill="${['#fff','#F6E7A0',mix(col,'#5A2348',.35)][i%3]}" opacity=".85"/>`).join('')}</g>`;
-  s+=strip(74,26,26,118,'#F7C6D3','wish',o.wish?'Điều ước: '+o.wish:'Viết điều ước của em',!o.wish);
-  if(o.tmsg)s+=strip(110,44,22,92,'#CFE3F4','tmsg','Lời nhắn của cô: '+o.tmsg,false);
-  /* chuông gió huy hiệu: chuông thuỷ tinh kiểu fūrin */
-  const show=D.earned.slice(-5);
-  const bell=(x,len,b,ghost)=>{const y=BEAM+len,c=ghost?'#FFFFFF':b.c;
-    return `<g class="gd-sw" data-badge="${ghost?'':b.id}" tabindex="0" role="button" aria-label="${esc(ghost?'Chuông gió đầu tiên: tick xong một bài':'Chuông gió: '+b.n)}" style="transform-origin:${x}px ${BEAM}px;animation-delay:-${(x%11)*.35}s" opacity="${ghost?.65:1}">
-      <title>${esc(ghost?'Tick xong bài đầu tiên để treo chuông gió đầu tiên':b.n+' · '+b.h)}</title>
-      <line x1="${x}" y1="${BEAM}" x2="${x}" y2="${y}" stroke="#7A5636" stroke-width="1.1" opacity=".85"/>
-      ${ghost?'':`<circle cx="${x}" cy="${y+12}" r="20" fill="${b.c}" opacity=".35" filter="url(#gdShadow)"/>`}
-      <path d="M${x-15},${y+23} C${x-15},${y+4} ${x-8},${y} ${x},${y} C${x+8},${y} ${x+15},${y+4} ${x+15},${y+23} Z" fill="${c}" fill-opacity="${ghost?.3:.5}" stroke="${ghost?'#5A2348':'#fff'}" stroke-opacity="${ghost?.45:.8}" stroke-width="1" stroke-dasharray="${ghost?'3 3':'none'}"/>
-      ${ghost?'':`<path d="M${x-15},${y+23} C${x-15},${y+4} ${x-8},${y} ${x},${y} C${x+8},${y} ${x+15},${y+4} ${x+15},${y+23} Z" fill="url(#gdGlass)" opacity=".7"/>
-      <circle cx="${x-6}" cy="${y+13}" r="2.6" fill="${mix(b.c,'#3A1530',.3)}" opacity=".75"/><circle cx="${x+5}" cy="${y+16}" r="2.2" fill="${mix(b.c,'#3A1530',.15)}" opacity=".7"/><circle cx="${x+1}" cy="${y+8}" r="1.7" fill="#fff"/><circle cx="${x+8}" cy="${y+9}" r="1.3" fill="#F6E7A0"/>
-      <path d="M${x-10},${y+7} C${x-9},${y+3} ${x-5},${y+1.5} ${x-2},${y+1.5}" stroke="#fff" stroke-width="2.2" stroke-linecap="round" fill="none"/>`}
-      <ellipse cx="${x}" cy="${y+23}" rx="15" ry="2.6" fill="none" stroke="${ghost?'#5A2348':'#fff'}" stroke-opacity="${ghost?.4:.85}" stroke-width="1.2"/>
-      <line x1="${x}" y1="${y+10}" x2="${x}" y2="${y+36}" stroke="#7A5636" stroke-width="1"/><circle cx="${x}" cy="${y+26}" r="2" fill="#C0392B"/>
-      <rect x="${x-6.5}" y="${y+36}" width="13" height="40" rx="1.5" fill="${ghost?'#FFFDF2':b.p}" fill-opacity="${ghost?.55:.95}" stroke="${ghost?'#5A2348':'none'}" stroke-opacity=".4" stroke-dasharray="${ghost?'3 3':'none'}" filter="url(#gdPaint)"/>
-      ${ghost?'':[0,1,2,3].map(i=>`<circle cx="${x-2+(i%2)*4}" cy="${y+44+i*8}" r="${1.4+(i%2)*.6}" fill="${i%2?'#fff':mix(b.p,'#3A1530',.35)}" opacity=".8"/>`).join('')}
-    </g>`};
-  if(show.length)show.forEach((b,i)=>{s+=bell(CH[i][0],CH[i][1],b,false)});else s+=bell(CH[1][0],CH[1][1],null,true);
-  /* nho trong giỏ (giỏ đã vẽ sẵn trong tranh nền) */
-  const bxX=772,bxY=290;
-  s+=`<g class="gd-basket" data-basket tabindex="0" role="button" aria-label="Giỏ nho: ${D.harvest} chùm"><title>Giỏ nho: ${D.harvest} chùm đã hái (tuần làm từ 80% số bài)</title><rect x="${bxX-52}" y="${bxY-50}" width="104" height="84" fill="transparent"/>`;
-  const pile=Math.min(D.harvest,5);
-  for(let k=0;k<pile;k++){const px=bxX-30+k*15,py=bxY-(k%2)*5;for(let q=0;q<6;q++){const qx=px+[0,9,4.5,-4.5,4.5,0][q]-4,qy=py+[0,0,8,8,15,0][q]-20;s+=`<circle cx="${qx}" cy="${qy}" r="6.2" fill="url(#gdG${6+(k+q)%2})"/><circle cx="${qx}" cy="${qy}" r="6.2" fill="url(#gdBloom)"/>`}}
-  s+=`<g transform="translate(${bxX} ${bxY+16})"><rect x="-24" y="-11" width="48" height="21" rx="10.5" fill="#FFFDF2" fill-opacity=".88"/><text text-anchor="middle" y="4" class="gd-tx" fill="#3A1530">${D.harvest} chùm</text></g></g>`;
-  s+='</g></svg>';
+
+  const strip=(x,y,key,label,empty)=>`<g class="gd-sw" data-strip="${key}" tabindex="0" role="button" aria-label="${esc(label)}" style="transform-origin:${x}px 27px;animation-delay:-1.2s"><title>${esc(label)}</title>
+    <path d="M${x} 27V${y+9}" stroke="#5A2348" stroke-width="1.6"/>
+    <g transform="translate(${x} ${y}) rotate(${key==='wish'?4:-4})"><rect x="-19" width="38" height="101" fill="#ffffff" fill-opacity="0"/>
+    <path d="M-14 0H14V97L0 91L-14 97Z" fill="${empty?'#FFFBF6':key==='wish'?'#E6A9D2':'#DCE995'}" stroke="#773466" stroke-width="1.35"/>
+    <circle cy="7" r="3" fill="#5A2348"/>
+    ${petals(-4,23,1,'#9B3474')}${petals(6,33,.75,'#FFFBF6')}${petals(2,76,1.18,'#9B3474')}
+    ${empty?'<path d="M-6 50H6M0 44V56" stroke="#5A2348" stroke-width="2" stroke-linecap="round"/>':'<path d="M1 69Q-6 58 3 40" fill="none" stroke="#66752A" stroke-width="1.4"/>'+sprig(-1,55,-32,.46)+sprig(-2,62,218,.42)}
+    </g></g>`;
+  s+=strip(65,83,'wish',o.wish?'Điều ước: '+o.wish:'Viết điều ước của em',!o.wish);
+  if(o.tmsg)s+=strip(101,67,'tmsg','Lời nhắn của cô: '+o.tmsg,false);
+  const bells=D.earned.slice(-5);
+  (bells.length?bells:[null]).forEach((b,i)=>{
+    const x=[768,813,852,734,794][i],y=[97,121,107,69,59][i],color=b?['#D58CBE','#B5C74B','#B996D6','#DC97BD','#A2B969'][i]:'#FFFBF6';
+    const name=b?'Chuông gió: '+b.n:'Chuông gió đầu tiên: tick xong một bài';
+    s+=`<g class="gd-sw" data-badge="${b?.id||''}" role="button" tabindex="0" aria-label="${esc(name)}" style="transform-origin:${x}px 24px;animation-delay:-${i*.72}s"><title>${esc(name)}</title>
+      <path d="M${x} 24V${y}" stroke="#5A2348" stroke-width="1.4"/>
+      <g transform="translate(${x} ${y})"><rect x="-17" width="34" height="76" fill="#ffffff" fill-opacity="0"/>
+        <path d="M0 19V41" stroke="#5A2348" stroke-width="1.4"/><circle cy="29" r="3" fill="#9B3474"/>
+        <path d="M-16 22C-16-8 16-8 16 22Q0 26-16 22Z" fill="${color}" stroke="#5A2348" stroke-width="1.35" ${b?'':'stroke-dasharray="3 2"'}/>
+        <path d="M-11 13Q-10 6-5 5" fill="none" stroke="#FFFBF6" stroke-width="3" stroke-linecap="round"/>
+        ${petals(5,13,.76,'#FFFBF6')}<ellipse cy="22" rx="16" ry="2.7" fill="#692859"/>
+        <path d="M-6 38H6Q5 56 10 70L-3 73Q-7 58-6 38Z" fill="${color}" stroke="#5A2348" stroke-width="1"/>
+        ${petals(0,48,.58,'#FFFBF6')}${petals(2,61,.6,'#FFFBF6')}</g></g>`;
+  });
+  s+=`<g class="gd-basket" transform="translate(794 277)" data-basket="" tabindex="0" role="button" aria-label="Giỏ nho: ${D.harvest} chùm"><title>Giỏ nho: ${D.harvest} chùm đã hái</title>
+  <rect x="-58" y="-51" width="116" height="102" fill="#ffffff" fill-opacity="0"/><ellipse cy="42" rx="57" ry="8" fill="#481736" opacity=".3"/>
+  <path d="M-34 4C-34-55 34-55 34 4" fill="none" stroke="#65304C" stroke-width="8"/><path d="M-34 4C-34-55 34-55 34 4" fill="none" stroke="#E9BF88" stroke-width="4"/>
+  <ellipse rx="48" ry="9" fill="#713456"/>`;
+  for(let i=0;i<Math.min(5,D.harvest);i++){
+    const x=[0,-21,21,-12,12][i],y=i<3?-6:-17;
+    s+=sprig(x,y-9,i%2?212:-15,.65);
+    for(const [dx,dy] of [[-7,0],[7,0],[0,-8],[0,4]])s+=`<circle cx="${x+dx}" cy="${y+dy}" r="7.6" fill="url(#gdG${5+i%3})" stroke="#F2CAED" stroke-width=".7"/>`;
+  }
+  s+=`<path d="M-48 0H48L38 39Q0 47-38 39Z" fill="url(#gdWoven)" stroke="#67324A" stroke-width="2"/><rect x="-52" y="-4" width="104" height="9" rx="4.5" fill="#F3CC8C" stroke="#67324A" stroke-width="2"/>
+    <rect x="-32" y="10" width="64" height="24" rx="12" fill="#FFFBF6"/><text text-anchor="middle" class="gd-tx" y="26" fill="#5A2348">${D.harvest} chùm</text></g></svg>`;
   return s;
 }
-
 function css(){
   if(document.getElementById('gdCss'))return;
   const st=document.createElement('style');st.id='gdCss';st.textContent=`
-.gd{display:grid;gap:12px}
-.gd-art{border-radius:18px;overflow:hidden;line-height:0;border:1px solid var(--line);background:#DDEB9C}
+.gd{display:grid;grid-template-columns:minmax(0,1fr);min-width:0;gap:12px}
+.gd-art{min-width:0;isolation:isolate}
+.gd-b:focus-visible .gd-tag,.gd-b:hover .gd-tag{stroke:#9B3474;stroke-width:3}
+.gd-b:focus-visible .gd-bunch,.gd-b:hover .gd-bunch{transform:translateY(-3px)}
+.gd-bunch{transition:transform .2s ease}
+.gd-sw:focus-visible,.gd-basket:focus-visible{outline:2px solid #9B3474;outline-offset:1px}
+.gd .gd-st:first-child{background:linear-gradient(105deg,#F5F6E5,#FFFBF6);border-color:#DFE5B9}
+.gd .gd-st:nth-child(2){background:#F8F1F4}
+.gd .gd-st:last-child{background:linear-gradient(115deg,#F1E1F0,#FFFBF6)}
+.gd .gd-st b{color:var(--m-green,#5A2348)}
+.gd .gd-bar i{background:linear-gradient(95deg,#A8B83B,#9B3474,#5A2348)}
+.gd .gd-cap{background:#FFFBF6;border:1px solid #E6DAE2;color:var(--m-ink,#3A1530)}
+.gd-art{border-radius:18px;overflow:hidden;line-height:0;border:1px solid var(--line);background:#FFFBF6}
 .gd-hint{display:none;margin:-6px 0 0;font-size:12px;color:var(--mute)}
 .gd-svg{width:100%;height:auto;display:block}
-.gd-tx{font:600 12px 'Be Vietnam Pro',system-ui,sans-serif}
+.gd-tx{font:650 13px 'Be Vietnam Pro',system-ui,sans-serif}
 .gd-b,.gd-sw,.gd-basket{cursor:pointer;outline:none}
 .gd-b:focus-visible .gd-hit,.gd-b:hover .gd-hit{fill-opacity:.28}
 .gd-sw:focus-visible,.gd-basket:focus-visible{filter:drop-shadow(0 0 4px #fff)}
 .gd-sw{animation:gdSw 3.6s ease-in-out infinite alternate;transform-box:view-box}
-.gd-g{transform-box:view-box}
+.gd-g{transform-box:fill-box;transform-origin:center}
 .gd-pop{animation:gdPop .6s cubic-bezier(.3,1.6,.5,1) both}
 @keyframes gdSw{from{transform:rotate(-3.5deg)}to{transform:rotate(3.5deg)}}
 @keyframes gdLf{from{transform:rotate(-.35deg)}to{transform:rotate(.35deg)}}
@@ -212,7 +219,7 @@ function css(){
 .gd-bd i{width:14px;height:20px;border-radius:7px 7px 3px 3px;flex:none;border:1px solid rgba(46,31,40,.2)}
 .gd-bd small{display:block;color:var(--mute);font-size:12px}
 .gd details summary{cursor:pointer;font-size:14px;color:var(--mute)}
-@media(max-width:640px){.gd-art{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.gd-art::-webkit-scrollbar{display:none}.gd-svg{width:700px;max-width:none}.gd-hint{display:block}.gd-stats{grid-template-columns:1fr 1fr}.gd-stats .gd-st:first-child{grid-column:1/-1}}
+@media(max-width:760px){.gd-art{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.gd-art::-webkit-scrollbar{display:none}.gd-svg{width:750px;max-width:none}.gd-hint{display:block}.gd-stats{grid-template-columns:1fr 1fr}.gd-stats .gd-st:first-child{grid-column:1/-1}}
 `;document.head.appendChild(st);
 }
 
@@ -226,7 +233,7 @@ function mount(box,o){
   const wkN=D.week.reduce((a,d)=>a+d.n,0),wkOk=D.week.reduce((a,d)=>a+d.ok,0);
   const lvPct=D.nx?Math.round((D.total-D.lv[0])/(D.nx[0]-D.lv[0])*100):100;
   const who=o.teacher?(o.name||'em'):'em';
-  const defCap=o.teacher?`Tuần này ${esc(o.name||'em')} đã làm ${wkOk}/${wkN} bài. Bấm vào chùm nho để xem bài từng ngày.`:'Mỗi bài cô giao là một quả nho trong suốt, tick xong thì quả đậu thành nho thật. Giữ chuỗi ngày học thì nho chín tím nhanh hơn. Bấm vào chùm nho, chuông gió hay dải giấy để xem.';
+  const defCap=o.teacher?`Tuần này ${esc(o.name||'em')} đã làm ${wkOk}/${wkN} bài. Bấm vào chùm nho để xem bài từng ngày.`:'Nho nhạt màu là bài chưa làm. Hoàn thành bài để nho chuyển xanh, giữ chuỗi học để nho chín tím. Chọn một chùm để xem bài trong ngày.';
   box.innerHTML=`<div class="gd">
     <div class="gd-art">${scene(D,{wish:o.wish,tmsg:o.tmsg,fresh})}</div>
     <p class="gd-hint">Vuốt ngang để xem cả giàn nho.</p>
@@ -253,7 +260,7 @@ function mount(box,o){
     if(t.closest('[data-basket]')){say(`<b>Giỏ nho: ${D.harvest} chùm</b> · Mỗi tuần làm từ 80% số bài cô giao thì hái được một chùm. Tuần này: ${wkOk}/${wkN} bài.`);return true}
     return false};
   const art=box.querySelector('.gd-art');
-  if(art.scrollWidth>art.clientWidth+4){const t=art.querySelector('.gd-today');const i=t?+t.dataset.day:0;art.scrollLeft=Math.max(0,(160+i*84)/900*art.scrollWidth-art.clientWidth/2)}
+  if(art.scrollWidth>art.clientWidth+4){const t=art.querySelector('.gd-today');const i=t?+t.dataset.day:0;art.scrollLeft=Math.max(0,BX(i)/900*art.scrollWidth-art.clientWidth/2)}
   art.onclick=e=>act(e.target);
   art.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&act(e.target))e.preventDefault()};
   function openWish(){const w=box.querySelector('#gdWish');if(!w)return;
