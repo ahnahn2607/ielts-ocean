@@ -62,9 +62,9 @@ html body .mh-eyebrow{margin:0 0 .65em;font:500 clamp(11px,.88vw,17px)/1.5 var(-
 html body .mh-word{position:relative;display:inline-block;margin:0 0 .2em;line-height:1;font-size:9.7vw;letter-spacing:0}
 html body .mh-m{display:block;font:800 9.7vw/.94 var(--f-head)!important;letter-spacing:-.065em;color:var(--nen-the)}
 html body .mh-star{position:absolute;right:-.53em;top:.02em;font:800 5.05vw/1 var(--f-head)!important;color:#F2B6E4}
-html body .mh-e{position:absolute;right:-.12em;top:95%;font:400 4.7vw/1 var(--f-tay)!important;color:#FAD4F1;transform:rotate(-6deg);text-shadow:0 2px 9px #39213938}
-html body .mh-tag{margin:2.65vw 0 0;font:500 clamp(19px,1.62vw,36px)/1.35 var(--f-body)!important;color:var(--nen-the)}
-html body .mh-tag em{font:italic 500 1.05em/1.35 Georgia,serif!important;color:#F1F4BC}
+html body .mh-e{position:absolute;right:20%;top:88%;font:400 4.7vw/1 var(--f-tay)!important;color:#FAD4F1;transform:rotate(-6deg);text-shadow:0 2px 9px #39213938}
+html body .mh-tag{margin:4.2vw 0 0;font:500 clamp(19px,1.62vw,36px)/1.35 var(--f-body)!important;color:var(--nen-the)}
+html body .mh-tag em{font:italic 500 1em/1.35 var(--f-body)!important;color:#F1F4BC}
 html body .mhero .mh-start{display:inline-flex;align-items:center;gap:20px;min-height:48px;margin:18px 0 0;padding:12px 22px;background:var(--chinh);color:var(--nen-the);border:1px solid #F4CDEC95;box-shadow:0 4px 0 #38142E80;border-radius:999px;font:600 15px/1.3 var(--f-body);transition:background .2s,box-shadow .2s}
 html body .mhero .mh-start:hover,html body .mhero .mh-start:focus-visible{background:#79305F;box-shadow:0 5px 0 #38142E80;outline-color:#FFFBF6}
 html body .mh-pills{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-top:21px}
@@ -189,8 +189,8 @@ html body :is(h2,h3){font-family:var(--f-head)!important}
   html body .mh-eyebrow{font-size:10px!important;letter-spacing:.13em}
   html body .mh-m{font-size:clamp(68px,20vw,105px)!important}
   html body .mh-star{font-size:clamp(38px,11vw,62px)!important}
-  html body .mh-e{font-size:clamp(42px,11vw,60px)!important;top:93%}
-  html body .mh-tag{margin-top:clamp(30px,8vw,44px);font-size:18px!important}
+  html body .mh-e{font-size:clamp(42px,11vw,60px)!important;top:88%}
+  html body .mh-tag{margin-top:clamp(42px,11vw,56px);font-size:18px!important}
   html body .mh-pol{display:none}
   html body .mhero .mh-start{margin-top:12px;min-height:45px;font-size:14px}
   html body .mh-pills{margin-top:16px;gap:6px}
