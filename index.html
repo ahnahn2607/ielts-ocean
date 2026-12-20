@@ -208,7 +208,7 @@ h1,h2,h3,p,li,b,span,a,label{overflow-wrap:anywhere}
 <script src="wde.js?v=1"></script>
 <link rel="stylesheet" href="theme.css?v=8">
 <link rel="stylesheet" href="mossy-flow.css?v=1">
-<link rel="stylesheet" href="orchard.css?v=5">
+<link rel="stylesheet" href="orchard.css?v=6">
 <link rel="stylesheet" href="mossy.css?v=7">
 </head>
 <body>
@@ -1415,15 +1415,35 @@ $('dIn').addEventListener('keydown',e=>{
 function drawReading(){
  let history={};try{history=JSON.parse(localStorage.getItem('mossy-rv')||'{}')||{}}catch{}
  const sets=(window.RV_SETS||[]).filter(s=>/^(para-|so-tay)/.test(s.id)).sort((a,b)=>Number(b.kind==='para')-Number(a.kind==='para'));
- $('inputHub').innerHTML=`<div class="vh-top"><h2>Reading Input</h2><span>${sets.filter(s=>history[s.id]?.at).length}/${sets.length} bộ đã luyện</span></div>
- <p class="small">Ghép cụm trong câu hỏi với cách diễn đạt trong bài, hoặc ôn nghĩa từ đã ghi khi chữa đề.</p>
- <div class="vh-grid">${sets.map(s=>{
- const score=history[s.id],pct=Math.min(100,Number(score?.best)||0);
- return `<article><small>${s.kind==='para'?'Paraphrase':'Sổ tay'} · ${s.items.length} thẻ</small><h3>${esc(s.name.replace('Paraphrase · ',''))}</h3><p>${esc(s.sub)}</p>
- <progress aria-label="Điểm cao nhất" value="${pct}" max="100"></progress><small>${score?.at?'Cao nhất '+pct+'%':'Chưa luyện'}</small>
- <div class="acts"><a class="btn pri" href="rvocab.html?from=vocab#${s.id}/ghep">Ghép cặp</a><a class="btn" href="rvocab.html?from=vocab#${s.id}/chon">Trắc nghiệm</a></div></article>`
- }).join('')||'Chưa tải được bộ từ. Hãy tải lại trang.'}</div>`;
+ const hub=$('inputHub');
+ if(!sets.length){hub.textContent='Chưa tải được bộ từ. Hãy tải lại trang.';return}
+ const missed=s=>s.items.filter(it=>history[s.id]?.last?.wrong?.includes(it[0])).length;
+ const latest=sets.filter(missed).sort((a,b)=>history[b.id].at-history[a.id].at)[0];
+ const next=latest||sets.find(s=>!history[s.id]?.at)||sets.slice().sort((a,b)=>history[a.id].best-history[b.id].best)[0];
+ const url=(s,mode)=>'rvocab.html?from=vocab#'+s.id+'/'+mode;
+ const title=s=>esc(s.name.replace('Paraphrase · ',''));
+ const count=sets.filter(s=>history[s.id]?.at).length;
+ hub.innerHTML=`<div class="ri-banner"><div><small>READING INPUT　·　${count}/${sets.length} bộ đã luyện</small>
+ <h2>${title(next)}</h2>
+ <a class="btn pri" href="${url(next,latest?'review':'ghep')}">${latest?'Ôn '+missed(next)+' cặp sai':count===sets.length?'Luyện lại':'Bắt đầu ghép cặp'}　→</a></div></div>
+ <div class="ri-head"><h3>Bộ từ của em</h3><div class="ri-filter"><button data-kind="para">Paraphrase</button><button data-kind="word">Sổ tay</button></div></div>
+ <p id="riHint" class="small"></p><div class="vh-grid ri-grid"></div>`;
+ function show(kind){
+  hub.querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.kind===kind)));
+  $('riHint').textContent=kind==='para'?'Ghép cách diễn đạt trong câu hỏi với cụm tương ứng trong bài đọc.':'Ôn nghĩa các từ và cụm em đã ghi lại khi chữa đề.';
+  hub.querySelector('.ri-grid').innerHTML=sets.filter(s=>s.kind===kind).map((s,i)=>{
+   const score=history[s.id],pct=Math.max(0,Math.min(100,Number(score?.best)||0));
+   return `<article><div class="ri-meta"><b>0${i+1}</b><span>${s.items.length} ${kind==='para'?'cặp':'từ'}</span></div>
+    <h3>${title(s)}</h3><p>${esc(s.sub)}</p>
+    <progress aria-label="Điểm cao nhất" value="${pct}" max="100"></progress>
+    <div class="ri-meta"><small>${score?.at?'Cao nhất '+pct+'%':'Chưa luyện'}</small>${missed(s)?`<a href="${url(s,'review')}">Ôn ${missed(s)} cặp sai</a>`:''}</div>
+    <div class="acts"><a class="btn pri" href="${url(s,'ghep')}">Ghép cặp</a><a class="btn" href="${url(s,'chon')}">Trắc nghiệm</a></div></article>`
+  }).join('');
+ }
+ hub.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>show(b.dataset.kind));
+ show(next.kind);
 }
+window.addEventListener('pageshow',e=>{if(e.persisted&&view==='reading-input')drawReading()});
 function drawSpeaking(){
  const hub=$('inputHub'),manual=vprog.__phrases||[],heard=new Set(),cards=[...manual];
  for(const x of [...(vprog.__speak||[])].reverse()){

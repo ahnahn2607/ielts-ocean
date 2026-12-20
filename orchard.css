@@ -86,3 +86,22 @@
 #vhAdd input{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:10px;background:white;color:#442638;border:1px solid #dfd2d8;border-radius:10px}
 #inputHub details p{padding:12px 0;border-bottom:1px solid var(--line)}
 @media(max-width:680px){.vh-speaking{grid-template-columns:1fr}}
+
+#inputHub .ri-banner{background:linear-gradient(90deg,#fffaf1 0%,#fffaf1ed 24%,#fffaf100 76%),url(img/mossy-vineyard.webp) center 74%/cover;border-radius:22px;border:1px solid #e5dacc;padding:clamp(18px,3.4vw,36px);color:#542340}
+#inputHub .ri-banner small{font-size:12px;letter-spacing:.07em;color:#616827;font-weight:600}
+#inputHub .ri-banner h2{margin:9px 0 19px;line-height:1.2;max-width:19ch;font-size:clamp(23px,3vw,32px);color:#542340}
+#inputHub .ri-banner a{text-decoration:none;background:#5b2247;color:#fffaf2}
+.ri-head,.ri-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ri-head{margin:25px 0 8px}.ri-filter{background:#ede6e6;padding:4px;border-radius:28px;display:flex}
+.ri-filter button{background:transparent;border:none;color:#592746;font:600 13px 'Be Vietnam Pro',sans-serif;cursor:pointer;border-radius:24px;padding:9px 15px}
+.ri-filter button[aria-pressed=true]{background:#fffdf8;box-shadow:0 1px 5px #4b19381a}
+.ri-meta{font-size:13px;color:#735866}.ri-meta b{background:#f3e3ed;color:#672745;border-radius:50%;width:38px;height:38px;display:grid;place-items:center;font:600 16px Lexend,system-ui}
+.ri-meta a{color:#712953;font-weight:600}
+#inputHub .ri-grid article{gap:9px;padding:18px}
+#inputHub .ri-grid h3{font:600 18px/1.35 Lexend,system-ui;color:#542340}
+#inputHub .ri-grid p{margin-bottom:8px}
+#inputHub .ri-grid small:first-child{background:none;padding:0}
+#inputHub .ri-grid .acts{margin-top:6px;gap:6px}
+#inputHub .ri-grid .btn{padding:9px 11px;font-size:12px;flex:1;justify-content:center;white-space:nowrap}
+@media(min-width:900px){.ri-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){#inputHub .ri-banner{background-position:70% bottom;background-image:linear-gradient(90deg,#fffaf1 1%,#fffaf1e8 57%,#fffaf122),url(img/mossy-vineyard.webp)}}
