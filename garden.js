@@ -238,7 +238,7 @@ const closet={
  wear:[['sage','Yếm xanh rêu',0],['hood','Áo choàng đỏ',2],['sun','Tạp dề tím và mũ cói',3],['blue','Áo mưa hồ xanh',2],['berry','Lễ hội nho',0,14]],
  hat:[['','Theo bộ',0],['leaf','Mầm non',0],['beret','Bê rê mận',1],['daisyHat','Vòng cúc',0,5],['bow','Nơ lụa',1],['vine','Vương miện nho',0,21]],
  charm:[['','Tháo ra',0],['specs','Kính tròn',0],['scarf','Khăn ca rô',1],['bag','Túi thư',2],['butterfly','Bướm tím',0,10]],
- hand:[['','Tay trống',0],['book','Sổ tay',0],['can','Bình tưới',1],['bloom','Hoa đồng nội',0,7],['basket','Giỏ nho',2],['light','Đèn đom đóm',0,28]]
+ hand:[['','Theo bộ',0],['book','Sổ tay',0],['can','Bình tưới',1],['bloom','Hoa đồng nội',0,7],['basket','Giỏ nho',2],['light','Đèn đom đóm',0,28]]
 };
 const groups={wear:'Quần áo',hat:'Mũ và tóc',charm:'Phụ kiện',hand:'Cầm tay'};
 const keys=Object.keys(groups);
@@ -256,34 +256,70 @@ function quote(w,look){
 // Every layer shares a 100 × 132 coordinate system, including the shop thumbnails.
 function gardener(who,{wear,hat,charm,hand},pos=''){
  const girl=who==='girl',hood=wear==='hood',coat=wear==='blue',cap=!hat&&(hood||coat);
- const [cloth,shade,lit]=({sage:['#899449','#565e32','#c6ce7e'],hood:['#bb475a','#842f4b','#ed8a80'],sun:['#ac83ae','#764e7e','#edcde1'],blue:['#699da4','#3b6579','#b1d4cf'],berry:['#81406d','#522747','#cf86b2']})[wear];
- const hair=girl?'#713945':'#392e38',skin='#ffdab9',ink='#542d42',cream='#fff4dd';
+ const [cloth,shade,lit]=({sage:['#829451','#565e32','#aaba77'],hood:['#b54665','#842f4b','#e78fa3'],sun:['#ac83ae','#764e7e','#edcde1'],blue:['#699da4','#3b6579','#b1d4cf'],berry:['#81406d','#522747','#cf86b2']})[wear];
+ const hair=girl?'#70453f':'#583638',skin='#ffdbc1',ink='#542d42',cream='#fff4dd';
  const p=(c,d,s='none',v=1)=>`<path fill="${c}" d="${d}" stroke="${s}" stroke-width="${v}"/>`;
  const el=(c,x,y,r,h=r)=>`<ellipse fill="${c}" cx="${x}" cy="${y}" rx="${r}" ry="${h}"/>`;
  const line=(d,c=ink,v=1.35)=>p('none',d,c,v);
  const flower=(x,y,k=1,c=cream)=>petals(x,y,k,c);
  const leaf=(x,y,a,k)=>sprig(x,y,a,k);
  const grapes=(x,y)=>`<g transform="translate(${x} ${y})">`+[[0,0],[6,0],[3,5],[9,5],[5,10]].map(([u,v],i)=>el(i%2?'#683356':'#984e81',u,v,3.6)+el('#efbad2',u-1,v-1,1)).join('')+'</g>';
+ const sage=wear==='sage',sun=wear==='sun',cape=hood||coat;
+ const together=hood&&!hand&&charm!=='bag',bouquet=sun&&!hand&&charm!=='bag';
+ const pair=(shape,axis=50)=>shape+'<g transform="translate('+(axis*2)+' 0) scale(-1 1)">'+shape+'</g>';
+ const edge='#69444a',green='#829451',dark='#566634',pale='#b1bd83';
+ const ribbon=(x,y,k,c,d)=>`<g transform="translate(${x} ${y}) scale(${k})">`+
+  pair(p(c,'M0 0L-3 14L-7 11L-2 0Z')+p(c,'M0 0C-17-13-14 13 0 1Z',d,.65)+p(d,'M-2 0C-11-6-10 7-2 0'),0)+el(c,0,0,2.4,2.7)+'</g>';
  let a='';
- if(girl)a+=p(hair,'M31 36Q25 55 18 58L22 57Q10 68 17 77L24 74L22 77Q39 78 45 59L74 76Q82 67 75 55L79 58L71 36Z')+p('#975658','M28 49Q28 62 18 69Q29 67 28 49');
- a+=p(shade,'M36 59Q33 76 17 94Q41 109 77 94L64 61Z');
- a+=p(cream,'M34 94L50 94L43 116L33 116ZM54 93H67L69 115H59Z',ink,.8);
- a+=p('#744447','M31 111L46 113L43 127Q32 130 23 125Q22 120 30 118ZM56 112L70 110L72 117Q82 119 80 125Q72 129 58 127Z',ink,1.2);
- a+=line('M32 115L44 117M59 116L69 114','#d69978',2);
- a+=p(hood||coat?cloth:cream,'M40 55Q26 57 17 85L29 90L48 66L70 88L82 82Q74 56 58 55Z',ink,1);
- a+=el(skin,23,88,4.7,5.5)+el(skin,76,85,4.7,5.5);
- a+=p(cloth,!girl&&wear==='sage'?'M35 58H41L42 69H59V58H65L68 81L72 106L54 108L50 90L46 108L29 106L34 81Z':'M36 56L42 57L43 67H58L59 56H65L67 78Q71 92 79 100Q53 111 23 101Q32 84 34 71Z',ink,1);
- a+=p(shade,'M63 65Q64 91 55 102L72 99Q65 84 63 65M32 98L40 82L37 99Z');
- if(hood||coat)a+=p(cloth,'M38 54Q33 67 18 75Q38 86 51 68Q59 82 80 74Q70 65 63 54Z',shade)+line('M51 72V103',shade);
- else a+=p(lit,'M40 80L58 81Q59 98 43 94Z')+line('M40 81L58 82',shade,.8);
- a+=el(cream,42,70,1.7)+el(cream,59,70,1.7);
- if(wear==='berry')a+=grapes(44,83);
- a+=p(cap?cloth:hair,cap?'M25 54Q12 26 49 5Q83 19 76 53Q57 66 25 54':'M25 44Q19 39 24 29L20 30Q28 12 49 13Q63 9 73 25L77 22L75 32Q81 39 74 46L70 53L30 54Z',cap?shade:ink);
- a+=el(skin,52,40,22,19)+el(skin,30,44,4)+el(skin,73,44,4);
- a+=p(hair,girl?'M29 44Q19 20 51 18Q76 18 74 43Q60 37 56 25Q54 34 43 38L46 32Q40 40 32 39L32 49Z':'M30 47L23 37L27 29L19 28L34 20Q47 14 54 18L51 12Q73 16 74 31L76 39L69 34L68 39L60 30L61 37L49 30Q44 36 37 38L39 33L32 40L34 46Z');
- a+=p('#995559','M30 32Q37 19 49 22Q40 24 30 32');
- a+=el(ink,43,43,1.8,2.7)+el(ink,64,43,1.8,2.7)+el('#f2a08d',37,48,4,1.9)+el('#f2a08d',68,48,3.6,1.9)+line('M50 50Q54 54 58 49',ink,1.3);
- if(girl)a+=p(hair,'M28 38Q30 54 20 60L24 59Q16 69 23 73L21 79L30 74L27 71Q35 62 31 56L34 49Z')+flower(29,39,.73,'#e7a1bc')+flower(25,71,.77,'#ef929b');
+ // Back layers are hidden by the shoulders and the fringe.
+ if(sun&&!hat)a+=el('#c99e72',50,31,39,13);
+ if(cape)a+=p(shade,'M40 46Q19 68 8 110Q48 127 92 110Q82 70 60 46Z',edge,.9);
+ if(cap)a+=p(cloth,'M49 54C7 47 22 34 27 6Q28 1 33 4C51 8 74 4 80 35Q85 49 49 54Z',shade,1.2)+p(shade,'M28 42Q26 26 51 15Q73 19 74 42Q49 57 28 42');
+ a+=pair(p('#745044','M38 111L48 111L47 126Q47 130 34 129Q28 128 35 122Z','#54363a',.9)+p('#93695a','M37 119L45 119L44 122L36 123Z'));
+ const trousers=sage||(!girl&&wear!=='blue');
+ if(trousers){
+  a+=pair(p(green,'M50 68H34Q26 96 28 114Q37 118 49 116L50 88',dark,.9)+p(pale,'M27 111Q37 113 49 112L49 118Q35 119 27 116Z',dark,.55));
+  a+=p(dark,'M50 80L52 113L49 113Z');
+ }else{
+  a+=p(hood?cream:green,'M36 74L64 74L81 116Q50 122 19 116Z',hood?edge:dark,.9);
+ }
+ a+=p(cream,'M34 51Q50 44 66 51L66 74H34Z','#b99780',.9);
+ a+=p(skin,'M46 41V49Q50 52 54 49V41Z');
+ if(!girl)a+=pair(p('#fffbeb','M44 47L50 51L45 56L40 50Z','#cdb49e',.6));
+ if(sage||sun||wear==='berry'){
+  a+=pair(p(cloth,'M36 49Q41 50 41 61L37 62Q36 54 33 51Z',shade,.75));
+  a+=p(cloth,'M37 58H63L66 74Q50 78 34 74Z',shade,.85)+pair(el('#e9c382',39,60,2.25)+el('#fff0b3',38.4,59.3,.8));
+  if(!sage)a+=p(cloth,'M34 72H66L78 109Q54 116 22 109Z',shade,.95)+p(shade,'M63 75Q65 87 74 108L66 109Z')+p(lit,'M34 71Q50 73 66 71L67 76Q50 78 33 76Z')+ribbon(51,75,1.12,lit,shade);
+  a+=pair(p(lit,'M31 82L44 83L43 96Q37 99 29 95Z',shade,.65)+line('M32 85L42 86',cream,.6));
+  if(wear==='berry')a+=grapes(45,60);
+ }
+ if(cape){
+  if(girl||coat)a+=p(cloth,'M40 52H60L80 111Q50 118 20 111Z',shade,.85);
+  if(coat)a+=line('M50 60V114',shade)+[71,83,95].map(y=>el(cream,53,y,1.5)).join('');
+  a+=pair(p(cloth,'M50 52Q31 47 27 63L7 109Q16 110 21 114L50 66Z',shade,1)+p(lit,'M33 57Q25 75 13 100L28 61Z'));
+ }
+ const sleeve=p(cream,'M34 51Q26 52 23 76Q22 81 31 81Q38 74 36 58Z','#b69a88',.8)+p('#f0e3cd','M23 75L33 78L32 82L22 79Z','#c7ab98',.6)+p(skin,'M24 80L30 81Q31 90 26 91Q20 90 24 80Z','#cd8a74',.65);
+ if(together){
+  a+=pair(p(cream,'M38 61Q24 72 44 83L49 77L43 62Z','#c6a48d',.8));
+  a+=line('M39 99Q49 65 61 99','#be885b',3);
+  a+=pair(el(skin,46,81,4.1,4.4));
+  a+=pair(leaf(50,99,215,.62)+leaf(46,101,189,.55));
+  a+=flower(43,97,.65)+flower(51,95,.78)+flower(58,98,.6);
+  a+=p('#d4a06a','M36 99H64L61 111Q50 115 39 111Z','#865037',.9)+line('M36 101H64','#efc695',2);
+ }else if(bouquet){
+  a+=sleeve+line('M25 87L21 99','#805848',3)+p('#879594','M17 96Q13 105 16 111Q25 107 25 98Z','#526667',.8);
+  a+=p(cream,'M65 51Q78 58 77 75Q72 81 65 75Z','#b69a88',.9)+line('M68 85L77 58M69 85L69 61',dark,2.3);
+  a+=leaf(71,73,-11,.64)+leaf(71,68,242,.46)+leaf(73,65,-33,.5)+flower(68,59,.83)+flower(77,56,.87)+flower(82,63,.7)+flower(73,66,.63)+el(skin,71,74,4.8,5);
+ }else a+=pair(sleeve);
+ if(cape)a+=p(cloth,'M49 51L33 48Q25 55 24 69Q42 67 50 57Q58 67 76 69Q75 55 67 48Z',shade,.95)+ribbon(50,55,.96,lit,shade);
+ // Twin plaits and soft, offset locks.
+ if(girl)a+=pair(p(hair,'M32 29C23 33 23 39 26 42Q21 46 24 51Q19 55 21 59Q17 61 14 61Q12 69 22 68L25 61Q31 60 30 55Q36 53 34 48Q40 43 38 33Z','#57333a',.7)+p('#9a6254','M26 42Q32 42 34 48Q29 44 26 42M24 51Q30 52 30 55Z')+line('M20 59L25 61',cloth,1.75));
+ a+=el(skin,50,30,16.6,14.7)+pair(el(skin,34,35,3.5,3.4));
+ const locks=girl?'M33 34Q25 26 32 16Q39 4 50 7Q61 2 70 19Q75 27 67 33Q66 28 62 26Q55 22 54 16Q53 23 48 25Q50 21 49 17Q47 24 39 27Q35 28 33 34Z':'M33 34Q25 34 26 29Q20 28 24 23Q19 20 24 17Q29 16 27 11Q31 14 37 9Q44 2 52 7Q57 3 64 10Q69 15 74 12Q72 19 78 20Q74 22 76 26Q77 31 67 34Q67 29 62 26Q57 23 55 18Q53 26 46 26Q49 23 48 19Q45 26 38 27Q34 28 33 34Z';
+ a+='<g transform="'+(cap?'translate(9 9) scale(.82 .76)':'')+'">'+p(hair,locks,'#57333a',.85)+p('#986153','M33 21Q37 9 48 10Q39 13 33 21')+'</g>';
+ if(cap)a+=p(cloth,'M23 36Q30 22 48 17Q64 13 77 38Q75 13 56 10L29 5Z')+p(shade,'M24 40Q33 17 52 16Q70 17 77 39Q66 16 51 18Q32 22 24 40');
+ a+=pair(el(ink,43,33,1.65,2.15)+el('#f5a394',39,37,2.6,1.35))+line('M47.5 37Q50 40 52.5 37','#a65652',1.05);
+ a+='<g transform="translate(10 0) scale(.8 .68)">';
  if(hat==='leaf')a+=line('M48 18Q46 12 50 8','#59712f',1.8)+leaf(49,11,198,.56)+leaf(48,13,-9,.65);
  if(hat==='beret')a+=p('#90365e','M23 33Q10 13 44 10L46 5L50 6L49 10Q72 8 76 25Q52 19 23 33',ink)+p('#c66689','M25 24Q24 15 42 14Q31 17 25 24')+flower(32,23,.7);
  if(hat==='bow')a+=p('#d46180','M33 20Q8 0 16 27L31 22L35 38L40 32L36 22Q61 20 48 6Z',ink)+el('#f2a7ae',34,20,4);
@@ -291,11 +327,14 @@ function gardener(who,{wear,hat,charm,hand},pos=''){
   for(let i=0;i<6;i++){const x=24+i*10,y=18+(i-2.5)**2*1.7;a+=leaf(x,y,230+i*12,.47)+flower(x,y,.83,i%2?cream:'#efb4d0')}
   if(hat==='vine')a+=grapes(21,27)+grapes(65,22)+leaf(48,18,-28,.6);
  }
- if(!hat&&wear==='sun')a+=p('#e6bd80','M25 24Q27 6 49 6Q68 5 74 23Q100 29 81 33Q51 27 20 34Q-1 29 25 24',shade)+line('M26 23Q48 18 73 22',cloth,4)+flower(65,20,1.1);
- if(charm==='specs')a+=line('M35 43a8 7 0 1 0 16 0a8 7 0 1 0 -16 0M56 43a8 7 0 1 0 16 0a8 7 0 1 0 -16 0M51 42Q54 40 56 42');
+ a+='</g>';
+ if(!hat&&sun)a+=p('#e9c793','M13 29Q17 22 29 18Q35 2 50 3Q65 2 71 18Q83 21 87 29Q50 10 13 29Z','#9c704f',.9)+line('M29 18Q48 11 71 18','#b48258',2.5)+leaf(70,16,239,.62)+leaf(70,17,-1,.46)+flower(69,15,.87);
+ if(charm==='specs')a+=line('M37 33a6 5.6 0 1 0 12 0a6 5.6 0 1 0 -12 0M51 33a6 5.6 0 1 0 12 0a6 5.6 0 1 0 -12 0M49 32Q50 31 51 32',ink,1.15);
+ a+='<g transform="translate(5 0) scale(.9 .92)">';
  if(charm==='scarf')a+=p('#b83856','M33 55Q53 64 68 54L69 62L59 65L72 84L61 82L52 66Q39 66 32 61Z',ink)+line('M42 59L40 64M51 60L50 65M58 74L65 71M61 79L68 76',cream,1.7);
  if(charm==='bag')a+=line('M37 58L68 90','#844735',3)+p('#c27a4e','M56 83L78 79L80 95L60 99Z',ink)+p('#f0b977','M56 83L69 90L78 79Z')+el(ink,69,90,1.6);
  if(charm==='butterfly')a+=p('#c588ce','M71 58Q54 40 60 59L65 61Q62 73 72 62Q84 68 81 58Q94 38 71 58',shade)+line('M70 63L72 55L76 51');
+ a+='</g><g transform="translate(6 -2)">';
  if(hand==='book')a+=p('#793258','M10 86L30 90L26 112L6 108Z',ink)+line('M8 105L25 109',cream,2)+flower(18,97,.67);
  if(hand==='basket'||hand==='bloom'){
   a+=line('M8 101Q18 74 31 101','#804430',2);
@@ -305,7 +344,7 @@ function gardener(who,{wear,hat,charm,hand},pos=''){
  }
  if(hand==='can')a+=line('M15 98Q23 76 32 98','#456766',3)+p('#78b7ab','M13 96H35V112H13L2 94L7 92L14 101Z','#3d5650')+flower(24,104,.78);
  if(hand==='light')a+=line('M12 99Q20 78 28 99')+p('#ffdc78','M11 98H30L27 116H14Z',ink,2)+el(cream,21,107,5,7)+line('M10 98H31M12 116H29',ink,3);
- return `<svg ${pos} viewBox="0 0 100 132" aria-hidden="true">${a}</svg>`;
+ return `<svg ${pos} viewBox="0 0 100 132" aria-hidden="true">${a}</g></svg>`;
 }
 const actors=[['girl','Nữ'],['boy','Nam']];
 const unlocked=w=>w.days.length>=3;
