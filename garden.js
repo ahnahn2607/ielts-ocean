@@ -225,34 +225,57 @@ function css(){
 
 const prevDone={};
 
+
+const atlas=new URL('img/orchard-collection.webp',document.currentScript?.src||document.baseURI).href;
 const goods=[
- ['daisy','Cúc trắng',1],['lavender','Oải hương',1],['fern','Dương xỉ',1],['fence','Hàng rào gỗ',2],['lamp','Đèn đá',3],['sakura','Anh đào',4],['snow','Mèo trắng',5],['ink','Mèo đen',5]
+ ['glass','Nhà kính',6,0,103],['tea','Bàn trà tử đằng',4,1,98],['gazebo','Chòi hoa hồng',6,2,101],['bath','Bồn tắm chim',2,3,67],
+ ['bench','Ghế gỗ',2,4,82],['swing','Xích đu dây leo',4,7,97],['cottage','Nhà mái rêu',7,20,103],['lamp','Đèn đá',3,6,60],
+ ['fence','Hàng rào gỗ',2,5,84],['lavender','Xe hoa gỗ',1,9,69],['daisy','Chậu cúc trắng',1,8,46],['fern','Dương xỉ gốm lam',1,10,50],
+ ['sakura','Anh đào',4,11,101],['snow','Mèo trắng',5,18,49],['ink','Mèo đen',5,19,49]
 ];
-const spots=[[72,323],[183,315],[295,328],[522,320],[635,308],[724,329]];
-function ornament(id){
- let s='<ellipse cy="-2" rx="33" ry="6" fill="#42263d" opacity=".24"/>';
- if(id==='daisy'||id==='lavender'||id==='fern'){
-  for(let j=-2;j<=2;j++){
-   const h=35-Math.abs(j)*5+(j%2)*5;
-   s+=`<g transform="rotate(${j*19})"><path d="M0 0Q-3 -10 0 -${h}" stroke="#48551a" stroke-width="2.4" fill="none"/>`;
-   for(let n=0;n<(id==='fern'?5:2);n++)s+=sprig(-1,-5-n*6,-10,.54-n*.055)+sprig(-1,-7-n*6,230,.48-n*.05);
-   s+=id==='daisy'?petals(0,-h,1.6,'#fff9e4'):id==='lavender'?[0,1,2,3].map(n=>petals(n%2*3,-h-n*5,.85,['#71335e','#985e9e','#c28ec6','#e8b9df'][n])).join(''):'';
-   s+='</g>';
-  }
- }else if(id==='fence'){
-  s+='<g stroke="#70422f" fill="#cd935b" stroke-width="1.6"><rect x="-39" y="-30" width="78" height="7"/><rect x="-39" y="-14" width="78" height="7"/>'+[-30,-10,10,30].map(x=>`<path transform="translate(${x})" d="M-6 0V-33L0-40L6-33V0Z" fill="#efc18c"/><circle cx="${x}" cy="-26" r="1.1"/>`).join('')+'</g>'+sprig(-35,0,-10,.8)+petals(-19,-9,1,'#df91bc');
- }else if(id==='lamp'){
-  s+='<g stroke="#56494a" stroke-width="1.6" fill="#96867b"><path d="M-20 0L-16-8H-8V-27H8V-8H16L20 0Z"/><path d="M-17-25H17V-32H-17Z"/><rect x="-12" y="-51" width="24" height="19" fill="#ffdc86"/><path d="M-22-51Q-5-56 0-66Q5-56 22-51Z" fill="#71803e"/><circle cy="-66" r="4"/><path d="M0-51V-32M-12-42H12"/></g>'+sprig(-3,0,215,.7);
- }else if(id==='sakura'){
-  s+='<path d="M-6 0Q3-16-5-35L-24-50L-5-41L1-63L4-35L24-53L7-29L5 0Z" fill="#693e43"/>';
-  for(const [x,y,c] of [[-20,-42,'#c9789e'],[17,-43,'#d18caa'],[0,-59,'#e299b9'],[-12,-53,'#efb3c8'],[12,-57,'#f6c4cf']]){
-   s+=`<ellipse cx="${x}" cy="${y}" rx="22" ry="15" fill="${c}"/>`+petals(x-7,y,1.2,'#ffd7db')+petals(x+6,y-5,.85,'#fff0db');
-  }
- }else if(id==='snow'||id==='ink'){
-  const c=id==='snow'?'#fff8e9':'#342b38';
-  s+=`<g fill="${c}" stroke="#52364a" stroke-width="1.7" stroke-linejoin="round"><path d="M9-6Q36 1 33-18" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round"/><path d="M-14-3Q-19-12-9-29L-8-39H8L9-29Q20-9 14-3Q0 1-14-3Z"/><path d="M-14-45L-13-60L-5-53H6L14-60L15-44Q14-33 0-33Q-14-33-14-45Z"/></g><path d="M-10-31Q0-26 10-31" stroke="#ba5481" stroke-width="4" fill="none"/><circle cy="-27" r="3" fill="#f1ce65"/><path d="M-9-44q3 3 6 0M3-44q3 3 6 0" stroke="${id==='snow'?'#483446':'#ffedaf'}" stroke-width="2" fill="none"/><path d="M-2-41H2L0-38Z" fill="#db8f95"/>`;
+const spots=[[57,332,1],[163,309,.79],[262,334,1],[528,335,1],[624,306,.77],[713,332,.96]];
+const outfits=[['sage','Yếm xanh rêu',0],['hood','Áo choàng đỏ',2],['sun','Tạp dề tím và mũ cói',3]];
+const actors=[['girl','Nữ'],['boy','Nam']];
+const unlocked=w=>w.days.length>=3;
+const person=(who,wear)=>(who==='boy'?15:12)+Math.max(0,outfits.findIndex(t=>t[0]===wear));
+const tile=(n,size,x,y)=>`<svg x="${x-size/2}" y="${y-size}" width="${size}" height="${size}" viewBox="${200*(n%7)} ${200*Math.floor(n/7)} 200 200" overflow="hidden" aria-hidden="true"><image width="1400" height="600" href="${atlas}"/></svg>`;
+const sample=n=>`<span class="oc-sample" aria-hidden="true" style="background-position:${n%7*100/6}% ${Math.floor(n/7)*50}%"></span>`;
+
+function placed(n,size,x,y,slot){
+ const small=n>=12&&n<20,foot=y-size*(small?.017:.043),w=size*(small?.21:.39);
+
+ const patch=`M${-w*1.25} 2 Q${-w*.9} -6 ${-w*.5} -2 Q${-w*.18} 1 ${w*.12} -.8 Q${w*.44} -3 ${w*.65} -2 Q${w} -5 ${w*1.22} 1 V10 H${-w*1.25}Z`;
+ const tuft=(u,v,k)=>`<g transform="translate(${u} ${v}) scale(${k})"><path fill="#6c7726" d="M0 1Q-6-1-10-10Q-2-8 0 1M0 1Q-1-9 5-14Q6-6 0 1M1 1Q6-5 14-6Q11-1 1 1"/><path d="M0 1Q-1-5-6-12Q0-11 0 1M1 1Q2-6 10-10Q8-4 1 1" fill="#a5ae48"/>${petals(4,-6,.59,slot%2?'#f6edcd':'#cc91b7')}</g>`;
+ return `<g><ellipse cx="${x+size*.07}" cy="${foot}" rx="${w*1.35}" ry="${size*.072}" fill="url(#ocShade)"/>
+ ${tile(n,size,x,y)}
+ <g transform="translate(${x} ${foot})"><clipPath id="soil${slot}"><path d="${patch}"/></clipPath>
+ <g clip-path="url(#soil${slot})"><image href="${BG}" x="${-x}" y="${-foot}" width="900" height="340" preserveAspectRatio="xMidYMid slice"/></g>
+ ${tuft(-w*.77,1,small?.42:.72)}${tuft(w*.82,0,small?.35:.55)}
+ </g></g>`;
+}
+function composition(slots,who,wear){
+ const parts=slots.map((id,i)=>{
+  const item=goods.find(g=>g[0]===id);if(!item)return null;
+  const [x,y,k]=spots[i];return {y,html:placed(item[3],Math.min((y-237),item[4]*k),x,y,i)};
+ }).filter(Boolean);
+ if(who)parts.push({y:335,html:placed(person(who,wear),68,344,335,6)});
+ return '<defs><radialGradient id="ocShade"><stop stop-color="#361c3a" stop-opacity=".65"/><stop offset="1" stop-color="#422040" stop-opacity="0"/></radialGradient></defs>'+parts.sort((a,b)=>a.y-b.y).map(x=>x.html).join('');
+}
+
+function styleChange(w,a,coins){
+ if(!unlocked(w))return 'Hoàn thành đủ bài trong 3 ngày để mở khóa nhân vật.';
+ if(a.kind==='actor'&&actors.some(x=>x[0]===a.id)){
+  w.actor=a.id;return 'Đã chọn nhân vật.';
  }
- return s;
+ if(a.kind==='hide'){w.actor='';return 'Đã ẩn nhân vật trong vườn.'}
+ if(!w.actor)return 'Chọn nhân vật trước nhé.';
+ const set=outfits.find(x=>x[0]===a.id);
+ if(!set)return 'Không tìm thấy bộ đồ.';
+ if(set[2]&&!w.paid[a.id]){
+  if(a.kind!=='dressBuy'||coins<set[2])return 'Chưa mua bộ đồ này.';
+  w.paid[a.id]=set[2];
+ }
+ w.wear=a.id;return 'Đã mặc bộ '+set[1].toLowerCase()+'.';
 }
 function fullDays(doc,today=dk(new Date())){
  const done=doc.done||{},items=Array.isArray(doc.items)?doc.items:[],result=[];
@@ -266,10 +289,11 @@ function fullDays(doc,today=dk(new Date())){
  return result;
 }
 function ledger(previous,dates,action){
- const w={days:[...new Set([...(previous?.days||[]),...dates])],paid:{...previous?.paid},slots:Array.from({length:spots.length},(_,i)=>previous?.slots?.[i]||'')};
+ const w={actor:previous?.actor||'',wear:previous?.wear||'sage',days:[...new Set([...(previous?.days||[]),...dates])],paid:{...previous?.paid},slots:Array.from({length:spots.length},(_,i)=>previous?.slots?.[i]||'')};
  const coins=()=>w.days.length-Object.values(w.paid).reduce((a,b)=>a+b,0);
  let note=w.days.length>(previous?.days?.length||0)?`+${w.days.length-(previous?.days?.length||0)} xu từ các ngày đã làm đủ bài.`:'';
- if(action){
+ if(action&&['actor','wear','dressBuy','hide'].includes(action.kind))note=styleChange(w,action,coins());
+ else if(action){
   const g=goods.find(x=>x[0]===action.id);
   if(!g)throw Error('item');
   const [id,name,cost]=g;
@@ -305,22 +329,43 @@ function shop(box,api,D){
  const art=box.querySelector('.gd-svg');
  box.querySelector('.gd-hint').after(root);
  const layer=document.createElementNS('http://www.w3.org/2000/svg','g');layer.setAttribute('pointer-events','none');art.append(layer);
- let state=null,opened=false,selected='',busy=false,queued=false;
+ let state=null,opened=false,selected='glass',busy=false,queued=false,page='decor',trying='',look='',testing=false;
  const title=id=>goods.find(g=>g[0]===id)?.[1]||'Trống';
  const valid=()=>root.isConnected&&api.active();
- function draw(){
-  const {w,coins,note}=state;
-  const t=D.week.find(d=>d.ago===0),remaining=t.n-t.ok;
-  layer.innerHTML=w.slots.map((id,i)=>id&&goods.some(g=>g[0]===id)?`<g transform="translate(${spots[i].join(' ')})">${ornament(id)}</g>`:'').join('');
-  const g=goods.find(x=>x[0]===selected);
-  const icon=id=>`<svg width="72" height="64" viewBox="-48 -80 96 88" aria-hidden="true">${ornament(id)}</svg>`;
-  root.innerHTML=`<div class="mq-line mq-space"><div><span class="mq-number">${coins} xu</span> <span class="mq-label">· Vườn của em</span><div class="mq-info">${api.demo?'Vườn mẫu':!t.n?'Hôm nay nghỉ':w.days.includes(dk(t.dt))?'Đã nhận 1 xu hôm nay':remaining?'Còn '+remaining+' bài để nhận 1 xu':'Đang kiểm tra phần thưởng'}</div></div><button class="mq-main" type="button" data-shop aria-expanded="${opened}">${opened?'Đóng cửa hàng':'Trang trí vườn'}</button></div>
-   <div role="status" class="mq-label">${esc(note)}</div>
-   ${opened?`<p>Hoàn thành đủ bài một ngày được 1 xu, kể cả làm bù. Mỗi món mua một lần và có thể di chuyển miễn phí.</p>
-   <div class="mq-shelf">${goods.map(([id,name,cost])=>`<button type="button" data-pick="${id}" aria-pressed="${id===selected}">${icon(id)}<strong>${name}</strong><small>${w.slots.includes(id)?'Trong vườn':w.paid[id]?'Trong kho':cost+' xu'}</small></button>`).join('')}</div>
-   ${g?`<div class="mq-bowl"><b>${g[1]}</b>${!w.paid[selected]?`<div class="mq-line"><button type="button" data-buy class="mq-main" ${coins<g[2]?'disabled':''}>Mua · ${g[2]} xu</button>${coins<g[2]?`Còn thiếu ${g[2]-coins} xu`:''}</div>`:`<p>Chọn vị trí từ trái sang phải. Nếu vị trí đã có đồ, hai món sẽ đổi chỗ hoặc món cũ được cất vào kho.</p><div class="mq-line">${spots.map((_,i)=>`<button type="button" data-put="${i}" ${w.slots[i]===selected?'disabled':''}>${i+1} · ${title(w.slots[i])}</button>`).join('')}${w.slots.includes(selected)?'<button type="button" data-remove>Cất vào kho</button>':''}</div>`}</div>`:''}
-   <details ${api.demo?'hidden':''}><summary>Lịch sử · ${w.days.length} xu đã nhận · ${w.days.length-coins} xu đã dùng</summary><p>${w.days.slice().sort().reverse().map(k=>k.slice(6)+'/'+k.slice(4,6)+'/'+k.slice(0,4)).join(' · ')||'Chưa có ngày hoàn thành.'}</p></details>`:''}`;
+function draw(){
+ const {w,coins,note}=state;
+ const t=D.week.find(d=>d.ago===0),remaining=t.n-t.ok;
+ const ready=unlocked(w),ward=page==='wear';
+ const g=goods.find(x=>x[0]===selected);
+ const avatar=ready&&w.actor;
+ const previewActor=trying||avatar||'girl',dress=look||w.wear;
+ const stage=w.slots.slice();
+ if(testing&&!ward&&g&&!stage.includes(selected)){
+  const i=[2,3,0,5,1,4].find(i=>!stage[i])??2;stage[i]=selected;
  }
+ layer.innerHTML=composition(stage,testing&&ward?previewActor:avatar,testing&&ward?dress:w.wear);
+ layer.setAttribute('aria-label',[...w.slots.map(title).filter(t=>t!=='Trống'),avatar?'Người làm vườn':''].filter(Boolean).join(', '));
+ const btn=(attr,label,on=false,disabled=false)=>`<button type="button" ${attr} aria-pressed="${on}" ${disabled?'disabled':''}>${label}</button>`;
+ const view=(n,label)=>`<div class="oc-window">${sample(n)}</div><b>${label}</b>`;
+ const tabs=[['decor','Nội thất'],['garden','Cây và mèo'],['wear','Nhân vật và tủ đồ'],['mine','Kho đồ']];
+ const list=goods.filter((a,i)=>page==='mine'?w.paid[a[0]]:page==='decor'?i<10:i>=10);
+ const outfit=outfits.find(x=>x[0]===dress);
+ const owned=!outfit[2]||!!w.paid[dress];
+ const outfitControls=!ready?`<p>Còn ${3-w.days.length} ngày làm đủ bài. Các ngày không cần liên tiếp.</p>`:
+ !avatar||previewActor!==avatar?`<button type="button" class="mq-main" data-actor="${previewActor}">Chọn nhân vật ${previewActor==='girl'?'nữ':'nam'} · Miễn phí</button>`:
+ !owned?`<button type="button" class="mq-main" data-dressbuy="${dress}" ${coins<outfit[2]?'disabled':''}>Mua và mặc · ${outfit[2]} xu</button>${coins<outfit[2]?`<small>Thiếu ${outfit[2]-coins} xu</small>`:''}`:
+ dress!==w.wear?`<button type="button" class="mq-main" data-wear="${dress}">Mặc vào vườn</button>`:'<span class="mq-label">Đang mặc trong vườn</span>';
+ const wardrobe=`<div class="oc-grid"><div><h4>Người làm vườn</h4>
+ <div class="oc-items oc-people">${actors.map(([id,name])=>btn(`data-try="${id}"`,sample(person(id,dress))+`<b>${name}</b>`,previewActor===id)).join('')}</div>
+ <h4>Trang phục</h4><div class="oc-items oc-clothes">${outfits.map(([id,name,price])=>btn(`data-look="${id}"`,sample(person(previewActor,id))+`<b>${name}</b><small>${!price?'Miễn phí':w.paid[id]?'Đã có':price+' xu'}</small>`,dress===id)).join('')}</div></div>
+ <div class="oc-preview">${view(person(previewActor,dress),outfit[1])}${outfitControls}<small>Đổi nhân vật miễn phí. Hai nhân vật dùng chung tủ đồ.</small>${avatar?'<button type="button" data-hideactor>Ẩn nhân vật</button>':''}</div></div>`;
+ const shelf=`<div class="oc-grid"><div class="oc-items">${list.map(([id,name,cost,n])=>btn(`data-pick="${id}"`,sample(n)+`<b>${name}</b><small>${w.slots.includes(id)?'Trong vườn':w.paid[id]?'Trong kho':cost+' xu'}</small>`,id===selected)).join('')||'<p>Kho còn trống. Chọn một món trong cửa hàng để xem thử.</p>'}</div>
+ ${g?`<div class="oc-preview">${view(g[3],g[1])}${!w.paid[selected]?`<button type="button" data-buy class="mq-main" ${coins<g[2]?'disabled':''}>Mua · ${g[2]} xu</button>${coins<g[2]?`<small>Còn thiếu ${g[2]-coins} xu</small>`:''}`:`<small>Vị trí từ trái sang phải</small><div class="oc-spots">${spots.map((_,i)=>btn(`data-put="${i}"`,`${i+1} · ${title(w.slots[i])}`,w.slots[i]===selected,w.slots[i]===selected)).join('')}</div><small>${w.slots.includes(selected)?'Chọn ô đã có đồ để đổi chỗ.':'Món cũ ở ô được chọn sẽ về kho.'}</small>${w.slots.includes(selected)?'<button type="button" data-remove>Cất vào kho</button>':''}`}</div>`:''}</div>`;
+ root.innerHTML=`<div class="mq-line mq-space"><div><span class="mq-number">${coins} xu</span> <span class="mq-label">· Vườn của em</span><div class="mq-info">${api.demo?'Vườn mẫu':!t.n?'Hôm nay nghỉ':w.days.includes(dk(t.dt))?'Đã nhận 1 xu hôm nay':remaining?'Còn '+remaining+' bài để nhận 1 xu':'Đang kiểm tra phần thưởng'}</div></div>
+ <div class="mq-line"><button type="button" data-ward>${ready?(avatar?'Tủ đồ':'Chọn nhân vật'):`Nhân vật · ${w.days.length}/3 ngày`}</button><button class="mq-main" type="button" data-shop aria-expanded="${opened}">${opened?'Đóng cửa hàng':'Trang trí vườn'}</button></div></div>
+ <div role="status" class="mq-label">${testing?'Đang xem thử · Chưa lưu thay đổi.':esc(note)}</div>${opened?`<div class="mq-line oc-tabs">${tabs.map(([id,label])=>btn(`data-page="${id}"`,label,page===id)).join('')}</div><div class="mq-line oc-try">${ward||g?'<button type="button" data-preview>'+(testing?'Trở về vườn thật':'Xem thử trong vườn')+'</button>':''}</div>${ward?wardrobe:shelf}
+ <details ${api.demo?'hidden':''}><summary>Lịch sử · ${w.days.length} xu đã nhận · ${w.days.length-coins} xu đã dùng</summary><p>Hoàn thành đủ bài một ngày được 1 xu, kể cả làm bù.</p><p>${w.days.slice().sort().reverse().map(k=>k.slice(6)+'/'+k.slice(4,6)+'/'+k.slice(0,4)).join(' · ')||'Chưa có ngày hoàn thành.'}</p></details>`:''}`;
+}
  async function refresh(action){
   if(!valid()){if(api.active()&&!api.demo)transact(api).catch(()=>{});return}
   if(busy){if(!action)queued=true;return}
@@ -337,12 +382,22 @@ function shop(box,api,D){
   const b=e.target.closest('button');if(!b||busy||!valid())return;
   const a=b.dataset;
   if('retry'in a)return refresh();
-  if('shop'in a)opened=!opened;
+  if('preview'in a){testing=!testing;draw();if(testing){art.parentElement.scrollLeft=Math.max(0,art.parentElement.scrollWidth*(ward?.38:.3)-art.parentElement.clientWidth/2);art.scrollIntoView({block:'center'})}return}
+  testing=false;
+  if('shop'in a){opened=!opened;if(opened){page='decor';selected='glass'}}
+  if('ward'in a){opened=true;page='wear';trying='';look=''}
+  if(a.page){page=a.page;selected=page==='mine'?(goods.find(x=>state.w.paid[x[0]])?.[0]||''):page==='garden'?'daisy':'glass';trying='';look=''}
+  if(a.try)trying=a.try;
+  if(a.look)look=a.look;
+  if(a.actor){trying='';return refresh({kind:'actor',id:a.actor})}
+  if(a.dressbuy||a.wear){look='';return refresh({kind:a.dressbuy?'dressBuy':'wear',id:a.dressbuy||a.wear})}
+  if('hideactor'in a){trying='';look='';return refresh({kind:'hide'})}
   if(a.pick)selected=a.pick;
   if('buy'in a)return refresh({kind:'buy',id:selected});
   if('put'in a)return refresh({kind:'put',id:selected,at:+a.put});
   if('remove'in a)return refresh({kind:'remove',id:selected});
   state.note='';draw();
+  if((a.pick||a.look||a.try)&&window.matchMedia('(max-width: 650px)').matches)root.querySelector('.oc-preview')?.scrollIntoView({block:'nearest'});
  };
  if(!api.demo){shops.clear();shops.set(api.uid,refresh)}refresh();
 }
