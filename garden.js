@@ -95,7 +95,7 @@ function bunchPos(n){
     while(left>6){const k=Math.min(left-3,cols-rows.length%2);rows.push(k);left-=k}
     rows.push(...small[left]);
   }
-  const cols=Math.max(1,...rows),r=Math.min(n<3?18:14,39/cols,51/Math.max(1,rows.length));
+  const cols=Math.max(1,...rows),r=Math.min(n<3?18:14,39/cols,48/Math.max(1,rows.length));
   const points=rows.flatMap((count,y)=>Array.from({length:count},(_,i)=>[(i-(count-1)/2)*1.88*r+(y%2?1:-1),y*1.6*r]));
   return {points,r};
 }
@@ -103,17 +103,17 @@ const petals=(x,y,r,color)=>`<g transform="translate(${x} ${y}) scale(${r})" fil
 const sprig=(x,y,a,k=1)=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(${k})"><path fill="#809025" d="M0 0Q4-18 29-14Q25 3 0 0"/><path fill="#BCC94D" d="M0 0Q4-18 29-14Q15-8 0 0"/><path d="M1 0L23 -12M10-5L12-12M14-7L21-6" stroke="#67762A" stroke-width="1" fill="none"/></g>`;
 function scene(D,o){
   const desc=D.week.reduce((a,d)=>a+d.ok,0)+' trên '+D.week.reduce((a,d)=>a+d.n,0)+' bài đã hoàn thành. '+D.earned.length+' chuông gió đã treo.';
-  let s=`<svg class="gd-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 340" role="group" aria-label="Giàn nho tuần này. ${desc}">
+  let s=`<svg class="gd-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 405" role="group" aria-label="Giàn nho tuần này. ${desc}">
   <defs>${inks.map((c,i)=>`<linearGradient id="gdG${i}" x1="0%" y1="0%" x2="65%" y2="100%"><stop stop-color="${mix(c,'#FFEECC',.32)}"/><stop offset=".64" stop-color="${c}"/><stop offset="1" stop-color="${mix(c,'#47183F',.32)}"/></linearGradient>`).join('')}
   <linearGradient id="gdPearl" x2="1" y2="1"><stop stop-color="#fffdf5"/><stop offset="1" stop-color="#EDD3EA"/></linearGradient>
   <pattern id="gdWoven" width="14" height="8" patternUnits="userSpaceOnUse"><rect width="14" height="8" fill="#AE6A4E"/><path d="M0 2H12M7 6H14M0 6H5" stroke="#F1C88D" stroke-width="3"/></pattern></defs>
-  <image href="${BG}" width="900" height="340" preserveAspectRatio="xMidYMid slice" aria-hidden="true"/>`;
+  <image href="${BG}" width="900" height="405" preserveAspectRatio="none" aria-hidden="true"/>`;
   D.week.forEach(d=>{
     const x=BX(d.i),top=[107,94,114,99,115,95,108][d.i],{points,r}=bunchPos(d.n),today=d.ago===0;
     const start=[21,14,18,13,12,12,17][d.i],a=d.i%2?1:-1;
     const label=DN[d.i]+' '+d.dt.getDate()+'/'+(d.dt.getMonth()+1)+(d.n?': '+d.ok+'/'+d.n+' bài xong':': nghỉ');
     s+=`<g class="gd-b${today?' gd-today':''}" data-day="${d.i}" tabindex="0" role="button" aria-label="${esc(label)}"><title>${esc(label+(d.n?'\n'+d.slots.map(z=>(z.on?'✓ ':'○ ')+z.task).join('\n'):''))}</title>
-      <rect class="gd-hit" x="${x-42}" y="52" width="84" height="191" rx="22" fill="#FFFBE0" fill-opacity="0"/>
+      <rect class="gd-hit" x="${x-42}" y="52" width="84" height="178" rx="22" fill="#FFFBE0" fill-opacity="0"/>
       <path d="M${x-a*8} ${start} C${x+a*19} 43 ${x-a*15} ${top-33} ${x} ${top-6}" fill="none" stroke="#6C6031" stroke-width="2.9" stroke-linecap="round"/>
       <path transform="translate(${x-a*3} ${top-31}) scale(${a} 1)" d="M0 0C-14 -15 -36 -2 -27 7C-19 14 -12 2 -21 1" fill="none" stroke="#8C9336" stroke-width="1.6" stroke-linecap="round"/>
       ${sprig(x-a*2,top-24,a===1?-10:204,.92)}${sprig(x-a*2,top-24,a===1?224:-27,.62)}`;
@@ -129,7 +129,7 @@ function scene(D,o){
     }else{s+=petals(x,top-3,1.7,'#CA8DC6')}
     const full=d.n>0&&d.ok===d.n,ink=today?'#FFFBF6':full?'#424D16':'#5A2348';
     if(full) s+=`<path transform="translate(${x+31} ${top-21})" d="M0 -8Q1 -1 6 0Q1 1 0 8Q-1 1-6 0Q-1 -1 0 -8" fill="#A6B533"/><circle cx="${x+36}" cy="${top-28}" r="1.7" fill="#C88BC8"/>`;
-    s+=`<g transform="translate(${x} 222)"><rect x="-35" y="-14" width="70" height="29" rx="14.5" fill="#5A2348" opacity=".16"/><rect class="gd-tag" x="-35" y="-16" width="70" height="29" rx="14.5" fill="${today?'#5A2348':full?'#E3EA9A':'#FFFBF6'}" stroke="${today?'#FFFBF6':full?'#939E34':'#D7B7D0'}" stroke-width="1.4"/><text text-anchor="middle" y="3" class="gd-tx" style="font-size:${d.n>=10?11.5:13}px" fill="${ink}">${today?'Nay':DN[d.i]}${d.n?' '+d.ok+'/'+d.n:' nghỉ'}</text></g></g>`;
+    s+=`<g transform="translate(${x} 212)"><rect x="-35" y="-14" width="70" height="29" rx="14.5" fill="#5A2348" opacity=".16"/><rect class="gd-tag" x="-35" y="-16" width="70" height="29" rx="14.5" fill="${today?'#5A2348':full?'#E3EA9A':'#FFFBF6'}" stroke="${today?'#FFFBF6':full?'#939E34':'#D7B7D0'}" stroke-width="1.4"/><text text-anchor="middle" y="3" class="gd-tx" style="font-size:${d.n>=10?11.5:13}px" fill="${ink}">${today?'Nay':DN[d.i]}${d.n?' '+d.ok+'/'+d.n:' nghỉ'}</text></g></g>`;
   });
 
   const strip=(x,y,key,label,empty)=>`<g class="gd-sw" data-strip="${key}" tabindex="0" role="button" aria-label="${esc(label)}" style="transform-origin:${x}px 27px;animation-delay:-1.2s"><title>${esc(label)}</title>
@@ -156,7 +156,7 @@ function scene(D,o){
         <path d="M-6 38H6Q5 56 10 70L-3 73Q-7 58-6 38Z" fill="${color}" stroke="#5A2348" stroke-width="1"/>
         ${petals(0,48,.58,'#FFFBF6')}${petals(2,61,.6,'#FFFBF6')}</g></g>`;
   });
-  s+=`<g class="gd-basket" transform="translate(794 277)" data-basket="" tabindex="0" role="button" aria-label="Giỏ nho: ${D.harvest} chùm"><title>Giỏ nho: ${D.harvest} chùm đã hái</title>
+  s+=`<g class="gd-basket" transform="translate(828 340)" data-basket="" tabindex="0" role="button" aria-label="Giỏ nho: ${D.harvest} chùm"><title>Giỏ nho: ${D.harvest} chùm đã hái</title>
   <rect x="-58" y="-51" width="116" height="102" fill="#ffffff" fill-opacity="0"/><ellipse cy="42" rx="57" ry="8" fill="#481736" opacity=".3"/>
   <path d="M-34 4C-34-55 34-55 34 4" fill="none" stroke="#65304C" stroke-width="8"/><path d="M-34 4C-34-55 34-55 34 4" fill="none" stroke="#E9BF88" stroke-width="4"/>
   <ellipse rx="48" ry="9" fill="#713456"/>`;
@@ -226,19 +226,19 @@ function css(){
 const prevDone={};
 
 
-const atlas=new URL('img/orchard-collection.webp',document.currentScript?.src||document.baseURI).href;
+const atlas=new URL('img/orchard-story.webp',document.currentScript?.src||document.baseURI).href;
 const goods=[
  ['glass','Nhà kính',6,0,103],['tea','Bàn trà tử đằng',4,1,98],['gazebo','Chòi hoa hồng',6,2,101],['bath','Bồn tắm chim',2,3,67],
  ['bench','Ghế gỗ',2,4,82],['swing','Xích đu dây leo',4,7,97],['cottage','Nhà mái rêu',7,20,103],['lamp','Đèn đá',3,6,60],
  ['fence','Hàng rào gỗ',2,5,84],['lavender','Xe hoa gỗ',1,9,69],['daisy','Chậu cúc trắng',1,8,46],['fern','Dương xỉ gốm lam',1,10,50],
  ['sakura','Anh đào',4,11,101],['snow','Mèo trắng',5,18,49],['ink','Mèo đen',5,19,49]
 ];
-const spots=[[57,332,1],[163,309,.79],[262,334,1],[528,335,1],[624,306,.77],[713,332,.96]];
+const spots=[[76,395,1],[158,353,.78],[242,398,1],[527,398,1],[615,353,.78],[700,393,.94]];
 const outfits=[['sage','Yếm xanh rêu',0],['hood','Áo choàng đỏ',2],['sun','Tạp dề tím và mũ cói',3]];
 const actors=[['girl','Nữ'],['boy','Nam']];
 const unlocked=w=>w.days.length>=3;
 const person=(who,wear)=>(who==='boy'?15:12)+Math.max(0,outfits.findIndex(t=>t[0]===wear));
-const tile=(n,size,x,y)=>`<svg x="${x-size/2}" y="${y-size}" width="${size}" height="${size}" viewBox="${200*(n%7)} ${200*Math.floor(n/7)} 200 200" overflow="hidden" aria-hidden="true"><image width="1400" height="600" href="${atlas}"/></svg>`;
+const tile=(n,size,x,y)=>`<svg style="filter:saturate(.78) contrast(.88) brightness(1.04)" x="${x-size/2}" y="${y-size}" width="${size}" height="${size}" viewBox="${200*(n%7)} ${200*Math.floor(n/7)} 200 200" overflow="hidden" aria-hidden="true"><image width="1400" height="600" href="${atlas}"/></svg>`;
 const sample=n=>`<span class="oc-sample" aria-hidden="true" style="background-position:${n%7*100/6}% ${Math.floor(n/7)*50}%"></span>`;
 
 function placed(n,size,x,y,slot){
@@ -249,16 +249,18 @@ function placed(n,size,x,y,slot){
  return `<g><ellipse cx="${x+size*.07}" cy="${foot}" rx="${w*1.35}" ry="${size*.072}" fill="url(#ocShade)"/>
  ${tile(n,size,x,y)}
  <g transform="translate(${x} ${foot})"><clipPath id="soil${slot}"><path d="${patch}"/></clipPath>
- <g clip-path="url(#soil${slot})"><image href="${BG}" x="${-x}" y="${-foot}" width="900" height="340" preserveAspectRatio="xMidYMid slice"/></g>
+ <g clip-path="url(#soil${slot})"><image href="${BG}" x="${-x}" y="${-foot}" width="900" height="405" preserveAspectRatio="none"/></g>
  ${tuft(-w*.77,1,small?.42:.72)}${tuft(w*.82,0,small?.35:.55)}
  </g></g>`;
 }
 function composition(slots,who,wear){
  const parts=slots.map((id,i)=>{
   const item=goods.find(g=>g[0]===id);if(!item)return null;
-  const [x,y,k]=spots[i];return {y,html:placed(item[3],Math.min((y-237),item[4]*k),x,y,i)};
+  const [x,y,k]=spots[i];
+  const crowded=i%3===1 ? slots[i-1]||slots[i+1] : slots[i%3===0?i+1:i-1];
+  return {y,html:placed(item[3],Math.min(y-231,item[4]*1.62*k,crowded?(i%3===1?96:124):168),x,y,i)};
  }).filter(Boolean);
- if(who)parts.push({y:335,html:placed(person(who,wear),68,344,335,6)});
+ if(who)parts.push({y:401,html:placed(person(who,wear),116,349,401,6)});
  return '<defs><radialGradient id="ocShade"><stop stop-color="#361c3a" stop-opacity=".65"/><stop offset="1" stop-color="#422040" stop-opacity="0"/></radialGradient></defs>'+parts.sort((a,b)=>a.y-b.y).map(x=>x.html).join('');
 }
 
@@ -385,10 +387,10 @@ function draw(){
   if('preview'in a){testing=!testing;draw();if(testing){art.parentElement.scrollLeft=Math.max(0,art.parentElement.scrollWidth*(ward?.38:.3)-art.parentElement.clientWidth/2);art.scrollIntoView({block:'center'})}return}
   testing=false;
   if('shop'in a){opened=!opened;if(opened){page='decor';selected='glass'}}
-  if('ward'in a){opened=true;page='wear';trying='';look=''}
-  if(a.page){page=a.page;selected=page==='mine'?(goods.find(x=>state.w.paid[x[0]])?.[0]||''):page==='garden'?'daisy':'glass';trying='';look=''}
-  if(a.try)trying=a.try;
-  if(a.look)look=a.look;
+  if('ward'in a){opened=true;page='wear';testing=true;trying='';look=''}
+  if(a.page){page=a.page;testing=page==='wear';selected=page==='mine'?(goods.find(x=>state.w.paid[x[0]])?.[0]||''):page==='garden'?'daisy':'glass';trying='';look=''}
+  if(a.try){trying=a.try;testing=true}
+  if(a.look){look=a.look;testing=true}
   if(a.actor){trying='';return refresh({kind:'actor',id:a.actor})}
   if(a.dressbuy||a.wear){look='';return refresh({kind:a.dressbuy?'dressBuy':'wear',id:a.dressbuy||a.wear})}
   if('hideactor'in a){trying='';look='';return refresh({kind:'hide'})}

@@ -36,7 +36,7 @@
 .mq .oc-items{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(118px,100%),1fr));gap:9px}
 .mq .oc-items button{background:#fffdf8;border:1px solid #e6ded9;border-radius:16px;padding:9px 6px 11px;display:flex;flex-direction:column;gap:4px;font-size:13px;justify-content:flex-start}
 .mq .oc-items button[aria-pressed=true],.mq .oc-spots button[aria-pressed=true]{background:#f2f3d9;box-shadow:inset 0 0 0 1px #7a8641;border-color:#7a8641}
-.mq .oc-sample{display:block;width:min(100%,112px);aspect-ratio:1;background-image:url(img/orchard-collection.webp);background-size:700% 300%;background-repeat:no-repeat;flex:none}
+.mq .oc-sample{filter:saturate(.78) contrast(.88) brightness(1.04);display:block;width:min(100%,112px);aspect-ratio:1;background-image:url(img/orchard-story.webp);background-size:700% 300%;background-repeat:no-repeat;flex:none}
 .mq .oc-window{border-radius:15px;width:100%;background:url(img/mossy-vineyard.webp) center bottom/cover;display:flex;align-items:end;justify-content:center;min-height:170px;padding:18px 0 10px;overflow:hidden}
 .mq .oc-window .oc-sample{width:min(60%,165px);filter:drop-shadow(1px 4px 2px #40173535)}
 .mq .oc-preview{display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center;position:sticky;top:80px;background:#fffdf8;border:1px solid #e5dcd4;padding:11px 11px 17px;border-radius:20px}
