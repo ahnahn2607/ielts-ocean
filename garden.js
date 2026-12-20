@@ -226,7 +226,7 @@ function css(){
 const prevDone={};
 
 
-const atlas=new URL('img/orchard-story.webp',document.currentScript?.src||document.baseURI).href;
+const atlas=new URL('img/orchard-collection.webp',document.currentScript?.src||document.baseURI).href;
 const goods=[
  ['glass','Nhà kính',6,0,103],['tea','Bàn trà tử đằng',4,1,98],['gazebo','Chòi hoa hồng',6,2,101],['bath','Bồn tắm chim',2,3,67],
  ['bench','Ghế gỗ',2,4,82],['swing','Xích đu dây leo',4,7,97],['cottage','Nhà mái rêu',7,20,103],['lamp','Đèn đá',3,6,60],
@@ -238,7 +238,7 @@ const outfits=[['sage','Yếm xanh rêu',0],['hood','Áo choàng đỏ',2],['sun
 const actors=[['girl','Nữ'],['boy','Nam']];
 const unlocked=w=>w.days.length>=3;
 const person=(who,wear)=>(who==='boy'?15:12)+Math.max(0,outfits.findIndex(t=>t[0]===wear));
-const tile=(n,size,x,y)=>`<svg style="filter:saturate(.78) contrast(.88) brightness(1.04)" x="${x-size/2}" y="${y-size}" width="${size}" height="${size}" viewBox="${200*(n%7)} ${200*Math.floor(n/7)} 200 200" overflow="hidden" aria-hidden="true"><image width="1400" height="600" href="${atlas}"/></svg>`;
+const tile=(n,size,x,y)=>`<svg style="filter:contrast(1.08)" x="${x-size/2}" y="${y-size}" width="${size}" height="${size}" viewBox="${200*(n%7)} ${200*Math.floor(n/7)} 200 200" overflow="hidden" aria-hidden="true"><image width="1400" height="600" href="${atlas}"/></svg>`;
 const sample=n=>`<span class="oc-sample" aria-hidden="true" style="background-position:${n%7*100/6}% ${Math.floor(n/7)*50}%"></span>`;
 
 function placed(n,size,x,y,slot){
