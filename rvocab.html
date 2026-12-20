@@ -53,7 +53,7 @@ h2{font-size:21px;margin:0 0 2px;color:var(--deep)}
 </head>
 <body>
 <div class="sheet">
-<header><a class="logo" href="./">Mossy English</a><a class="small" href="./">← Về trang chính</a></header>
+<header><a class="logo" href="./">Mossy English</a><a class="small" href="./#reading-input">← Reading Input</a></header>
 <main id="app"></main>
 </div>
 <script src="rvocab.js?v=2"></script>
@@ -136,6 +136,7 @@ function chon(set,only){
 
 function route(){
   const [id,mode]=location.hash.slice(1).split('/');const set=SETS.find(s=>s.id===id);
+  if(!set&&new URLSearchParams(location.search).get('from')==='vocab'){location.replace('./#reading-input');return}
   if(!set)return home();
   (mode==='chon'?chon:ghep)(set);window.scrollTo(0,0);
 }

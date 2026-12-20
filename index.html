@@ -208,7 +208,7 @@ h1,h2,h3,p,li,b,span,a,label{overflow-wrap:anywhere}
 <script src="wde.js?v=1"></script>
 <link rel="stylesheet" href="theme.css?v=8">
 <link rel="stylesheet" href="mossy-flow.css?v=1">
-<link rel="stylesheet" href="orchard.css?v=4">
+<link rel="stylesheet" href="orchard.css?v=5">
 <link rel="stylesheet" href="mossy.css?v=7">
 </head>
 <body>
@@ -414,10 +414,10 @@ h1,h2,h3,p,li,b,span,a,label{overflow-wrap:anywhere}
       <div id="wtestView" hidden></div>
       <div id="speakView" hidden></div>
 
-      <div id="vocabView" hidden>
+      <section id="inputHub" hidden></section><div id="vocabView" hidden>
         <section id="vLib">
-          <div class="segnav" style="margin-bottom:10px"><h2 style="margin:0">Học từ vựng</h2><div class="subtabs" id="vLevels" role="tablist" aria-label="Chọn level" style="margin:0"></div></div>
-          <p class="small" style="max-width:72ch">Học theo lộ trình: mỗi bài 40 mục (10 từ đơn, 10 phrasal verb, 20 collocation). Trả lời đúng cả 40 mục ít nhất một lần là hoàn thành bài và mở khóa bài tiếp theo. Đúng ngay lần đầu ở 2 lượt khác nhau thì tính là đã thuộc. Phần trong ngoặc như (sth), (sb) không cần gõ.</p>
+          <div class="vh-top"><h2>Từ vựng theo topic</h2><span>B1–B2</span></div>
+          <p class="small">Mỗi lượt 10 từ. Học đủ 40 mục để mở chủ đề tiếp theo.</p>
           <p class="err" id="vErr" role="alert"></p>
           <div class="lessons" id="vList"></div>
         </section>
@@ -477,11 +477,12 @@ h1,h2,h3,p,li,b,span,a,label{overflow-wrap:anywhere}
 <script src="placement.js?v=2" defer></script>
 <script src="cal.js?v=9" defer></script>
 <script src="quests.js?v=1" defer></script>
-<script src="garden.js?v=9" defer></script>
+<script src="garden.js?v=10" defer></script>
 <script src="tasklog.js?v=5" defer></script>
 <script src="game.js?v=2" defer></script>
 <script src="home.js?v=25" defer></script>
 <script src="wtest.js?v=7" defer></script>
+<script src="rvocab.js?v=2" defer></script>
 <script src="speak.js?v=5" defer></script>
 <script src="eleven.js?v=10" defer></script>
 <script type="module">
@@ -665,7 +666,7 @@ function chips(){
   {const cb=$('crumb'),n=NAV.find(x=>x[0]===act);if(cb)cb.innerHTML='Góc học của bạn / <b>'+esc(n?n[1]:act)+'</b>'}
 }
 function setHash(){
-  const h=view==='dictation'?'dictation':view==='vocab'?'tu-vung':view==='wtest'?'writing-test':view==='speak'?'cham-speaking':filter==='Từ vựng'?'nguon-tu-vung':filter==='Listening'?'nguon-listening':(NAV.find(n=>n[0]===filter)||NAV[0])[2];
+  const h=view==='dictation'?'dictation':view==='vocab'?'tu-vung':['reading-input','speaking-input'].includes(view)?view:view==='wtest'?'writing-test':view==='speak'?'cham-speaking':filter==='Từ vựng'?'nguon-tu-vung':filter==='Listening'?'nguon-listening':(NAV.find(n=>n[0]===filter)||NAV[0])[2];
   try{history.replaceState(null,'',h==='tong-quan'?location.pathname+location.search:'#'+h)}catch(e){}
 }
 function fmt(d){if(!d)return'';const [y,m,dd]=d.split('-');return`${dd}/${m}`}
@@ -740,7 +741,7 @@ function toast(msg,undo){
 
 /* ---------- Chuyển màn hình ---------- */
 function showAuth(){
-  stopPlayer();cur=null;lessons=[];vprog={};vCur=null;
+  stopPlayer();cur=null;lessons=[];vprog={};vCur=null;$('inputHub').replaceChildren();
   $('app').hidden=true;$('authScreen').hidden=false;$('authLoading').hidden=true;$('authBody').hidden=false;
   $('cfgWarn').hidden=!!fb;$('aErr').textContent='';$('aMsg').textContent='';
 }
@@ -909,9 +910,13 @@ $('io').addEventListener('input',()=>{$('ioErr').textContent=''});
 $('resetBtn').onclick=()=>{const old=items;items=clone(SAMPLE);save();render();toast('Đã khôi phục dữ liệu mẫu',()=>{items=old;save();render()})};
 
 /* ---------- Chuyển mục ---------- */
-const SUBS={'Speaking':[['sources','Nguồn luyện đề'],['speak','Chấm Speaking']],'Writing':[['sources','Nguồn luyện đề'],['wtest','Bài test Writing']],'Listening':[['basics','Listening căn bản'],['dictation','Dictation'],['sources','Nguồn luyện đề']],'Từ vựng':[['vocab','Học từ vựng'],['sources','Nguồn & bộ thẻ']]};
+const SUBS={'Speaking':[['sources','Nguồn luyện đề'],['speak','Chấm Speaking']],'Writing':[['sources','Nguồn luyện đề'],['wtest','Bài test Writing']],'Listening':[['basics','Listening căn bản'],['dictation','Dictation'],['sources','Nguồn luyện đề']],'Từ vựng':[['vocab','Từ vựng theo topic'],['reading-input','Reading Input'],['speaking-input','Speaking Input']]};
 function setView(v){
-  view=v;if(v==='dictation')filter='Listening';if(v==='vocab')filter='Từ vựng';if(v==='wtest')filter='Writing';if(v==='speak')filter='Speaking';
+  view=v;if(v==='dictation')filter='Listening';if(['vocab','reading-input','speaking-input'].includes(v))filter='Từ vựng';
+  $('inputHub').hidden=!['reading-input','speaking-input'].includes(v);
+  $('inputHub').replaceChildren();
+  if(v==='reading-input')drawReading();
+  if(v==='speaking-input')drawSpeaking();if(v==='wtest')filter='Writing';if(v==='speak')filter='Speaking';
   const subs=SUBS[filter];$('subtabs').hidden=!subs;
   $('subtabs').innerHTML=subs?subs.map(([k,l])=>`<button class="sub" role="tab" type="button" data-v="${k}" aria-selected="${k===v}">${esc(l)}</button>`).join(''):'';
   document.querySelectorAll('.srcOnly').forEach(el=>el.hidden=v!=='sources');
@@ -930,11 +935,12 @@ function routeFromHash(){
   if(h==='writing-test'){setView('wtest');return}
   if(h==='cham-speaking'){setView('speak');return}
   if(h==='hoc-tu-vung'||h==='tu-vung'){setView('vocab');return}
-  if(h==='nguon-tu-vung'){filter='Từ vựng';setView('sources');return}
+  if(h==='nguon-tu-vung'){setView('vocab');return}
+  if(h==='reading-input'||h==='speaking-input'){setView(h);return}
   if(h==='nguon-listening'){filter='Listening';setView('sources');return}
   const n=NAV.find(x=>x[2]===h);filter=n?n[0]:'Tất cả';if(filter==='Từ vựng'){setView('vocab');return}if(filter==='Listening'){setView('dictation');return}setView('sources');
 }
-window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(!['dictation','nguon-listening','writing-test','cham-speaking','hoc-tu-vung','tu-vung','nguon-tu-vung',...NAV.map(x=>x[2])].includes(h))return;
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(!['dictation','nguon-listening','writing-test','cham-speaking','hoc-tu-vung','tu-vung','nguon-tu-vung','reading-input','speaking-input',...NAV.map(x=>x[2])].includes(h))return;
   routeFromHash();const b=document.querySelector('.bar');b&&b.scrollIntoView({behavior:'smooth',block:'start'})});
 
 /* ---------- Dictation ---------- */
@@ -1406,6 +1412,70 @@ $('dIn').addEventListener('keydown',e=>{
   else if(e.key==='Tab'&&!e.shiftKey&&!e.ctrlKey&&!e.altKey&&!e.metaKey){e.preventDefault();if(!e.repeat)playSeg()}
 });
 
+function drawReading(){
+ let history={};try{history=JSON.parse(localStorage.getItem('mossy-rv')||'{}')||{}}catch{}
+ const sets=(window.RV_SETS||[]).filter(s=>/^(para-|so-tay)/.test(s.id)).sort((a,b)=>Number(b.kind==='para')-Number(a.kind==='para'));
+ $('inputHub').innerHTML=`<div class="vh-top"><h2>Reading Input</h2><span>${sets.filter(s=>history[s.id]?.at).length}/${sets.length} bộ đã luyện</span></div>
+ <p class="small">Ghép cụm trong câu hỏi với cách diễn đạt trong bài, hoặc ôn nghĩa từ đã ghi khi chữa đề.</p>
+ <div class="vh-grid">${sets.map(s=>{
+ const score=history[s.id],pct=Math.min(100,Number(score?.best)||0);
+ return `<article><small>${s.kind==='para'?'Paraphrase':'Sổ tay'} · ${s.items.length} thẻ</small><h3>${esc(s.name.replace('Paraphrase · ',''))}</h3><p>${esc(s.sub)}</p>
+ <progress aria-label="Điểm cao nhất" value="${pct}" max="100"></progress><small>${score?.at?'Cao nhất '+pct+'%':'Chưa luyện'}</small>
+ <div class="acts"><a class="btn pri" href="rvocab.html?from=vocab#${s.id}/ghep">Ghép cặp</a><a class="btn" href="rvocab.html?from=vocab#${s.id}/chon">Trắc nghiệm</a></div></article>`
+ }).join('')||'Chưa tải được bộ từ. Hãy tải lại trang.'}</div>`;
+}
+function drawSpeaking(){
+ const hub=$('inputHub'),manual=vprog.__phrases||[],heard=new Set(),cards=[...manual];
+ for(const x of [...(vprog.__speak||[])].reverse()){
+  if(!x.t||!window.IOSpeak)continue;
+  for(const e of IOSpeak.analyse(x.t,x.part,x.dur).errs){
+   const key=e.x.toLowerCase();
+   if(e.c!=='LR'||heard.has(key))continue;
+   heard.add(key);
+   cards.push({id:'auto-'+x.at+'-'+e.s,old:e.x,fix:e.m,src:'Part '+x.part+' · '+(x.q||new Date(x.at).toLocaleDateString('vi-VN'))});
+  }
+ }
+ const known=new Set(vprog.__knownPhrases||[]);
+ let queue=cards.filter(c=>!known.has(c.id)),i=0;
+ const count=queue.length;
+ if(!count)queue=cards.slice();
+ hub.innerHTML=`<div class="vh-top"><h2>Speaking Input</h2><span id="vhScore"></span></div>
+ <p class="small">Ôn lỗi dùng từ trong bài đã lưu ở <a href="#cham-speaking">Chấm Speaking</a>. Em có thể thêm cách diễn đạt cô đã chữa.</p>
+ <div class="vh-speaking"><div id="vhCard" aria-live="polite"></div>
+ <form id="vhAdd"><h3>Thêm thẻ chữa bài</h3>
+ <label>Em đã nói<input required maxlength="180" name="old" placeholder="make homework"></label>
+ <label>Cô sửa thành<input required maxlength="240" name="fix" placeholder="do homework"></label>
+ <label>Ngữ cảnh (tuỳ chọn)<input maxlength="160" name="src" placeholder="Part 1 · School"></label>
+ <button class="btn pri">Thêm vào sổ</button></form></div>
+ <details><summary>Xem sổ từ (${cards.length})</summary>${cards.map((c,j)=>`<p><b>${esc(c.old)}</b> → ${esc(c.fix)} ${j<manual.length?'<button type="button" class="btn" data-drop="'+j+'">Xóa</button>':''}</p>`).join('')}</details>`;
+ const panel=$('vhCard');
+ function flip(open=false){
+  const c=queue[i];
+  $('vhScore').textContent=cards.filter(c=>known.has(c.id)).length+'/'+cards.length+' thẻ đã nhớ';
+  if(!cards.length){panel.innerHTML='<h3>Chưa có cụm cần ôn</h3><p>Thêm cụm đầu tiên hoặc lưu một bài nói có lỗi dùng từ để tạo thẻ.</p><a class="btn" href="#cham-speaking">Đến Chấm Speaking</a>';return}
+  if(!c){panel.innerHTML='<h3>Đã ôn hết lượt</h3><button class="btn pri" data-again>Ôn lại</button>';return}
+  panel.innerHTML=`<small>Thẻ ${i+1}/${queue.length} · ${esc(c.src||'Chữa bài nói')}</small><h3>${esc(c.old)}</h3>${open?`<p>${esc(c.fix)}</p><div class="acts"><button class="btn" data-rate="0">Cần ôn lại</button><button class="btn pri" data-rate="1">Đã nhớ</button></div>`:'<p>Em sẽ nói lại cụm này thế nào?</p><button class="btn pri" data-flip>Xem cách sửa</button>'}`;
+ }
+ flip();
+ panel.onclick=e=>{
+  const a=e.target.closest('button')?.dataset;if(!a)return;
+  if('flip'in a)return flip(true);
+  if('again'in a)return drawSpeaking();
+  if('rate'in a){const id=queue[i].id;a.rate==='1'?known.add(id):known.delete(id);vprog.__knownPhrases=[...known];save();i++;flip()}
+ };
+ $('vhAdd').onsubmit=e=>{
+  e.preventDefault();const c={id:'manual-'+Date.now()};
+  for(const [k,v] of new FormData(e.target))c[k]=v.trim();
+  if(!c.old||!c.fix)return toast('Điền cả cụm cũ và cách sửa nhé.');
+  vprog.__phrases=[c,...manual];save();drawSpeaking();
+ };
+ hub.querySelector('details').onclick=e=>{
+  const j=e.target.dataset.drop;if(j===undefined)return;
+  const c=manual[j];if(!c||!confirm('Xóa thẻ “'+c.old+'”?'))return;
+  known.delete(c.id);vprog.__knownPhrases=[...known];vprog.__phrases=manual.filter(a=>a!==c);save();drawSpeaking();
+ };
+}
+
 /* ---------- Học từ vựng ---------- */
 let VOC=null,vLevel='b',vCur=null,vQueue=[],vItem=-1,vState='ask',vRound=0,vDone=0,vFirst=0,vWrong=new Set();
 const LV={b:'B1–B2',c:'C1–C2'},TYPE={w:'Từ đơn',p:'Phrasal verb',c:'Collocation'};
@@ -1430,7 +1500,7 @@ async function showVLib(){
   renderVLib();
 }
 function renderVLib(){
-  $('vLevels').innerHTML=Object.entries(LV).map(([k,l])=>`<button class="sub" role="tab" type="button" data-lv="${k}" aria-selected="${k===vLevel}">${l}</button>`).join('');
+
   /* bản đồ màn chơi: màn sau mở khi xong màn trước (bỏ qua bài đang soạn), sao theo mức thuộc */
   let prevDone=true,prevName='',n=0,next=null,stars=0;
   const nodes=VIDX.order.map(id=>{
@@ -1448,9 +1518,9 @@ function renderVLib(){
     return`<li class="vnode${x.id===next?' cur':''}${st.done?' done':''}"><button type="button" class="vdot" data-vt="${x.id}" aria-label="Vào màn ${x.n}: ${esc(x.name)}" style="--p:${x.pct}">${st.done?'✓':x.n}</button>
       <div class="vcap"><span class="small">Màn ${x.n} · ${LV[vLevel]}</span><b>${esc(x.name)}</b><span class="vstars" aria-label="${x.s} sao">${'★'.repeat(x.s)}<i>${'★'.repeat(3-x.s)}</i></span>
       <span class="small">Đã học ${st.l}/40 · thuộc ${st.m}/40</span>
-      <div class="acts"><button type="button" class="btn pri" data-vt="${x.id}">${st.done?'Ôn tiếp':st.started?'Chơi tiếp':'Bắt đầu'}</button>${st.started?`<button type="button" class="btn" data-vreset="${x.id}">Chơi lại</button>`:''}</div></div></li>`}).join('')}${soon.length?`<li class="vnode soon"><span class="vdot" aria-hidden="true">✎</span><div class="vcap"><b>Sắp mở thêm ${soon.length} màn</b><span class="small">${soon.map(x=>esc(x.name)).join(' · ')}</span></div></li>`:''}</ol>`;
+      <div class="acts"><button type="button" class="btn pri" data-vt="${x.id}">${st.done?'Ôn tiếp':st.started?'Chơi tiếp':'Bắt đầu'}</button>${st.started?`<button type="button" class="btn" data-vreset="${x.id}">Chơi lại</button>`:''}</div></div></li>`}).join('')}</ol>`;
 }
-$('vLevels').addEventListener('click',e=>{const b=e.target.closest('[data-lv]');if(!b)return;vLevel=b.dataset.lv;renderVLib()});
+
 $('vList').addEventListener('click',e=>{
   const s=e.target.closest('[data-vt]');if(s){startTopic(s.dataset.vt);return}
   const r=e.target.closest('[data-vreset]');if(!r)return;

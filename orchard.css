@@ -46,3 +46,43 @@
 .mq .oc-grid h4{font-size:16px;margin:10px 0}
 @media(max-width:650px){.mq .oc-grid{grid-template-columns:1fr}.mq .oc-preview{position:static}.mq .oc-items{grid-template-columns:repeat(2,1fr)}.mq .oc-clothes{grid-template-columns:repeat(3,1fr)}.mq .oc-tabs{gap:4px}.mq .oc-tabs button{font-size:12px;padding:7px}.mq .oc-sample{width:min(100%,95px)}}
 .mq .oc-try{margin:0 0 12px}.mq .oc-try button{background:#e9edc0;color:#49511c;border-color:#cdd392;font-size:13px}
+
+.mq .oc-room{grid-template-columns:minmax(215px,1fr) minmax(0,1.65fr)}
+.mq .oc-room .oc-window{padding:6px 0;min-height:0}
+.mq .oc-room .oc-window svg{height:190px;filter:drop-shadow(0 3px 2px #45263630)}
+.mq .oc-room .mq-line{justify-content:center;gap:5px}
+.mq .oc-room .mq-line button{font-size:12px;padding:7px 11px}
+.mq .oc-room .mq-line button[aria-pressed=true]{background:#5a2348;color:#fff}
+.mq .oc-options{grid-template-columns:repeat(3,1fr);margin:10px 0}
+.mq .oc-options svg{width:100%;height:100px}
+.mq .oc-progress{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#f1f1d9;border-radius:14px;padding:12px 16px;color:#545e25;font-size:13px;margin-bottom:12px}
+.mq .oc-progress progress{accent-color:#798735;flex:1;min-width:65px;height:11px}
+@media(max-width:650px){
+.mq .oc-room{grid-template-columns:1fr;gap:10px}
+.mq .oc-room .oc-preview{display:grid;grid-template-columns:40% 1fr;gap:6px;padding:8px;position:sticky;top:6px;z-index:2}
+.mq .oc-room .oc-window{grid-row:1/6;height:100%;align-items:center}
+.mq .oc-room .oc-window svg{height:135px;width:100%}
+.mq .oc-room .mq-line button,.mq .oc-room button.mq-main{padding:6px;font-size:12px}
+.mq .oc-options svg{height:78px}
+.mq .oc-options button{font-size:12px}
+}
+
+#inputHub,#vLib{margin:18px auto 32px;max-width:1080px}
+.vh-top,.vh-grid .acts,#vhCard .acts{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.vh-top{justify-content:space-between}
+.vh-top h2{margin:0}
+.vh-top span,.vh-grid small:first-child{background:#edf0ce;color:#586323;border-radius:20px;padding:5px 12px;font-size:13px;font-weight:600;align-self:flex-start}
+.vh-grid,.vh-speaking{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr));gap:14px;margin:18px 0}
+.vh-grid article,.vh-speaking>*{border-radius:20px;border:1px solid #e7dcd6;padding:20px;background:#fffdf8;color:#442638;display:flex;flex-direction:column;gap:12px;overflow-wrap:anywhere}
+#inputHub h3,#inputHub p{margin:0}
+#inputHub>.small{margin:9px 0}
+.vh-grid p,.vh-grid small,.vh-speaking small{color:#735866;font-size:13px}
+.vh-grid progress{width:100%;height:9px;accent-color:#879332;margin-top:auto}
+.vh-grid .btn{font-size:13px;padding:8px 13px;text-decoration:none}
+.vh-speaking{grid-template-columns:1.4fr 1fr}
+#vhCard{justify-content:center;align-items:center;text-align:center;background:linear-gradient(#fffcf5ed,#fffaf4df),url(img/mossy-vineyard.webp) center/cover;min-height:270px}
+#vhCard h3{font-size:clamp(24px,3vw,34px);color:#632449}
+#vhAdd label{font-size:13px}
+#vhAdd input{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:10px;background:white;color:#442638;border:1px solid #dfd2d8;border-radius:10px}
+#inputHub details p{padding:12px 0;border-bottom:1px solid var(--line)}
+@media(max-width:680px){.vh-speaking{grid-template-columns:1fr}}

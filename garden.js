@@ -234,50 +234,117 @@ const goods=[
  ['sakura','Anh đào',4,11,101],['snow','Mèo trắng',5,18,49],['ink','Mèo đen',5,19,49]
 ];
 const spots=[[76,395,1],[158,353,.78],[242,398,1],[527,398,1],[615,353,.78],[700,393,.94]];
-const outfits=[['sage','Yếm xanh rêu',0],['hood','Áo choàng đỏ',2],['sun','Tạp dề tím và mũ cói',3]];
+const closet={
+ wear:[['sage','Yếm xanh rêu',0],['hood','Áo choàng đỏ',2],['sun','Tạp dề tím và mũ cói',3],['blue','Áo mưa hồ xanh',2],['berry','Lễ hội nho',0,14]],
+ hat:[['','Theo bộ',0],['leaf','Mầm non',0],['beret','Bê rê mận',1],['daisyHat','Vòng cúc',0,5],['bow','Nơ lụa',1],['vine','Vương miện nho',0,21]],
+ charm:[['','Tháo ra',0],['specs','Kính tròn',0],['scarf','Khăn ca rô',1],['bag','Túi thư',2],['butterfly','Bướm tím',0,10]],
+ hand:[['','Tay trống',0],['book','Sổ tay',0],['can','Bình tưới',1],['bloom','Hoa đồng nội',0,7],['basket','Giỏ nho',2],['light','Đèn đom đóm',0,28]]
+};
+const groups={wear:'Quần áo',hat:'Mũ và tóc',charm:'Phụ kiện',hand:'Cầm tay'};
+const keys=Object.keys(groups);
+const catalog=Object.values(closet).flat().filter(r=>r[0]);
+const prizes=catalog.filter(r=>r[3]).sort((a,b)=>a[3]-b[3]);
+const available=(w,r)=>w.days.length>=(r[3]||3)&&(!r[2]||!!w.paid[r[0]]);
+const worn=w=>Object.fromEntries(keys.map(k=>[k,w[k]||(k==='wear'?'sage':'')]));
+function quote(w,look){
+ const items=keys.map(k=>closet[k].find(r=>r[0]===look[k]));
+ if(items.some(r=>!r))throw Error('Invalid look');
+ const need=Math.max(3,...items.map(r=>r[3]||0));
+ const buy=items.filter(r=>r[2]&&!w.paid[r[0]]);
+ return {need,buy,total:buy.reduce((a,r)=>a+r[2],0)};
+}
+// Every layer shares a 100 × 132 coordinate system, including the shop thumbnails.
+function gardener(who,{wear,hat,charm,hand},pos=''){
+ const girl=who==='girl',hood=wear==='hood',coat=wear==='blue',cap=!hat&&(hood||coat);
+ const [cloth,shade,lit]=({sage:['#899449','#565e32','#c6ce7e'],hood:['#bb475a','#842f4b','#ed8a80'],sun:['#ac83ae','#764e7e','#edcde1'],blue:['#699da4','#3b6579','#b1d4cf'],berry:['#81406d','#522747','#cf86b2']})[wear];
+ const hair=girl?'#713945':'#392e38',skin='#ffdab9',ink='#542d42',cream='#fff4dd';
+ const p=(c,d,s='none',v=1)=>`<path fill="${c}" d="${d}" stroke="${s}" stroke-width="${v}"/>`;
+ const el=(c,x,y,r,h=r)=>`<ellipse fill="${c}" cx="${x}" cy="${y}" rx="${r}" ry="${h}"/>`;
+ const line=(d,c=ink,v=1.35)=>p('none',d,c,v);
+ const flower=(x,y,k=1,c=cream)=>petals(x,y,k,c);
+ const leaf=(x,y,a,k)=>sprig(x,y,a,k);
+ const grapes=(x,y)=>`<g transform="translate(${x} ${y})">`+[[0,0],[6,0],[3,5],[9,5],[5,10]].map(([u,v],i)=>el(i%2?'#683356':'#984e81',u,v,3.6)+el('#efbad2',u-1,v-1,1)).join('')+'</g>';
+ let a='';
+ if(girl)a+=p(hair,'M31 36Q25 55 18 58L22 57Q10 68 17 77L24 74L22 77Q39 78 45 59L74 76Q82 67 75 55L79 58L71 36Z')+p('#975658','M28 49Q28 62 18 69Q29 67 28 49');
+ a+=p(shade,'M36 59Q33 76 17 94Q41 109 77 94L64 61Z');
+ a+=p(cream,'M34 94L50 94L43 116L33 116ZM54 93H67L69 115H59Z',ink,.8);
+ a+=p('#744447','M31 111L46 113L43 127Q32 130 23 125Q22 120 30 118ZM56 112L70 110L72 117Q82 119 80 125Q72 129 58 127Z',ink,1.2);
+ a+=line('M32 115L44 117M59 116L69 114','#d69978',2);
+ a+=p(hood||coat?cloth:cream,'M40 55Q26 57 17 85L29 90L48 66L70 88L82 82Q74 56 58 55Z',ink,1);
+ a+=el(skin,23,88,4.7,5.5)+el(skin,76,85,4.7,5.5);
+ a+=p(cloth,!girl&&wear==='sage'?'M35 58H41L42 69H59V58H65L68 81L72 106L54 108L50 90L46 108L29 106L34 81Z':'M36 56L42 57L43 67H58L59 56H65L67 78Q71 92 79 100Q53 111 23 101Q32 84 34 71Z',ink,1);
+ a+=p(shade,'M63 65Q64 91 55 102L72 99Q65 84 63 65M32 98L40 82L37 99Z');
+ if(hood||coat)a+=p(cloth,'M38 54Q33 67 18 75Q38 86 51 68Q59 82 80 74Q70 65 63 54Z',shade)+line('M51 72V103',shade);
+ else a+=p(lit,'M40 80L58 81Q59 98 43 94Z')+line('M40 81L58 82',shade,.8);
+ a+=el(cream,42,70,1.7)+el(cream,59,70,1.7);
+ if(wear==='berry')a+=grapes(44,83);
+ a+=p(cap?cloth:hair,cap?'M25 54Q12 26 49 5Q83 19 76 53Q57 66 25 54':'M25 44Q19 39 24 29L20 30Q28 12 49 13Q63 9 73 25L77 22L75 32Q81 39 74 46L70 53L30 54Z',cap?shade:ink);
+ a+=el(skin,52,40,22,19)+el(skin,30,44,4)+el(skin,73,44,4);
+ a+=p(hair,girl?'M29 44Q19 20 51 18Q76 18 74 43Q60 37 56 25Q54 34 43 38L46 32Q40 40 32 39L32 49Z':'M30 47L23 37L27 29L19 28L34 20Q47 14 54 18L51 12Q73 16 74 31L76 39L69 34L68 39L60 30L61 37L49 30Q44 36 37 38L39 33L32 40L34 46Z');
+ a+=p('#995559','M30 32Q37 19 49 22Q40 24 30 32');
+ a+=el(ink,43,43,1.8,2.7)+el(ink,64,43,1.8,2.7)+el('#f2a08d',37,48,4,1.9)+el('#f2a08d',68,48,3.6,1.9)+line('M50 50Q54 54 58 49',ink,1.3);
+ if(girl)a+=p(hair,'M28 38Q30 54 20 60L24 59Q16 69 23 73L21 79L30 74L27 71Q35 62 31 56L34 49Z')+flower(29,39,.73,'#e7a1bc')+flower(25,71,.77,'#ef929b');
+ if(hat==='leaf')a+=line('M48 18Q46 12 50 8','#59712f',1.8)+leaf(49,11,198,.56)+leaf(48,13,-9,.65);
+ if(hat==='beret')a+=p('#90365e','M23 33Q10 13 44 10L46 5L50 6L49 10Q72 8 76 25Q52 19 23 33',ink)+p('#c66689','M25 24Q24 15 42 14Q31 17 25 24')+flower(32,23,.7);
+ if(hat==='bow')a+=p('#d46180','M33 20Q8 0 16 27L31 22L35 38L40 32L36 22Q61 20 48 6Z',ink)+el('#f2a7ae',34,20,4);
+ if(hat==='daisyHat'||hat==='vine'){
+  for(let i=0;i<6;i++){const x=24+i*10,y=18+(i-2.5)**2*1.7;a+=leaf(x,y,230+i*12,.47)+flower(x,y,.83,i%2?cream:'#efb4d0')}
+  if(hat==='vine')a+=grapes(21,27)+grapes(65,22)+leaf(48,18,-28,.6);
+ }
+ if(!hat&&wear==='sun')a+=p('#e6bd80','M25 24Q27 6 49 6Q68 5 74 23Q100 29 81 33Q51 27 20 34Q-1 29 25 24',shade)+line('M26 23Q48 18 73 22',cloth,4)+flower(65,20,1.1);
+ if(charm==='specs')a+=line('M35 43a8 7 0 1 0 16 0a8 7 0 1 0 -16 0M56 43a8 7 0 1 0 16 0a8 7 0 1 0 -16 0M51 42Q54 40 56 42');
+ if(charm==='scarf')a+=p('#b83856','M33 55Q53 64 68 54L69 62L59 65L72 84L61 82L52 66Q39 66 32 61Z',ink)+line('M42 59L40 64M51 60L50 65M58 74L65 71M61 79L68 76',cream,1.7);
+ if(charm==='bag')a+=line('M37 58L68 90','#844735',3)+p('#c27a4e','M56 83L78 79L80 95L60 99Z',ink)+p('#f0b977','M56 83L69 90L78 79Z')+el(ink,69,90,1.6);
+ if(charm==='butterfly')a+=p('#c588ce','M71 58Q54 40 60 59L65 61Q62 73 72 62Q84 68 81 58Q94 38 71 58',shade)+line('M70 63L72 55L76 51');
+ if(hand==='book')a+=p('#793258','M10 86L30 90L26 112L6 108Z',ink)+line('M8 105L25 109',cream,2)+flower(18,97,.67);
+ if(hand==='basket'||hand==='bloom'){
+  a+=line('M8 101Q18 74 31 101','#804430',2);
+  a+=leaf(19,101,220,.68)+leaf(17,100,-15,.65);
+  a+=hand==='basket'?grapes(10,94)+grapes(20,93):flower(12,93,1)+flower(21,96,1.1,'#d678a2')+flower(28,93,.8);
+  a+=p('#dc9f63','M5 100H34L30 114Q19 117 10 114Z',ink)+line('M7 104H33M10 110H30','#f9da9a',2);
+ }
+ if(hand==='can')a+=line('M15 98Q23 76 32 98','#456766',3)+p('#78b7ab','M13 96H35V112H13L2 94L7 92L14 101Z','#3d5650')+flower(24,104,.78);
+ if(hand==='light')a+=line('M12 99Q20 78 28 99')+p('#ffdc78','M11 98H30L27 116H14Z',ink,2)+el(cream,21,107,5,7)+line('M10 98H31M12 116H29',ink,3);
+ return `<svg ${pos} viewBox="0 0 100 132" aria-hidden="true">${a}</svg>`;
+}
 const actors=[['girl','Nữ'],['boy','Nam']];
 const unlocked=w=>w.days.length>=3;
-const person=(who,wear)=>(who==='boy'?15:12)+Math.max(0,outfits.findIndex(t=>t[0]===wear));
 const tile=(n,size,x,y)=>`<svg style="filter:contrast(1.08)" x="${x-size/2}" y="${y-size}" width="${size}" height="${size}" viewBox="${200*(n%7)} ${200*Math.floor(n/7)} 200 200" overflow="hidden" aria-hidden="true"><image width="1400" height="600" href="${atlas}"/></svg>`;
 const sample=n=>`<span class="oc-sample" aria-hidden="true" style="background-position:${n%7*100/6}% ${Math.floor(n/7)*50}%"></span>`;
 
-function placed(n,size,x,y,slot){
- const small=n>=12&&n<20,foot=y-size*(small?.017:.043),w=size*(small?.21:.39);
+function placed(n,size,x,y,slot,who){
+ const human=typeof n==="object",small=human||n>=12&&n<20,foot=y-size*(small?.017:.043),w=size*(small?.21:.39);
 
  const patch=`M${-w*1.25} 2 Q${-w*.9} -6 ${-w*.5} -2 Q${-w*.18} 1 ${w*.12} -.8 Q${w*.44} -3 ${w*.65} -2 Q${w} -5 ${w*1.22} 1 V10 H${-w*1.25}Z`;
  const tuft=(u,v,k)=>`<g transform="translate(${u} ${v}) scale(${k})"><path fill="#6c7726" d="M0 1Q-6-1-10-10Q-2-8 0 1M0 1Q-1-9 5-14Q6-6 0 1M1 1Q6-5 14-6Q11-1 1 1"/><path d="M0 1Q-1-5-6-12Q0-11 0 1M1 1Q2-6 10-10Q8-4 1 1" fill="#a5ae48"/>${petals(4,-6,.59,slot%2?'#f6edcd':'#cc91b7')}</g>`;
  return `<g><ellipse cx="${x+size*.07}" cy="${foot}" rx="${w*1.35}" ry="${size*.072}" fill="url(#ocShade)"/>
- ${tile(n,size,x,y)}
+ ${human?gardener(who,n,`x="${x-size*.38}" y="${y-size}" width="${size*.76}" height="${size}"`):tile(n,size,x,y)}
  <g transform="translate(${x} ${foot})"><clipPath id="soil${slot}"><path d="${patch}"/></clipPath>
  <g clip-path="url(#soil${slot})"><image href="${BG}" x="${-x}" y="${-foot}" width="900" height="405" preserveAspectRatio="none"/></g>
  ${tuft(-w*.77,1,small?.42:.72)}${tuft(w*.82,0,small?.35:.55)}
  </g></g>`;
 }
-function composition(slots,who,wear){
+function composition(slots,who,look){
  const parts=slots.map((id,i)=>{
   const item=goods.find(g=>g[0]===id);if(!item)return null;
   const [x,y,k]=spots[i];
   const crowded=i%3===1 ? slots[i-1]||slots[i+1] : slots[i%3===0?i+1:i-1];
   return {y,html:placed(item[3],Math.min(y-231,item[4]*1.62*k,crowded?(i%3===1?96:124):168),x,y,i)};
  }).filter(Boolean);
- if(who)parts.push({y:401,html:placed(person(who,wear),116,349,401,6)});
+ if(who)parts.push({y:401,html:placed(look,125,349,401,6,who)});
  return '<defs><radialGradient id="ocShade"><stop stop-color="#361c3a" stop-opacity=".65"/><stop offset="1" stop-color="#422040" stop-opacity="0"/></radialGradient></defs>'+parts.sort((a,b)=>a.y-b.y).map(x=>x.html).join('');
 }
 
 function styleChange(w,a,coins){
  if(!unlocked(w))return 'Hoàn thành đủ bài trong 3 ngày để mở khóa nhân vật.';
- if(a.kind==='actor'&&actors.some(x=>x[0]===a.id)){
-  w.actor=a.id;return 'Đã chọn nhân vật.';
- }
  if(a.kind==='hide'){w.actor='';return 'Đã ẩn nhân vật trong vườn.'}
- if(!w.actor)return 'Chọn nhân vật trước nhé.';
- const set=outfits.find(x=>x[0]===a.id);
- if(!set)return 'Không tìm thấy bộ đồ.';
- if(set[2]&&!w.paid[a.id]){
-  if(a.kind!=='dressBuy'||coins<set[2])return 'Chưa mua bộ đồ này.';
-  w.paid[a.id]=set[2];
- }
- w.wear=a.id;return 'Đã mặc bộ '+set[1].toLowerCase()+'.';
+ if(!actors.some(([id])=>id===a.id))return 'Chọn nhân vật trước nhé.';
+ const look=worn(a.look),{need,buy,total}=quote(w,look);
+ if(need>w.days.length)return 'Chưa đủ ngày để nhận quà.';
+ if(total>coins||total!==a.price)return 'Số xu thay đổi. Hãy kiểm tra lại.';
+ for(const [id,,price] of buy)w.paid[id]=price;
+ Object.assign(w,look,{actor:a.id});
+ return 'Đã lưu bộ đồ vào vườn.';
 }
 function fullDays(doc,today=dk(new Date())){
  const done=doc.done||{},items=Array.isArray(doc.items)?doc.items:[],result=[];
@@ -291,10 +358,10 @@ function fullDays(doc,today=dk(new Date())){
  return result;
 }
 function ledger(previous,dates,action){
- const w={actor:previous?.actor||'',wear:previous?.wear||'sage',days:[...new Set([...(previous?.days||[]),...dates])],paid:{...previous?.paid},slots:Array.from({length:spots.length},(_,i)=>previous?.slots?.[i]||'')};
+ const w={actor:previous?.actor||'',...worn(previous||{}),days:[...new Set([...(previous?.days||[]),...dates])],paid:{...previous?.paid},slots:Array.from({length:spots.length},(_,i)=>previous?.slots?.[i]||'')};
  const coins=()=>w.days.length-Object.values(w.paid).reduce((a,b)=>a+b,0);
  let note=w.days.length>(previous?.days?.length||0)?`+${w.days.length-(previous?.days?.length||0)} xu từ các ngày đã làm đủ bài.`:'';
- if(action&&['actor','wear','dressBuy','hide'].includes(action.kind))note=styleChange(w,action,coins());
+ if(action&&['saveLook','hide'].includes(action.kind))note=styleChange(w,action,coins());
  else if(action){
   const g=goods.find(x=>x[0]===action.id);
   if(!g)throw Error('item');
@@ -331,7 +398,7 @@ function shop(box,api,D){
  const art=box.querySelector('.gd-svg');
  box.querySelector('.gd-hint').after(root);
  const layer=document.createElementNS('http://www.w3.org/2000/svg','g');layer.setAttribute('pointer-events','none');art.append(layer);
- let state=null,opened=false,selected='glass',busy=false,queued=false,page='decor',trying='',look='',testing=false;
+ let state=null,opened=false,selected='glass',busy=false,queued=false,page='decor',trying='',draft=null,category='wear',testing=false;
  const title=id=>goods.find(g=>g[0]===id)?.[1]||'Trống';
  const valid=()=>root.isConnected&&api.active();
 function draw(){
@@ -340,27 +407,36 @@ function draw(){
  const ready=unlocked(w),ward=page==='wear';
  const g=goods.find(x=>x[0]===selected);
  const avatar=ready&&w.actor;
- const previewActor=trying||avatar||'girl',dress=look||w.wear;
+ const previewActor=trying||avatar||'girl';if(!draft||!ward)draft=worn(w);
  const stage=w.slots.slice();
  if(testing&&!ward&&g&&!stage.includes(selected)){
   const i=[2,3,0,5,1,4].find(i=>!stage[i])??2;stage[i]=selected;
  }
- layer.innerHTML=composition(stage,testing&&ward?previewActor:avatar,testing&&ward?dress:w.wear);
+ layer.innerHTML=composition(stage,testing&&ward?previewActor:avatar,testing&&ward?draft:worn(w));
  layer.setAttribute('aria-label',[...w.slots.map(title).filter(t=>t!=='Trống'),avatar?'Người làm vườn':''].filter(Boolean).join(', '));
  const btn=(attr,label,on=false,disabled=false)=>`<button type="button" ${attr} aria-pressed="${on}" ${disabled?'disabled':''}>${label}</button>`;
  const view=(n,label)=>`<div class="oc-window">${sample(n)}</div><b>${label}</b>`;
  const tabs=[['decor','Nội thất'],['garden','Cây và mèo'],['wear','Nhân vật và tủ đồ'],['mine','Kho đồ']];
  const list=goods.filter((a,i)=>page==='mine'?w.paid[a[0]]:page==='decor'?i<10:i>=10);
- const outfit=outfits.find(x=>x[0]===dress);
- const owned=!outfit[2]||!!w.paid[dress];
- const outfitControls=!ready?`<p>Còn ${3-w.days.length} ngày làm đủ bài. Các ngày không cần liên tiếp.</p>`:
- !avatar||previewActor!==avatar?`<button type="button" class="mq-main" data-actor="${previewActor}">Chọn nhân vật ${previewActor==='girl'?'nữ':'nam'} · Miễn phí</button>`:
- !owned?`<button type="button" class="mq-main" data-dressbuy="${dress}" ${coins<outfit[2]?'disabled':''}>Mua và mặc · ${outfit[2]} xu</button>${coins<outfit[2]?`<small>Thiếu ${outfit[2]-coins} xu</small>`:''}`:
- dress!==w.wear?`<button type="button" class="mq-main" data-wear="${dress}">Mặc vào vườn</button>`:'<span class="mq-label">Đang mặc trong vườn</span>';
- const wardrobe=`<div class="oc-grid"><div><h4>Người làm vườn</h4>
- <div class="oc-items oc-people">${actors.map(([id,name])=>btn(`data-try="${id}"`,sample(person(id,dress))+`<b>${name}</b>`,previewActor===id)).join('')}</div>
- <h4>Trang phục</h4><div class="oc-items oc-clothes">${outfits.map(([id,name,price])=>btn(`data-look="${id}"`,sample(person(previewActor,id))+`<b>${name}</b><small>${!price?'Miễn phí':w.paid[id]?'Đã có':price+' xu'}</small>`,dress===id)).join('')}</div></div>
- <div class="oc-preview">${view(person(previewActor,dress),outfit[1])}${outfitControls}<small>Đổi nhân vật miễn phí. Hai nhân vật dùng chung tủ đồ.</small>${avatar?'<button type="button" data-hideactor>Ẩn nhân vật</button>':''}</div></div>`;
+ const outfit=closet[category];
+ const {need,buy,total}=quote(w,draft);
+ const missing=Math.max(0,need-w.days.length),next=prizes.find(r=>r[3]>w.days.length);
+ const changed=avatar!==previewActor||keys.some(k=>draft[k]!==worn(w)[k]);
+ const saveLabel=missing?'Còn '+missing+' ngày đủ bài':total>coins?'Thiếu '+(total-coins)+' xu':total?'Mua và mặc · '+total+' xu':changed?'Mặc vào vườn':'Đang mặc';
+ const wardrobe=`<div class="oc-progress"><b>${catalog.filter(r=>available(w,r)).length}/${catalog.length} món</b>
+ <progress max="${next?.[3]||28}" value="${Math.min(28,w.days.length)}" aria-label="Ngày hoàn thành"></progress>
+ <span>${next?'Còn '+(next[3]-w.days.length)+' ngày đủ bài để nhận '+next[1]:'Đã mở hết quà ngày học'}</span></div>
+ <div class="oc-grid oc-room">
+ <div class="oc-preview">
+ <div class="oc-window">${gardener(previewActor,draft)}</div>
+ <div class="mq-line">${actors.map(([id,name])=>btn('data-try="'+id+'"',name,previewActor===id)).join('')}</div>
+ ${buy.length?'<small>Mua thêm '+buy.map(r=>r[1]).join(' · ')+'</small>':''}
+ <button class="mq-main" type="button" data-save-look ${!changed||missing||total>coins?'disabled':''}>${saveLabel}</button>
+ <div class="mq-line"><button type="button" data-shuffle>Phối ngẫu nhiên</button>${avatar?'<button type="button" data-hideactor>Ẩn nhân vật</button>':''}</div></div>
+ <div><div class="mq-line oc-sections">${keys.map(k=>btn('data-section="'+k+'"',groups[k],k===category)).join('')}</div>
+ <div class="oc-items oc-options">${outfit.map(([id,name,price,day])=>btn('data-option="'+id+'"',gardener(previewActor,{...draft,[category]:id})+'<b>'+name+'</b><small>'+(day?(day>w.days.length?'Quà ngày '+day:'Đã nhận'):!price?'Miễn phí':w.paid[id]?'Đã có':price+' xu')+'</small>',draft[category]===id)).join('')}</div>
+ <small>Mỗi ngày làm đủ bài được 1 xu. Ngày nhận quà tính cộng dồn, không cần liên tiếp. Hai nhân vật dùng chung tủ đồ.</small>
+ </div></div>`;
  const shelf=`<div class="oc-grid"><div class="oc-items">${list.map(([id,name,cost,n])=>btn(`data-pick="${id}"`,sample(n)+`<b>${name}</b><small>${w.slots.includes(id)?'Trong vườn':w.paid[id]?'Trong kho':cost+' xu'}</small>`,id===selected)).join('')||'<p>Kho còn trống. Chọn một món trong cửa hàng để xem thử.</p>'}</div>
  ${g?`<div class="oc-preview">${view(g[3],g[1])}${!w.paid[selected]?`<button type="button" data-buy class="mq-main" ${coins<g[2]?'disabled':''}>Mua · ${g[2]} xu</button>${coins<g[2]?`<small>Còn thiếu ${g[2]-coins} xu</small>`:''}`:`<small>Vị trí từ trái sang phải</small><div class="oc-spots">${spots.map((_,i)=>btn(`data-put="${i}"`,`${i+1} · ${title(w.slots[i])}`,w.slots[i]===selected,w.slots[i]===selected)).join('')}</div><small>${w.slots.includes(selected)?'Chọn ô đã có đồ để đổi chỗ.':'Món cũ ở ô được chọn sẽ về kho.'}</small>${w.slots.includes(selected)?'<button type="button" data-remove>Cất vào kho</button>':''}`}</div>`:''}</div>`;
  root.innerHTML=`<div class="mq-line mq-space"><div><span class="mq-number">${coins} xu</span> <span class="mq-label">· Vườn của em</span><div class="mq-info">${api.demo?'Vườn mẫu':!t.n?'Hôm nay nghỉ':w.days.includes(dk(t.dt))?'Đã nhận 1 xu hôm nay':remaining?'Còn '+remaining+' bài để nhận 1 xu':'Đang kiểm tra phần thưởng'}</div></div>
@@ -384,22 +460,32 @@ function draw(){
   const b=e.target.closest('button');if(!b||busy||!valid())return;
   const a=b.dataset;
   if('retry'in a)return refresh();
-  if('preview'in a){testing=!testing;draw();if(testing){art.parentElement.scrollLeft=Math.max(0,art.parentElement.scrollWidth*(ward?.38:.3)-art.parentElement.clientWidth/2);art.scrollIntoView({block:'center'})}return}
+  if('preview'in a){testing=!testing;draw();if(testing){art.parentElement.scrollLeft=Math.max(0,art.parentElement.scrollWidth*(page==='wear' ? .38 : .3)-art.parentElement.clientWidth/2);art.scrollIntoView({block:'center'})}return}
   testing=false;
   if('shop'in a){opened=!opened;if(opened){page='decor';selected='glass'}}
-  if('ward'in a){opened=true;page='wear';testing=true;trying='';look=''}
-  if(a.page){page=a.page;testing=page==='wear';selected=page==='mine'?(goods.find(x=>state.w.paid[x[0]])?.[0]||''):page==='garden'?'daisy':'glass';trying='';look=''}
+  if('ward'in a){opened=true;page='wear';testing=true;trying='';draft=null;category='wear'}
+  if(a.page){page=a.page;testing=page==='wear';selected=page==='mine'?(goods.find(x=>state.w.paid[x[0]])?.[0]||''):page==='garden'?'daisy':'glass';trying='';draft=null;category='wear'}
   if(a.try){trying=a.try;testing=true}
-  if(a.look){look=a.look;testing=true}
-  if(a.actor){trying='';return refresh({kind:'actor',id:a.actor})}
-  if(a.dressbuy||a.wear){look='';return refresh({kind:a.dressbuy?'dressBuy':'wear',id:a.dressbuy||a.wear})}
-  if('hideactor'in a){trying='';look='';return refresh({kind:'hide'})}
+  if(a.section){category=a.section;testing=true}
+  if('option' in a){draft[category]=a.option;testing=true}
+  if('shuffle' in a){
+   for(const k of keys){
+    const choices=closet[k].filter(r=>available(state.w,r)||!r[2]&&!r[3]);
+    draft[k]=choices[Math.floor(Math.random()*choices.length)][0];
+   }
+   testing=true;
+  }
+  if('saveLook' in a){
+   const action={kind:'saveLook',id:trying||state.w.actor||'girl',price:quote(state.w,draft).total,look:{...draft}};
+   trying='';draft=null;return refresh(action)
+  }
+  if('hideactor'in a){trying='';draft=null;category='wear';return refresh({kind:'hide'})}
   if(a.pick)selected=a.pick;
   if('buy'in a)return refresh({kind:'buy',id:selected});
   if('put'in a)return refresh({kind:'put',id:selected,at:+a.put});
   if('remove'in a)return refresh({kind:'remove',id:selected});
   state.note='';draw();
-  if((a.pick||a.look||a.try)&&window.matchMedia('(max-width: 650px)').matches)root.querySelector('.oc-preview')?.scrollIntoView({block:'nearest'});
+  if((a.pick)&&window.matchMedia('(max-width: 650px)').matches)root.querySelector('.oc-preview')?.scrollIntoView({block:'nearest'});
  };
  if(!api.demo){shops.clear();shops.set(api.uid,refresh)}refresh();
 }
@@ -459,3 +545,4 @@ function demo(box){
 }
 window.MossyGarden={mount,demo,compute,BADGES,LEVELS};
 })();
+
