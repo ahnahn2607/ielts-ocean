@@ -180,6 +180,41 @@ function marked(t,R){
 }
 const round5=x=>Math.round(x*2+1e-9)/2;
 
+function speakQuest(host){
+ const card=document.createElement('div');card.className='mq mq-mini';
+ const question=host.querySelector('#spQ');
+ const prompts={1:['Trả lời thẳng','Thêm lý do','Kể một chi tiết'],2:['Dựng bối cảnh','Kể một khoảnh khắc','Nói cảm nhận'],3:['Nêu quan điểm','Giải thích vì sao','Đưa ví dụ hoặc ngoại lệ']}[st.part];
+ const prep=st.part===2?60:15,talk=[0,30,120,60][st.part];
+ question.previousElementSibling.before(card);
+ let phase=0,end=0,timer=null,rest=0;
+ const format=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
+ function paint(){
+  clearInterval(timer);
+  card.innerHTML=`<div class="mq-line mq-space"><b class="mq-label">Part ${st.part} · ${['Rút câu hỏi','Chuẩn bị','Nói thử','Tự kiểm tra'][phase]}</b><span class="mq-number"></span></div>${window.MossyQuests?.trail(3,phase)||''}
+  ${phase===0?`<p>${prep} giây chuẩn bị · ${talk} giây nói. Đồng hồ không tự bật micro.</p>`:`<p class="mq-focus">${esc(question.value)}</p>`}
+  ${phase===3?`<div class="mq-stack">${prompts.map(p=>`<label><input type="checkbox"> ${p}</label>`).join('')}</div><p role="status">Em đã làm được những bước nào?</p>`:phase?`<p>${prompts.join(' → ')}</p>`:''}
+  <div class="mq-line"><button type="button" class="mq-main">${['Bắt đầu thử thách','Nói ngay','Kết thúc lượt nói','Nói lại cùng câu'][phase]}</button>${phase>0?'<button type="button" data-reset>Thoát thử thách</button>':''}${phase===1||phase===2?'<button type="button" data-pause>Tạm dừng</button>':''}</div>`;
+  if(phase===3)card.onchange=()=>{const n=card.querySelectorAll('input:checked').length;card.querySelector('[role=status]').textContent=n===3?'Đủ 3 bước! Em có thể chấm transcript bên dưới.':`Đã làm được ${n}/3 bước.`};
+  card.querySelector('.mq-main').onclick=()=>{
+   if(!question.value.trim())host.querySelector('[data-rq]').click();
+   phase=phase===3?1:phase+1;paint();
+  };
+  const reset=card.querySelector('[data-reset]');if(reset)reset.onclick=()=>{phase=0;paint()};
+  if(phase!==1&&phase!==2)return;
+  const clock=card.querySelector('.mq-number'),pause=card.querySelector('[data-pause]');
+  const tick=()=>{
+   if(!card.isConnected||host.closest('[hidden]')){clearInterval(timer);return}
+   const left=Math.max(0,Math.ceil((end-Date.now())/1000));clock.textContent=format(left);
+   if(!left){clearInterval(timer);timer=null;clock.textContent=phase===1?'Đến lượt nói':'Hết giờ';pause.hidden=true}
+  };
+  const run=ms=>{end=Date.now()+ms;timer=setInterval(tick,250);tick()};
+  pause.onclick=()=>{if(timer){rest=Math.max(0,end-Date.now());clearInterval(timer);timer=null;pause.textContent='Tiếp tục'}else{pause.textContent='Tạm dừng';run(rest)}};
+  run((phase===1?prep:talk)*1000);
+ }
+ question.oninput=()=>{if(phase){phase=0;paint()}};
+ host.querySelector('[data-rq]').addEventListener('click',()=>{phase=0;paint()});
+ paint();
+}
 function render(target,a){
   el=target;api=a;css();
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition,hist=(api.get()||[]).slice().reverse();
@@ -203,6 +238,7 @@ function render(target,a){
     <div id="spRes"></div>
     ${hist.length?`<div class="sp-box"><h3>Lịch sử chấm</h3><div class="sp-hist">${hist.slice(0,10).map((h,i)=>`<button type="button" data-h="${hist.length-1-i}"><span><b>Part ${h.part}</b> · ${esc((h.q||'').split('\n')[0].slice(0,70)||'(không có câu hỏi)')}<br><span class="small">${new Date(h.at).toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})} · ${h.n} từ</span></span><span class="small">FC ${h.crit.FC} · LR ${h.crit.LR} · GRA ${h.crit.GRA}</span></button>`).join('')}</div></div>`:''}
   </div>`;
+  speakQuest(el);
   if(st.res)showRes();
   el.onclick=e=>{
     const p=e.target.closest('[data-part]');if(p){sync();st.part=+p.dataset.part;st.res=null;render(el,api);return}

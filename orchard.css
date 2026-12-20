@@ -1,0 +1,30 @@
+.mq{--plum:#5a2348;--leaf:#526120;--lime:#e7edb3;--edge:#e6dace;box-sizing:border-box;margin:14px 0 20px;padding:clamp(15px,2.4vw,26px);border:1px solid var(--edge);border-radius:22px;background:#fffbf5;color:#382634;font:400 15px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-wrap:anywhere;min-width:0}
+.mq *{box-sizing:border-box;min-width:0}.mq [hidden],.mq[hidden]{display:none!important}
+.mq.mq-cover{background:linear-gradient(95deg,#fffaf1 20%,#fffaf1ed 45%,#fffaf100 86%),url(img/mossy-vineyard.webp) center 75%/cover}
+.mq.mq-cover>div{width:fit-content;max-width:min(100%,520px)}
+.mq h3,.mq h4{margin:6px 0 10px;color:var(--plum);font:700 clamp(20px,2vw,26px)/1.25 Lexend,system-ui,sans-serif;letter-spacing:-.02em;text-transform:none}
+.mq p{margin:6px 0 12px;font-size:14px;line-height:1.6}.mq small,.mq .mq-info{font-size:13px;color:#665660}
+.mq .mq-line{display:flex;align-items:center;flex-wrap:wrap;gap:9px}.mq .mq-space{justify-content:space-between}
+.mq .mq-label{color:var(--leaf);font-weight:700;font-size:13px}.mq .mq-number{font:700 22px Lexend,system-ui;color:var(--plum);font-variant-numeric:tabular-nums}
+.mq button,.mq a.mq-btn{display:inline-flex;justify-content:center;align-items:center;cursor:pointer;text-align:center;text-decoration:none;padding:9px 15px;min-height:42px;background:#fffdf8;border:1px solid #d8c7d2;border-radius:22px;color:var(--plum);font:600 14px/1.4 "Be Vietnam Pro",system-ui;white-space:normal}
+.mq button:disabled{cursor:default;opacity:.58}.mq button.mq-main,.mq a.mq-main{background:var(--plum);color:#fffbf5;border-color:var(--plum)}
+.mq button:not(:disabled):hover,.mq a.mq-btn:hover{box-shadow:0 0 0 3px #d4b3cd75}
+.mq :is(button,a):focus-visible{outline:3px solid #ab60a0;outline-offset:3px}
+.mq .mq-path{display:flex;gap:6px;margin:12px 0;align-items:center}
+.mq .mq-path>span{height:9px;flex:1;background:#ede5df;border-radius:8px}
+.mq .mq-path .hit{background:#89983c}.mq .mq-path .now{background:#8e487b}.mq .mq-path .miss{background:#cd8c57}
+.mq .mq-stack{display:grid;gap:9px;margin:14px 0}
+.mq button.mq-answer{justify-content:start;padding:13px 16px;gap:12px;text-align:left;border-radius:14px;font-weight:400;font-size:16px;line-height:1.55;color:#332431}
+.mq-answer b{font:700 14px Lexend,system-ui;color:var(--plum);flex:none}
+.mq button.mq-right,.mq .mq-win{background:#eff2cf;color:#374417;border-color:#99a646;opacity:1}
+.mq button.mq-wrong{background:#f8e4ee;border-color:#b56a93;opacity:1}
+.mq .mq-win{padding:12px;border-radius:13px;margin:12px 0}
+.mq .mq-bowl{border:1px dashed #c9b5c1;padding:12px;margin:12px 0;border-radius:14px;min-height:60px;background:#f8f0f5}
+.mq.mq-mini{padding:15px 17px;margin:8px 0 14px;border-radius:17px;background:#f9f7ec}
+.mq.mq-mini h3{font-size:18px}.mq .mq-small{min-height:36px;padding:7px 12px;font-size:13px}
+.mq .mq-chip{font-size:13px;font-weight:600;color:#5a2348;background:#f0e2ed;padding:5px 10px;border-radius:12px}
+.mq .mq-focus{font-size:18px;font-weight:500;white-space:pre-line}
+.mq .mq-path .hit{animation:mqBud .24s ease-out}@keyframes mqBud{from{transform:scaleY(.55)}to{transform:scaleY(1)}}
+@media(prefers-reduced-motion:reduce){.mq .mq-path .hit{animation:none}}
+@media(max-width:700px){.mq.mq-cover{background:linear-gradient(95deg,#fffaf1 12%,#fffaf1ea 75%,#fffaf1a8),url(img/mossy-vineyard.webp) right bottom/cover}.mq button.mq-answer{font-size:15px;padding:11px;gap:8px}.mq .mq-focus{font-size:16px}.mq.mq-mini{padding:13px}}
+.mq .mq-shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(116px,1fr));gap:8px;margin:12px 0}.mq .mq-shelf button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;border-radius:16px;font-size:13px}.mq .mq-shelf button[aria-pressed=true]{background:#f0f3d4;border-color:#66752a;box-shadow:inset 0 0 0 1px #66752a}.mq[aria-busy=true] button{opacity:.6;cursor:wait}.mq summary{cursor:pointer}.mq .mq-bowl>b{display:block;margin-bottom:9px}.mq .mq-shelf svg{display:block;width:72px;height:64px}.mq small{font-weight:400}.mq .mq-line+.mq-label:not(:empty){display:block;margin-top:8px}

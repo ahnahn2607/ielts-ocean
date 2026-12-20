@@ -208,6 +208,7 @@ h1,h2,h3,p,li,b,span,a,label{overflow-wrap:anywhere}
 <script src="wde.js?v=1"></script>
 <link rel="stylesheet" href="theme.css?v=8">
 <link rel="stylesheet" href="mossy-flow.css?v=1">
+<link rel="stylesheet" href="orchard.css?v=1">
 <link rel="stylesheet" href="mossy.css?v=7">
 </head>
 <body>
@@ -376,6 +377,7 @@ h1,h2,h3,p,li,b,span,a,label{overflow-wrap:anywhere}
             <span class="small" id="dLessonTitle"></span>
             <span class="dclock" id="dClock" role="timer" aria-live="off" title="Thời gian làm bài này">⏱ <b id="dClkS">00:00</b><span class="small" id="dClkT"></span><button class="btn" type="button" id="dClkP" aria-label="Tạm dừng đồng hồ">❚❚</button></span>
           </div>
+          <div id="dQuest" class="mq mq-mini" aria-live="polite"></div>
           <div class="dlay">
             <div>
               <div class="player"><div id="ytp"></div></div>
@@ -431,6 +433,7 @@ h1,h2,h3,p,li,b,span,a,label{overflow-wrap:anywhere}
               <input class="vinput" id="vIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Gõ cụm tiếng Anh…" aria-label="Câu trả lời tiếng Anh">
               <div class="ctrls" style="margin-top:12px"><button class="btn pri" id="vCheck" type="button">Kiểm tra</button><button class="btn" id="vHintBtn" type="button">Gợi ý</button><button class="btn" id="vSkip" type="button">Không biết</button><span class="small"><span class="kbd">Enter</span> kiểm tra / câu tiếp</span></div>
             </div>
+            <div id="vQuest" class="mq mq-mini" hidden></div>
             <div id="vRes" class="result" aria-live="polite"></div>
           </div>
         </section>
@@ -473,12 +476,13 @@ h1,h2,h3,p,li,b,span,a,label{overflow-wrap:anywhere}
 <script src="bands.js?v=3" defer></script>
 <script src="placement.js?v=2" defer></script>
 <script src="cal.js?v=9" defer></script>
-<script src="garden.js?v=5" defer></script>
+<script src="quests.js?v=1" defer></script>
+<script src="garden.js?v=6" defer></script>
 <script src="tasklog.js?v=5" defer></script>
 <script src="game.js?v=2" defer></script>
-<script src="home.js?v=24" defer></script>
+<script src="home.js?v=25" defer></script>
 <script src="wtest.js?v=7" defer></script>
-<script src="speak.js?v=4" defer></script>
+<script src="speak.js?v=5" defer></script>
 <script src="eleven.js?v=10" defer></script>
 <script type="module">
 /* ====== DÁN CẤU HÌNH FIREBASE CỦA BẠN VÀO ĐÂY ====== */
@@ -681,6 +685,7 @@ function card(i){
 }
 const WRITING_TOOL='matxich.html';
 function renderFeature(){
+  if(window.MossyQuests&&['Reading','Speaking'].includes(filter)){MossyQuests.feature($('feature'),filter);return}
   $('feature').innerHTML=filter==='Writing'?`<section class="feat card" aria-labelledby="featT">
     <div><div class="top"><span class="tag b">Công cụ luyện viết</span><span class="tag s">Máy chấm ngay trên web</span></div>
       <h2 id="featT">Writing Mắt Xích</h2>
@@ -771,7 +776,7 @@ async function initFirebase(){
     const [A,U,F]=await Promise.all([import(FB+'firebase-app.js'),import(FB+'firebase-auth.js'),import(FB+'firebase-firestore.js')]);
     const app=A.initializeApp(FIREBASE_CONFIG);
     const auth=U.getAuth(app);auth.languageCode='vi';
-    return{auth,db:F.getFirestore(app),...U,doc:F.doc,getDoc:F.getDoc,setDoc:F.setDoc,serverTimestamp:F.serverTimestamp,collection:F.collection,addDoc:F.addDoc,getDocs:F.getDocs,query:F.query,where:F.where,updateDoc:F.updateDoc,deleteDoc:F.deleteDoc};
+    return{auth,db:F.getFirestore(app),runTransaction:F.runTransaction,...U,doc:F.doc,getDoc:F.getDoc,setDoc:F.setDoc,serverTimestamp:F.serverTimestamp,collection:F.collection,addDoc:F.addDoc,getDocs:F.getDocs,query:F.query,where:F.where,updateDoc:F.updateDoc,deleteDoc:F.deleteDoc};
   }catch(e){console.error(e);return null}
 }
 const ERR={
@@ -1150,6 +1155,7 @@ function refreshSelfSegments(){
   drawSelfCount();save();
 }
 function drawSelfCount(){
+  dQuest();
   const seg=cur.segs[idx];
   $('dCount').textContent='Đoạn '+(idx+1)+'/'+cur.segs.length+' · '+fmtT(seg.s)+'–'+fmtT(seg.e);
   $('dBar').style.width=Math.round(Object.keys(cur.selfDone||{}).length/cur.segs.length*100)+'%';
@@ -1323,13 +1329,14 @@ function checkGap(){
     if(good)ok++;else{miss.push([x.value.trim(),ans]);x.insertAdjacentHTML('afterend',`<span class="gapans">${esc(ans)}</span>`)}});
   const pct=Math.round(ok/ins.length*100);
   if(pct===100&&cur.scores&&cur.scores[idx]!==100&&window.MossyGame)MossyGame.award(2,'dictation','dict:'+cur.videoId+':'+Math.round(cur.segs[idx].s*100));
-  cur.scores=cur.scores||{};cur.scores[idx]=pct;checked=true;logStudy('d');save();
+  cur.scores=cur.scores||{};cur.scores[idx]=pct;checked=true;logStudy('d');save();dQuest();
   $('dBar').style.width=Math.round(Object.keys(cur.scores).length/cur.segs.length*100)+'%';
   $('dRes').innerHTML=`<p><span class="pct">${ok}/${ins.length}</span> <span class="small">${pct===100?'Đúng hết!':'Sai: '+miss.map(([a,b])=>`<s>${esc(a||'(trống)')}</s> → <b>${esc(b)}</b>`).join(', ')+'. Nhớ soát s/es của danh từ.'}</span></p>`;
   $('dCheck').textContent=idx<cur.segs.length-1?'Câu tiếp':'Xem kết quả';
 }
 $('dMode').value=dMode;
 $('dMode').onchange=()=>{dMode=$('dMode').value;try{localStorage.setItem('mossy-dmode',dMode)}catch(e){}if(cur)goSeg(idx,false);dFocus()};
+function dQuest(){if(cur&&cur.segs.length)window.MossyQuests?.listen($('dQuest'),cur,idx,goSeg)}
 function goSeg(i,autoplay){
   if(!cur)return;
   idx=Math.max(0,Math.min(i,cur.segs.length-1));checked=false;cur.pos=idx;
@@ -1341,7 +1348,7 @@ function goSeg(i,autoplay){
   $('dCheck').textContent='Kiểm tra';
   if(cur.selfCheck){drawSelfCount();$('dCheck').textContent='Tự đối chiếu';$('dRes').innerHTML=cur.selfDone?.[idx]?'<p class="small">Bạn đã đối chiếu đoạn này.</p>':'<p class="small">Tắt CC khi nghe và gõ. Sau đó bật CC trên trình phát để tự so sánh. Chế độ này không chấm điểm tự động.</p>';}
   save();
-  if(autoplay&&!cur.selfCheck)playSeg();
+  dQuest();if(autoplay&&!cur.selfCheck)playSeg();
 }
 function playSeg(){
   if(!cur)return;
@@ -1369,7 +1376,7 @@ function check(){
   if(cur.selfCheck){checked=true;$('dRes').innerHTML='<p class="small">Bật nút CC trên video, nghe lại đoạn này rồi so sánh từng từ với phần bạn vừa gõ. Nếu video không có CC, hãy nghe lại để tự sửa; không có đáp án tự động.</p>';$('dCheck').textContent='Đã đối chiếu';return}
   const r=compare(cur.segs[idx].t,typed);
   if(r.pct===100&&cur.scores&&cur.scores[idx]!==100&&window.MossyGame)MossyGame.award(2,'dictation','dict:'+cur.videoId+':'+Math.round(cur.segs[idx].s*100));
-  cur.scores=cur.scores||{};cur.scores[idx]=r.pct;checked=true;logStudy('d');save();
+  cur.scores=cur.scores||{};cur.scores[idx]=r.pct;checked=true;logStudy('d');save();dQuest();
   $('dBar').style.width=Math.round(Object.keys(cur.scores).length/cur.segs.length*100)+'%';
   $('dRes').innerHTML=`<p><span class="pct">${r.pct}%</span> <span class="small">${r.pct===100?'Chuẩn từng từ!':'Chữ đỏ là phần nghe sót hoặc sai.'}</span></p><p>${r.html}</p>${r.extra?`<p class="small">Bạn gõ thừa hoặc sai: ${r.extra}</p>`:''}`;
   $('dCheck').textContent=idx<cur.segs.length-1?'Câu tiếp':'Xem kết quả';
@@ -1492,13 +1499,15 @@ async function vpic(box,w){
 }
 function vpicSlot(it){if(it[1]!=='w')return'';return`<div class="vimg" data-vimg="${esc(norm(it[0]))}"><span class="small">Đang tìm hình minh hoạ…</span></div>`}
 function vpicFill(){const b=$('vRes').querySelector('[data-vimg]');if(b)vpic(b,b.dataset.vimg)}
+let roundItems=[];
 function newRound(){
+  $('vQuest').hidden=true;
   const p=vProg(),idx=vCur.items.map((x,i)=>i).filter(i=>!(p[i]>=2));
   $('vAsk').hidden=false;
   if(!idx.length){vRound=0;vUpdateBar();$('vAsk').hidden=true;
     $('vRes').innerHTML=`<p class="pct">Bạn đã thuộc cả ${vCur.items.length} mục!</p><p class="small">Muốn ôn lại thì bấm "Học lại từ đầu" ở danh sách topic.</p><div class="ctrls"><button class="btn pri" type="button" data-vback>Về danh sách topic</button></div>`;return}
   const notYet=shuffle(idx.filter(i=>p[i]!=null&&p[i]<1)),fresh=idx.filter(i=>p[i]==null),learned=shuffle(idx.filter(i=>p[i]>=1));
-  vQueue=shuffle([...notYet,...fresh,...learned].slice(0,10));vRound=vQueue.length;vDone=0;vFirst=0;vWrong=new Set();
+  vQueue=shuffle([...notYet,...fresh,...learned].slice(0,10));roundItems=vQueue.map(i=>vCur.items[i]);vRound=vQueue.length;vDone=0;vFirst=0;vWrong=new Set();
   nextQ();
 }
 function hintOf(a){return a.split(/(\([^)]*\))/).map(part=>part.startsWith('(')?part:part.replace(/[A-Za-z]+/g,w=>w[0]+'_'.repeat(w.length-1))).join('')}
@@ -1543,6 +1552,7 @@ function vCheck(skip){
   logStudy('v');save();vUpdateBar();
 }
 function roundDone(){
+  window.MossyQuests?.puzzle($('vQuest'),roundItems);
   const m=vUpdateBar();$('vAsk').hidden=true;$('vCount').textContent='Xong lượt';
   const st=vStats(vCur.tid,vCur.lv);
   window.MossyGame&&MossyGame.award(10,'xong lượt từ vựng');

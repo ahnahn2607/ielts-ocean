@@ -224,6 +224,130 @@ function css(){
 }
 
 const prevDone={};
+
+const goods=[
+ ['daisy','Cúc trắng',1],['lavender','Oải hương',1],['fern','Dương xỉ',1],['fence','Hàng rào gỗ',2],['lamp','Đèn đá',3],['sakura','Anh đào',4],['snow','Mèo trắng',5],['ink','Mèo đen',5]
+];
+const spots=[[72,323],[183,315],[295,328],[522,320],[635,308],[724,329]];
+function ornament(id){
+ let s='<ellipse cy="-2" rx="33" ry="6" fill="#42263d" opacity=".24"/>';
+ if(id==='daisy'||id==='lavender'||id==='fern'){
+  for(let j=-2;j<=2;j++){
+   const h=35-Math.abs(j)*5+(j%2)*5;
+   s+=`<g transform="rotate(${j*19})"><path d="M0 0Q-3 -10 0 -${h}" stroke="#48551a" stroke-width="2.4" fill="none"/>`;
+   for(let n=0;n<(id==='fern'?5:2);n++)s+=sprig(-1,-5-n*6,-10,.54-n*.055)+sprig(-1,-7-n*6,230,.48-n*.05);
+   s+=id==='daisy'?petals(0,-h,1.6,'#fff9e4'):id==='lavender'?[0,1,2,3].map(n=>petals(n%2*3,-h-n*5,.85,['#71335e','#985e9e','#c28ec6','#e8b9df'][n])).join(''):'';
+   s+='</g>';
+  }
+ }else if(id==='fence'){
+  s+='<g stroke="#70422f" fill="#cd935b" stroke-width="1.6"><rect x="-39" y="-30" width="78" height="7"/><rect x="-39" y="-14" width="78" height="7"/>'+[-30,-10,10,30].map(x=>`<path transform="translate(${x})" d="M-6 0V-33L0-40L6-33V0Z" fill="#efc18c"/><circle cx="${x}" cy="-26" r="1.1"/>`).join('')+'</g>'+sprig(-35,0,-10,.8)+petals(-19,-9,1,'#df91bc');
+ }else if(id==='lamp'){
+  s+='<g stroke="#56494a" stroke-width="1.6" fill="#96867b"><path d="M-20 0L-16-8H-8V-27H8V-8H16L20 0Z"/><path d="M-17-25H17V-32H-17Z"/><rect x="-12" y="-51" width="24" height="19" fill="#ffdc86"/><path d="M-22-51Q-5-56 0-66Q5-56 22-51Z" fill="#71803e"/><circle cy="-66" r="4"/><path d="M0-51V-32M-12-42H12"/></g>'+sprig(-3,0,215,.7);
+ }else if(id==='sakura'){
+  s+='<path d="M-6 0Q3-16-5-35L-24-50L-5-41L1-63L4-35L24-53L7-29L5 0Z" fill="#693e43"/>';
+  for(const [x,y,c] of [[-20,-42,'#c9789e'],[17,-43,'#d18caa'],[0,-59,'#e299b9'],[-12,-53,'#efb3c8'],[12,-57,'#f6c4cf']]){
+   s+=`<ellipse cx="${x}" cy="${y}" rx="22" ry="15" fill="${c}"/>`+petals(x-7,y,1.2,'#ffd7db')+petals(x+6,y-5,.85,'#fff0db');
+  }
+ }else if(id==='snow'||id==='ink'){
+  const c=id==='snow'?'#fff8e9':'#342b38';
+  s+=`<g fill="${c}" stroke="#52364a" stroke-width="1.7" stroke-linejoin="round"><path d="M9-6Q36 1 33-18" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round"/><path d="M-14-3Q-19-12-9-29L-8-39H8L9-29Q20-9 14-3Q0 1-14-3Z"/><path d="M-14-45L-13-60L-5-53H6L14-60L15-44Q14-33 0-33Q-14-33-14-45Z"/></g><path d="M-10-31Q0-26 10-31" stroke="#ba5481" stroke-width="4" fill="none"/><circle cy="-27" r="3" fill="#f1ce65"/><path d="M-9-44q3 3 6 0M3-44q3 3 6 0" stroke="${id==='snow'?'#483446':'#ffedaf'}" stroke-width="2" fill="none"/><path d="M-2-41H2L0-38Z" fill="#db8f95"/>`;
+ }
+ return s;
+}
+function fullDays(doc,today=dk(new Date())){
+ const done=doc.done||{},items=Array.isArray(doc.items)?doc.items:[],result=[];
+ const keys=new Set(Object.keys(done).filter(k=>done[k]&&/^\d{8}_.+/.test(k)).map(k=>k.slice(0,8)));
+ for(const k of keys){
+  const d=new Date(+k.slice(0,4),+k.slice(4,6)-1,+k.slice(6));
+  if(k>today||dk(d)!==k)continue;
+  const tasks=items.filter(x=>x.day===wd(d)&&inWk(x,d));
+  if(tasks.length&&tasks.every(x=>!!done[k+'_'+x.id]))result.push(k);
+ }
+ return result;
+}
+function ledger(previous,dates,action){
+ const w={days:[...new Set([...(previous?.days||[]),...dates])],paid:{...previous?.paid},slots:Array.from({length:spots.length},(_,i)=>previous?.slots?.[i]||'')};
+ const coins=()=>w.days.length-Object.values(w.paid).reduce((a,b)=>a+b,0);
+ let note=w.days.length>(previous?.days?.length||0)?`+${w.days.length-(previous?.days?.length||0)} xu từ các ngày đã làm đủ bài.`:'';
+ if(action){
+  const g=goods.find(x=>x[0]===action.id);
+  if(!g)throw Error('item');
+  const [id,name,cost]=g;
+  if(action.kind==='buy'){
+   if(w.paid[id])note='Món này đã có trong kho.';
+   else if(coins()<cost)note='Chưa đủ xu. Hãy kiểm tra lại số dư.';
+   else{w.paid[id]=cost;note=`Đã mua ${name}. Chọn vị trí để đặt vào vườn.`}
+  }else if(w.paid[id]){
+   if(action.kind==='put'&&Number.isInteger(action.at)&&spots[action.at]){
+    const prev=w.slots.indexOf(id),old=w.slots[action.at];
+    if(prev>=0)w.slots[prev]=old;
+    w.slots[action.at]=id;
+    note=old&&old!==id?(prev>=0?'Đã đổi chỗ hai món.':'Đã cất món cũ vào kho.'):'Đã trang trí vườn.';
+   }else if(action.kind==='remove'){w.slots=w.slots.map(x=>x===id?'':x);note='Đã cất vào kho.'}
+  }
+ }
+ return {w,coins:coins(),note};
+}
+const shops=new Map();
+async function transact(api,action){
+ const {f,uid,email}=api,ref=f.doc(f.db,'users',uid),assign=f.doc(f.db,'assignments',email);
+ return f.runTransaction(f.db,async tx=>{
+  const a=await tx.get(assign),p=await tx.get(ref);
+  if(!p.exists())throw Error('profile');
+  const prev=p.data().orchard,dates=fullDays(a.exists()?a.data():{});
+  const result=ledger(prev,dates,action);
+  if((dates.length||action)&&JSON.stringify(prev)!==JSON.stringify(result.w))tx.update(ref,{orchard:result.w});
+  return result;
+ });
+}
+function shop(box,api,D){
+ const root=document.createElement('div');root.className='mq mq-mini';
+ const art=box.querySelector('.gd-svg');
+ box.querySelector('.gd-hint').after(root);
+ const layer=document.createElementNS('http://www.w3.org/2000/svg','g');layer.setAttribute('pointer-events','none');art.append(layer);
+ let state=null,opened=false,selected='',busy=false,queued=false;
+ const title=id=>goods.find(g=>g[0]===id)?.[1]||'Trống';
+ const valid=()=>root.isConnected&&api.active();
+ function draw(){
+  const {w,coins,note}=state;
+  const t=D.week.find(d=>d.ago===0),remaining=t.n-t.ok;
+  layer.innerHTML=w.slots.map((id,i)=>id&&goods.some(g=>g[0]===id)?`<g transform="translate(${spots[i].join(' ')})">${ornament(id)}</g>`:'').join('');
+  const g=goods.find(x=>x[0]===selected);
+  const icon=id=>`<svg width="72" height="64" viewBox="-48 -80 96 88" aria-hidden="true">${ornament(id)}</svg>`;
+  root.innerHTML=`<div class="mq-line mq-space"><div><span class="mq-number">${coins} xu</span> <span class="mq-label">· Vườn của em</span><div class="mq-info">${api.demo?'Vườn mẫu':!t.n?'Hôm nay nghỉ':w.days.includes(dk(t.dt))?'Đã nhận 1 xu hôm nay':remaining?'Còn '+remaining+' bài để nhận 1 xu':'Đang kiểm tra phần thưởng'}</div></div><button class="mq-main" type="button" data-shop aria-expanded="${opened}">${opened?'Đóng cửa hàng':'Trang trí vườn'}</button></div>
+   <div role="status" class="mq-label">${esc(note)}</div>
+   ${opened?`<p>Hoàn thành đủ bài một ngày được 1 xu, kể cả làm bù. Mỗi món mua một lần và có thể di chuyển miễn phí.</p>
+   <div class="mq-shelf">${goods.map(([id,name,cost])=>`<button type="button" data-pick="${id}" aria-pressed="${id===selected}">${icon(id)}<strong>${name}</strong><small>${w.slots.includes(id)?'Trong vườn':w.paid[id]?'Trong kho':cost+' xu'}</small></button>`).join('')}</div>
+   ${g?`<div class="mq-bowl"><b>${g[1]}</b>${!w.paid[selected]?`<div class="mq-line"><button type="button" data-buy class="mq-main" ${coins<g[2]?'disabled':''}>Mua · ${g[2]} xu</button>${coins<g[2]?`Còn thiếu ${g[2]-coins} xu`:''}</div>`:`<p>Chọn vị trí từ trái sang phải. Nếu vị trí đã có đồ, hai món sẽ đổi chỗ hoặc món cũ được cất vào kho.</p><div class="mq-line">${spots.map((_,i)=>`<button type="button" data-put="${i}" ${w.slots[i]===selected?'disabled':''}>${i+1} · ${title(w.slots[i])}</button>`).join('')}${w.slots.includes(selected)?'<button type="button" data-remove>Cất vào kho</button>':''}</div>`}</div>`:''}
+   <details ${api.demo?'hidden':''}><summary>Lịch sử · ${w.days.length} xu đã nhận · ${w.days.length-coins} xu đã dùng</summary><p>${w.days.slice().sort().reverse().map(k=>k.slice(6)+'/'+k.slice(4,6)+'/'+k.slice(0,4)).join(' · ')||'Chưa có ngày hoàn thành.'}</p></details>`:''}`;
+ }
+ async function refresh(action){
+  if(!valid()){if(api.active()&&!api.demo)transact(api).catch(()=>{});return}
+  if(busy){if(!action)queued=true;return}
+  busy=true;root.setAttribute('aria-busy','true');
+  if(!state)root.textContent='Đang kiểm tra xu trong vườn…';
+  try{
+   state=api.demo?ledger(state?.w,Array.from({length:22},(_,i)=>'202611'+p2(i+1)),action):await transact(api,action);if(api.demo)state.note='Bản chơi thử · Xu và đồ chỉ dùng để xem trước, không lưu.';
+   if(valid())draw();
+  }catch(e){
+   if(valid())root.innerHTML='<span role="alert">Chưa đồng bộ được vườn.</span> <button type="button" data-retry>Kiểm tra lại</button>';
+  }finally{busy=false;root.removeAttribute('aria-busy');if(queued){queued=false;refresh()}}
+ }
+ root.onclick=e=>{
+  const b=e.target.closest('button');if(!b||busy||!valid())return;
+  const a=b.dataset;
+  if('retry'in a)return refresh();
+  if('shop'in a)opened=!opened;
+  if(a.pick)selected=a.pick;
+  if('buy'in a)return refresh({kind:'buy',id:selected});
+  if('put'in a)return refresh({kind:'put',id:selected,at:+a.put});
+  if('remove'in a)return refresh({kind:'remove',id:selected});
+  state.note='';draw();
+ };
+ if(!api.demo){shops.clear();shops.set(api.uid,refresh)}refresh();
+}
+window.MossyShop={mount:shop,refresh:api=>{if(!api?.active())return;const fn=shops.get(api.uid);if(fn)fn();else transact(api).catch(()=>{})}};
+
 function mount(box,o){
   if(!box)return;css();
   const D=compute(o),key=o.id||'me';
@@ -250,6 +374,7 @@ function mount(box,o){
     <details><summary>Chuông gió đã treo: ${D.earned.length}/${BADGES.length}</summary><div class="gd-bd">${BADGES.map(b=>`<div class="${D.have[b.id]?'':'off'}"><i style="background:${D.have[b.id]?b.c:'transparent'}"></i><span>${esc(b.n)}<small>${D.have[b.id]?'Đã treo':esc(b.h)}</small></span></div>`).join('')}</div></details>
     ${o.extra||''}
   </div>`;
+  if(o.shop&&!o.teacher)shop(box,o.shop,D);
   const cap=box.querySelector('#gdCap');
   const say=h=>{cap.innerHTML=h};
   const act=t=>{
@@ -270,5 +395,10 @@ function mount(box,o){
     w.querySelector('[data-wsave]').onclick=sv;i.onkeydown=e=>{if(e.key==='Enter')sv()}}
   const we=box.querySelector('[data-wedit]');if(we)we.onclick=openWish;
 }
-window.MossyGarden={mount,compute,BADGES,LEVELS};
+function demo(box){
+ const d=compute({items:[]});
+ box.innerHTML='<div class="gd"><div class="gd-art">'+scene(d,{})+'</div><p class="gd-hint">Vuốt ngang để xem vườn.</p></div>';
+ shop(box,{demo:true,active:()=>true},d);
+}
+window.MossyGarden={mount,demo,compute,BADGES,LEVELS};
 })();

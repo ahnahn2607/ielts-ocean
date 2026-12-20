@@ -227,6 +227,11 @@ function renderToday(){
     <button class="btn" type="button" data-off style="height:38px">${td.x?'Bỏ đánh dấu học ngoài web':'Hôm nay tôi học ngoài web'}</button></div>
   ${hasAsg()?'':`<ul class="todo plan">${L.map((x,i)=>`<li data-i="${i}"><span class="min">${x.m} phút</span><span class="skl">${SKL[x.a]||'Hôm nay'}</span><div><b>${esc(x.t)}</b><p>${esc(x.d)}</p></div><a href="${x.a}"${x.a==='#lrT'?' data-jump':''}>${x.l}</a></li>`).join('')}</ul>
     ${noPref?'<p class="small" style="margin:0">Chọn sở thích học ở tab bên cạnh để gợi ý hợp gu hơn.</p>':''}`}`;
+  if(!hasAsg()&&window.MossyGarden?.demo){
+    const wrap=document.createElement('details');wrap.className='sbox';wrap.style.display='block';
+    wrap.innerHTML='<summary style="cursor:pointer">Chơi thử trang trí vườn · 1 xu cho mỗi ngày đủ bài</summary><div></div>';
+    b.append(wrap);wrap.ontoggle=()=>{if(wrap.open&&!wrap.lastElementChild.childElementCount)window.MossyGarden.demo(wrap.lastElementChild)};
+  }
   b.onchange=e=>{const c=e.target.closest('[data-ak]');if(c)tickAsg(c.dataset.ak,c.checked)};
   b.onclick=e=>{if(e.target.closest('[data-golich]')){tab='lich';render(el,io);return}
     const nt=e.target.closest('[data-note]');if(nt){noteAsg(nt.dataset.note);return}
@@ -380,10 +385,10 @@ function tickAsg(k,on){
 }
 function commitAsg(k,val){
   const f=F(),m=mail();if(!f||!m||!ASG.doc)return;
-  ASG.doc.done=ASG.doc.done||{};const was=ASG.doc.done[k];ASG.doc.done[k]=val;
+  const account=gardenAccount();ASG.doc.done=ASG.doc.done||{};const was=ASG.doc.done[k];ASG.doc.done[k]=val;
   if(val&&!was&&k.slice(0,8)<akey(new Date(),'').slice(0,8))setTimeout(oldToast,150);
   if(val&&!was){const p=P(),d=p.days=p.days||{},key=dkey(new Date());d[key]=d[key]||{};d[key].s=(d[key].s||0)+1;put(p)}
-  f.updateDoc(f.doc(f.db,'assignments',m),{['done.'+k]:val}).then(()=>{if(val&&!was&&window.MossyGame)MossyGame.award(10,'xong bài','assignment:'+k)}).catch(e=>{console.warn(e);ASG.doc.done[k]=was;alert('Chưa lưu được. Kiểm tra mạng rồi thử lại.');reAsg()});
+  f.updateDoc(f.doc(f.db,'assignments',m),{['done.'+k]:val}).then(()=>{if(val&&account)window.MossyShop?.refresh(account);if(val&&!was&&window.MossyGame)MossyGame.award(10,'xong bài','assignment:'+k)}).catch(e=>{console.warn(e);ASG.doc.done[k]=was;alert('Chưa lưu được. Kiểm tra mạng rồi thử lại.');reAsg()});
   reAsg();
 }
 function noteAsg(k){
@@ -393,9 +398,13 @@ function noteAsg(k){
 
 const hasAsg=()=>!!(ASG.doc&&Array.isArray(ASG.doc.items)&&ASG.doc.items.length);
 /* Vườn nho: điều ước lưu trong hồ sơ của em, gửi kèm sang lịch để cô cũng đọc được */
+function gardenAccount(){
+ const f=F(),uid=U()?.uid,email=mail();
+ if(uid&&email&&f?.runTransaction&&ASG.who===email)return {f,uid,email,active:()=>U()?.uid===uid&&mail()===email};
+}
 function gardenMount(box,o){
   const D=ASG.doc,p=P();
-  window.MossyGarden.mount(box,Object.assign({id:'me',items:D.items,done:D.done||{},days:p.days||{},wish:p.wish||(D.done||{})._wish||D.wish||'',tmsg:D.tmsg||'',
+  window.MossyGarden.mount(box,Object.assign({id:'me',shop:gardenAccount(),items:D.items,done:D.done||{},days:p.days||{},wish:p.wish||(D.done||{})._wish||D.wish||'',tmsg:D.tmsg||'',
     onWish:v=>{const p=P();p.wish=v;put(p);D.done=D.done||{};D.done._wish=v;const f=F(),m=mail();
       if(f&&m)f.updateDoc(f.doc(f.db,'assignments',m),{'done._wish':v}).catch(e=>console.warn('wish',e));
       renderToday()}},o));
