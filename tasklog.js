@@ -18,6 +18,7 @@ function skill(x){
 function kind(x){
   const t=x.task||'',a=x.link||'',sk=skill(x);
   const test=/youpass\.vn\/(practice|thi-thu)|dolenglish\.vn|matxich\.html#thi-/.test(a)||/^Thi thử|YouPass|Moss \d|Cam \d|Vol \d|\bTest \d|\bT\d\b.*\b(P|Part|Passage|Section)\s*\d/i.test(t);
+  if(/^rvocab\.html#|theieltsdictionary\.com\/practice\/grammar/.test(a))return 'lr';
   if(!test)return '';
   if(sk==='L'||sk==='R')return 'lr';
   if(sk==='W'||sk==='S')return 'band';
@@ -25,6 +26,7 @@ function kind(x){
 }
 function total(x){
   const t=x.task||'',a=x.link||'';
+  if(+x.tot>0)return +x.tot;
   if(/\b(Section|Sec|Part)\s*[1-4]\b(?!\s*[-–+&,]\s*\d)/i.test(t)&&!/cả đề|full/i.test(t))return 10;
   if(/dolenglish|^Thi thử|full|cả đề|Vol \d|\bT\d\b(?!.*\b(P|Part|Passage|Section)\s*\d)/i.test(t+' '+a))return 40;
   if(/passage|^R\b/i.test(t)||/practice\/reading/.test(a))return 13;

@@ -62,6 +62,31 @@ window.RV_SETS=[
 ['spectacular','ngoạn mục'],
 ['stunning','đẹp choáng ngợp']
 ]},
+{id:'cam17-1-r1',name:'Từ trong đề · London underground',sub:'C17 T1 Reading P1',kind:'word',items:[
+['congested','tắc nghẽn, đông nghẹt'],['expansion','sự mở rộng'],['overcrowded','quá đông đúc'],['slum','khu ổ chuột'],
+['scheme','kế hoạch, dự án'],['resolve','giải quyết'],['advocate','người ủng hộ (một ý tưởng)'],['relocate','di dời, chuyển chỗ ở'],
+['suburb','vùng ngoại ô'],['submit a plan','nộp kế hoạch'],['reject','bác bỏ'],['coincide with','trùng thời điểm với'],
+['merge','sáp nhập'],['establish','thành lập'],['raise funding','huy động vốn'],['objector','người phản đối'],
+['collapse','sụp đổ'],['emission','khí thải'],['persist','kiên trì làm tiếp'],['demolish','phá dỡ'],
+['ventilation','sự thông gió'],['confined space','không gian chật hẹp'],['reliable','đáng tin cậy']]},
+{id:'cam17-1-l1',name:'Từ trong đề · Buckworth Conservation Group',sub:'C17 T1 Listening Part 1',kind:'word',items:[
+['litter','rác vứt bừa bãi','Câu 1'],['conservation','sự bảo tồn'],['nature reserve','khu bảo tồn thiên nhiên'],['maintain','bảo trì, giữ gìn'],
+['nesting box','hộp cho chim làm tổ'],['install','lắp đặt'],['attract','thu hút'],['insect','côn trùng','Câu 3'],
+['butterfly','con bướm','Câu 4'],['forthcoming','sắp diễn ra'],['island','hòn đảo','Câu 6'],['appropriate','phù hợp'],
+['boots','ủng, giày cao cổ','Câu 7'],['woodwork','nghề mộc, đồ gỗ'],['beginner','người mới bắt đầu','Câu 8'],['participate in','tham gia'],
+['spoon','cái thìa','Câu 9']]},
+{id:'cam17-2-r1',name:'Từ trong đề · The Dead Sea Scrolls',sub:'C17 T2 Reading P1',kind:'word',items:[
+['tend (animals)','chăn, trông nom (gia súc)'],['settlement','khu định cư'],['shepherd','người chăn cừu'],['cliff','vách đá'],
+['stumble across','tình cờ bắt gặp'],['clay jar','vò đất sét'],['scroll','cuộn văn bản'],['antiquities dealer','người buôn đồ cổ'],
+['unearth','đào lên, khai quật'],['fragment','mảnh vỡ, mẩu'],['manuscript','bản viết tay'],['archaeological','thuộc khảo cổ học'],
+['scholarly debate','tranh luận giữa các học giả'],['prevailing theory','giả thuyết được nhiều người tin nhất'],['inhabit','sinh sống ở'],['troops','quân lính'],
+['devout','sùng đạo'],['fall out of use','không còn được dùng'],['siege','cuộc vây hãm'],['preserve','giữ gìn, bảo tồn'],
+['in existence','còn tồn tại'],['regulation','quy định'],['withstand','chịu được'],['intriguing','gây tò mò, hấp dẫn']]},
+{id:'cam17-2-l1',name:'Từ trong đề · Voluntary work in Southoe',sub:'C17 T2 Listening Part 1',kind:'word',items:[
+['voluntary work','việc tình nguyện'],['sort (books)','phân loại, sắp xếp','Câu 1: sorting'],['records','hồ sơ, sổ sách ghi chép','Câu 2'],['fiction','sách truyện hư cấu','Câu 3'],
+['village hall','hội trường làng'],['transport','phương tiện đưa đón','Câu 4'],['hobby','sở thích'],['chess','cờ vua','Câu 5'],
+['individual','cá nhân'],['refreshments','đồ ăn nhẹ và nước uống'],['quiz','cuộc thi đố vui','Câu 8'],['ticket','vé','Câu 9: checking tickets'],
+['poster','áp phích','Câu 10'],['arrange','sắp xếp, thu xếp']]},
 {id:'para-17-1-1',name:'Paraphrase · London underground',sub:'Đề C17 T1 P1, em đã làm 15/12',kind:'para',items:[
 ['increased rapidly','grew at an astonishing rate','Câu 1 → population'],
 ['horse-drawn vehicles','horse-drawn traffic'],
