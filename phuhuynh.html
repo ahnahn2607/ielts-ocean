@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Góc phụ huynh - mossy English</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<style>
+:root{--ink:#2E1F28;--plum:#5A2348;--moss:#66752A;--line:#E6DAE2;--card:#FFFBF6;--bg:#F8F1F4;--m-card:#FFFBF6;--m-line:#E6DAE2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 56px;display:grid;gap:20px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:700;font-size:20px;color:var(--plum)}.brand em{font-style:normal;color:var(--moss)}
+.small{font-size:13.5px;color:#6E5C66}
+.btn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font:inherit;font-weight:600;cursor:pointer;color:var(--ink);transition:transform .16s cubic-bezier(.23,1,.32,1)}
+.btn:active{transform:scale(.97)}.btn.pri{background:var(--plum);border-color:var(--plum);color:#FFFBF6}
+.btn:focus-visible,input:focus-visible{outline:3px solid #9DB04A;outline-offset:2px}
+.gate{max-width:380px;margin:12vh auto 0;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;display:grid;gap:12px}
+.gate h1{margin:0;font-size:22px}
+.gate input{font:inherit;font-size:22px;letter-spacing:8px;text-align:center;padding:10px;border:1px solid var(--line);border-radius:12px;width:100%}
+.err{color:#9B3474;font-weight:600;margin:0;min-height:1.4em}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
+.panel h2{margin:0 0 4px;font-size:20px}
+.wkbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+.wkbar b{font-size:16px}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.day{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;min-width:0}
+.day.today{border-color:#9DB04A;box-shadow:0 0 0 3px rgba(157,176,74,.2)}
+.day h3{margin:0 0 6px;font-size:14px;color:var(--plum)}
+.day ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.day li{font-size:13.5px;line-height:1.4;border-left:3px solid var(--line);padding-left:8px}
+.day li.done{border-left-color:var(--moss)}.day li.miss{border-left-color:#C9971A}
+.day li b{display:block;font-weight:600}
+.day .t{color:#6E5C66;font-size:12.5px}
+.st{font-size:12px;font-weight:600}.st.ok{color:var(--moss)}.st.no{color:#9A6A12}
+.sum{display:flex;gap:16px;flex-wrap:wrap;margin:0 0 6px}
+.sum span{background:#F1E1F0;border-radius:999px;padding:4px 12px;font-size:13.5px}
+.empty{color:#6E5C66;font-size:13px}
+@media (max-width:900px){.days{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main class="wrap" id="app">
+  <form class="gate" id="gate" autocomplete="off">
+    <div class="brand">mossy<em> English</em></div>
+    <h1>Góc phụ huynh</h1>
+    <p class="small">Nhập mã để xem lộ trình học và bài tập về nhà của học viên Khả Âu.</p>
+    <label for="code" class="small">Mã truy cập</label>
+    <input id="code" type="password" inputmode="numeric" maxlength="8" required autofocus>
+    <p class="err" id="gErr" role="alert"></p>
+    <button class="btn pri" type="submit">Xem</button>
+  </form>
+</main>
+<script src="roadmap.js?v=7"></script>
+<script type="module">
+const CODE='0000', WHO='khaau8899@gmail.com', NAME='Khả Âu';
+const FB='https://www.gstatic.com/firebasejs/10.12.2/';
+const CFG={apiKey:"AIzaSyCrUQBQ9dtM8T7iy56qH9FzBKdpqmQtf7A",authDomain:"ielts-ocean.firebaseapp.com",projectId:"ielts-ocean",appId:"1:830064496932:web:e78765efd093d62024a3b1"};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),key=d=>d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate());
+const mon=d=>{const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+const DN=['Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy','Chủ nhật'];
+let DATA=null,wk=mon(new Date());
+
+function unlocked(){try{return sessionStorage.getItem('mossy-ph')==='1'}catch(e){return false}}
+$('gate').onsubmit=e=>{e.preventDefault();if($('code').value.trim()===CODE){try{sessionStorage.setItem('mossy-ph','1')}catch(e){}open()}else{$('gErr').textContent='Mã chưa đúng.';$('code').select()}};
+if(unlocked())open();
+
+async function open(){
+  $('app').innerHTML=`<header><div class="brand">mossy<em> English</em> - Góc phụ huynh</div><button class="btn" type="button" id="out">Thoát</button></header>
+   <div id="rm"></div>
+   <section class="panel" aria-labelledby="hwT"><h2 id="hwT">Bài tập về nhà của ${NAME}</h2>
+    <p class="small">Lịch bài tự học theo từng ngày. Viền xanh là bài đã làm xong, viền vàng là bài đã qua ngày mà chưa đánh dấu xong.</p>
+    <div class="wkbar"><button class="btn" type="button" id="prev" aria-label="Tuần trước">← Tuần trước</button><b id="wkLbl"></b><button class="btn" type="button" id="next" aria-label="Tuần sau">Tuần sau →</button></div>
+    <div class="sum" id="sum"></div><div class="days" id="days"><p class="empty">Đang tải…</p></div></section>`;
+  $('out').onclick=()=>{try{sessionStorage.removeItem('mossy-ph')}catch(e){}location.reload()};
+  $('prev').onclick=()=>{wk.setDate(wk.getDate()-7);draw()};$('next').onclick=()=>{wk.setDate(wk.getDate()+7);draw()};
+  if(window.MossyRoadmap)MossyRoadmap.render($('rm'),{email:WHO,teacher:false,parent:true});
+  try{
+    const [{initializeApp},F]=await Promise.all([import(FB+'firebase-app.js'),import(FB+'firebase-firestore.js')]);
+    const db=F.getFirestore(initializeApp(CFG,'parent'));
+    const snap=await F.getDoc(F.doc(db,'assignments',WHO));
+    const d=snap.exists()?snap.data():{};DATA={items:d.items||[],done:d.done||{}};
+  }catch(e){DATA=null;$('days').innerHTML='<p class="empty">Chưa tải được lịch bài tập. Vui lòng thử lại sau.</p>';return}
+  draw();
+}
+function draw(){
+  const end=new Date(wk);end.setDate(end.getDate()+6);
+  $('wkLbl').textContent=`${wk.getDate()}/${wk.getMonth()+1} – ${end.getDate()}/${end.getMonth()+1}`;
+  if(!DATA)return;
+  const today=new Date();today.setHours(0,0,0,0);const W=ymd(wk);let tot=0,ok=0,due=0;
+  const cols=DN.map((n,i)=>{const dt=new Date(wk);dt.setDate(dt.getDate()+i);
+    const its=DATA.items.filter(x=>x.day===i&&(x.wk?x.wk===W:true)).sort((a,b)=>String(a.time).localeCompare(String(b.time)));
+    const li=its.map(x=>{const done=!!DATA.done[key(dt)+'_'+x.id],past=dt<today;tot++;if(done)ok++;if(past||+dt===+today)due++;
+      const note=String(x.note||'').replace(/^\d{1,2}:\d{2}\s*[–-]\s*\d{1,2}:\d{2}\s*[·-]\s*/,'');
+      return `<li class="${done?'done':past?'miss':''}"><span class="t">${esc(x.time||'')}</span><b>${esc(x.task)}</b>${note?`<span class="t">${esc(note)}</span><br>`:''}${done?'<span class="st ok">Đã xong</span>':past?'<span class="st no">Chưa xong</span>':''}</li>`}).join('');
+    return `<div class="day${+dt===+today?' today':''}"><h3>${n} ${dt.getDate()}/${dt.getMonth()+1}</h3>${li?`<ul>${li}</ul>`:'<p class="empty">Không có bài</p>'}</div>`});
+  $('days').innerHTML=cols.join('');
+  $('sum').innerHTML=tot?`<span>${tot} bài trong tuần</span><span>Đã xong ${ok}</span>`:'';
+}
+</script>
+</body>
+</html>

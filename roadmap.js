@@ -150,11 +150,11 @@ function render(el,o){
     <h3>Trọng tâm</h3><ul>${S.focus.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
     <h3 style="margin-top:12px">Mỗi tuần (tăng dần)</h3>${S.phases.map(ph=>`<p class="rm-ph">${esc(ph.w)}</p><ul>${ph.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}</div>
    <div style="display:grid;gap:12px;align-content:start">
-    <div class="rm-cls"><b>${esc(P.clsLabel||'Học trên lớp')}</b><span>${esc(S.cls)}</span>${(P.docs||[]).map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join('')}</div>
+    <div class="rm-cls"><b>${esc(P.clsLabel||'Học trên lớp')}</b><span>${esc(S.cls)}</span>${(o.parent?[]:(P.docs||[])).map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join('')}</div>
     <div class="rm-ck"><b>Mốc kiểm tra ${fmt(S.check.d)}</b><span>${esc(S.check.what)}</span><span>Cần: ${esc(S.check.need)}</span></div>
     <p class="rm-rule">${esc(P.rule||'Nếu mốc kiểm tra thiếu: chặng sau giữ nguyên mục tiêu cũ thêm 2 tuần, dồn thêm 2 buổi mỗi tuần vào kỹ năng thấp nhất, rồi kiểm tra lại.')}</p>
    </div></div>
-  <div class="rm-foot"><p class="small">Bài từng ngày nằm ở tab Lịch học.</p>${o.openRules?'<button class="btn sm" type="button" data-rules>Luật rừng: band descriptors và nhập điểm</button>':''}</div>
+  <div class="rm-foot"><p class="small">${o.parent?'Bài từng ngày nằm ở phần Bài tập về nhà bên dưới.':'Bài từng ngày nằm ở tab Lịch học.'}</p>${o.openRules?'<button class="btn sm" type="button" data-rules>Luật rừng: band descriptors và nhập điểm</button>':''}</div>
  </section>`;
  el.onclick=e=>{const w=e.target.closest('[data-who]');if(w){st.who=w.dataset.who;render(el,o);return}
   const s=e.target.closest('[data-st]');if(s){st.sel[st.who]=+s.dataset.st;render(el,o);return}
