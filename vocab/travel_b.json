@@ -1,0 +1,202 @@
+[
+[
+"destination",
+"w",
+"điểm đến"
+],
+[
+"itinerary",
+"w",
+"lịch trình chuyến đi"
+],
+[
+"accommodation",
+"w",
+"chỗ ở (khách sạn, homestay)"
+],
+[
+"luggage",
+"w",
+"hành lý (không đếm được)"
+],
+[
+"souvenir",
+"w",
+"quà lưu niệm"
+],
+[
+"tourist",
+"w",
+"khách du lịch"
+],
+[
+"passport",
+"w",
+"hộ chiếu"
+],
+[
+"scenery",
+"w",
+"phong cảnh"
+],
+[
+"abroad",
+"w",
+"ở nước ngoài, ra nước ngoài"
+],
+[
+"journey",
+"w",
+"chuyến đi, hành trình"
+],
+[
+"set off",
+"p",
+"khởi hành"
+],
+[
+"check in",
+"p",
+"làm thủ tục nhận phòng, lên máy bay"
+],
+[
+"check out",
+"p",
+"trả phòng"
+],
+[
+"get away",
+"p",
+"đi nghỉ cho thoát khỏi bận rộn"
+],
+[
+"look around (sth)",
+"p",
+"đi tham quan quanh"
+],
+[
+"pick (sb) up",
+"p",
+"đón ai"
+],
+[
+"drop (sb) off",
+"p",
+"thả ai xuống, đưa tới nơi"
+],
+[
+"take off",
+"p",
+"(máy bay) cất cánh"
+],
+[
+"stop over",
+"p",
+"dừng chân, quá cảnh"
+],
+[
+"get around",
+"p",
+"đi lại, di chuyển quanh một nơi"
+],
+[
+"go sightseeing",
+"c",
+"đi ngắm cảnh, tham quan"
+],
+[
+"a package holiday",
+"c",
+"tour trọn gói"
+],
+[
+"a tourist attraction",
+"c",
+"điểm thu hút khách du lịch"
+],
+[
+"off the beaten track",
+"c",
+"nơi ít người biết, chưa bị du lịch hoá"
+],
+[
+"book a flight",
+"c",
+"đặt vé máy bay"
+],
+[
+"travel on a budget",
+"c",
+"du lịch tiết kiệm"
+],
+[
+"a breathtaking view",
+"c",
+"khung cảnh đẹp nghẹt thở"
+],
+[
+"local cuisine",
+"c",
+"ẩm thực địa phương"
+],
+[
+"a long-haul flight",
+"c",
+"chuyến bay đường dài"
+],
+[
+"jet lag",
+"c",
+"mệt do lệch múi giờ"
+],
+[
+"travel insurance",
+"c",
+"bảo hiểm du lịch"
+],
+[
+"a round trip",
+"c",
+"chuyến khứ hồi"
+],
+[
+"the peak season",
+"c",
+"mùa cao điểm"
+],
+[
+"mass tourism",
+"c",
+"du lịch đại trà"
+],
+[
+"a backpacking trip",
+"c",
+"chuyến đi phượt, đi bụi"
+],
+[
+"explore the city",
+"c",
+"khám phá thành phố"
+],
+[
+"a guided tour",
+"c",
+"chuyến tham quan có hướng dẫn viên"
+],
+[
+"broaden the mind",
+"c",
+"mở mang đầu óc"
+],
+[
+"travel light",
+"c",
+"đi gọn nhẹ"
+],
+[
+"a weekend getaway",
+"c",
+"chuyến đi chơi ngắn cuối tuần"
+]
+]

@@ -1,13 +1,6 @@
 {
  "order": [
   "personal",
-  "routine",
-  "home",
-  "food",
-  "shopping",
-  "hobbies",
-  "travel",
-  "health",
   "education",
   "work",
   "technology",
@@ -16,7 +9,14 @@
   "society",
   "crime",
   "government",
-  "ageing"
+  "ageing",
+  "routine",
+  "home",
+  "food",
+  "shopping",
+  "hobbies",
+  "travel",
+  "health"
  ],
  "names": {
   "personal": "Personal Information",
@@ -51,6 +51,14 @@
   "culture_b",
   "society_b",
   "crime_b",
-  "government_b"
+  "government_b",
+  "routine_b",
+  "home_b",
+  "food_b",
+  "shopping_b",
+  "hobbies_b",
+  "travel_b",
+  "health_b",
+  "ageing_b"
  ]
 }

@@ -1,0 +1,202 @@
+[
+[
+"ingredient",
+"w",
+"nguyên liệu nấu ăn"
+],
+[
+"recipe",
+"w",
+"công thức nấu ăn"
+],
+[
+"dish",
+"w",
+"món ăn; cái đĩa"
+],
+[
+"flavour",
+"w",
+"hương vị"
+],
+[
+"spicy",
+"w",
+"cay"
+],
+[
+"nutritious",
+"w",
+"bổ dưỡng"
+],
+[
+"vegetarian",
+"w",
+"người ăn chay; chay (tính từ)"
+],
+[
+"dessert",
+"w",
+"món tráng miệng"
+],
+[
+"snack",
+"w",
+"đồ ăn vặt"
+],
+[
+"portion",
+"w",
+"khẩu phần, suất ăn"
+],
+[
+"eat out",
+"p",
+"ăn ở ngoài, ăn nhà hàng"
+],
+[
+"go easy on (sth)",
+"p",
+"ăn uống điều độ, ăn ít (món gì) thôi"
+],
+[
+"go off",
+"p",
+"(đồ ăn) bị ôi, hỏng"
+],
+[
+"chop up (sth)",
+"p",
+"thái nhỏ"
+],
+[
+"heat up (sth)",
+"p",
+"hâm nóng"
+],
+[
+"try out (sth)",
+"p",
+"ăn thử, làm thử (món mới)"
+],
+[
+"order in",
+"p",
+"gọi đồ ăn về nhà"
+],
+[
+"fill up (on sth)",
+"p",
+"ăn no (bằng món gì)"
+],
+[
+"eat up (sth)",
+"p",
+"ăn hết sạch"
+],
+[
+"pick at (sth)",
+"p",
+"ăn uể oải, gẩy gẩy thức ăn"
+],
+[
+"a balanced diet",
+"c",
+"chế độ ăn cân bằng"
+],
+[
+"fast food",
+"c",
+"đồ ăn nhanh"
+],
+[
+"junk food",
+"c",
+"đồ ăn vặt kém lành mạnh"
+],
+[
+"home-cooked meals",
+"c",
+"bữa ăn nấu ở nhà"
+],
+[
+"street food",
+"c",
+"đồ ăn đường phố"
+],
+[
+"a local speciality",
+"c",
+"đặc sản địa phương"
+],
+[
+"have a sweet tooth",
+"c",
+"thích ăn đồ ngọt"
+],
+[
+"skip a meal",
+"c",
+"bỏ bữa"
+],
+[
+"a three-course meal",
+"c",
+"bữa ăn ba món (khai vị, chính, tráng miệng)"
+],
+[
+"fresh produce",
+"c",
+"nông sản tươi (rau, quả)"
+],
+[
+"processed food",
+"c",
+"thực phẩm chế biến sẵn"
+],
+[
+"food delivery apps",
+"c",
+"ứng dụng giao đồ ăn"
+],
+[
+"eating habits",
+"c",
+"thói quen ăn uống"
+],
+[
+"a healthy appetite",
+"c",
+"ăn uống ngon miệng"
+],
+[
+"mouth-watering",
+"c",
+"trông hay nghe là thèm, hấp dẫn"
+],
+[
+"follow a recipe",
+"c",
+"nấu theo công thức"
+],
+[
+"lose weight",
+"c",
+"giảm cân"
+],
+[
+"a staple food",
+"c",
+"lương thực chính (gạo, lúa mì)"
+],
+[
+"dine out",
+"c",
+"đi ăn nhà hàng (trang trọng hơn eat out)"
+],
+[
+"family meals",
+"c",
+"bữa cơm gia đình"
+]
+]
