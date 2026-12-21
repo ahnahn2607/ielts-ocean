@@ -473,7 +473,7 @@ h1,h2,h3,p,li,b,span,a,label{overflow-wrap:anywhere}
 <script>
 (function(){function f(){var d=new Date(),p=function(n){return String(n).padStart(2,'0')};var t="'"+String(d.getFullYear()).slice(2)+" "+p(d.getMonth()+1)+" "+p(d.getDate());document.querySelectorAll('[data-film]').forEach(function(e){e.textContent=t});var td=document.getElementById('tdate');if(td){var W=['Chủ Nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];td.textContent=W[d.getDay()]+', '+d.getDate()+' tháng '+(d.getMonth()+1)}}document.addEventListener('DOMContentLoaded',f);setInterval(f,60000)})();
 </script>
-<script src="roadmap.js?v=7" defer></script>
+<script src="roadmap.js?v=8" defer></script>
 <script src="bands.js?v=3" defer></script>
 <script src="placement.js?v=2" defer></script>
 <script src="cal.js?v=9" defer></script>
@@ -708,10 +708,13 @@ function logStudy(k){
 }
 function renderRules(){
   const h=$('home'),r=$('rules'),rm=$('roadmap');
-  if(filter!=='Tất cả'){h.innerHTML='';r.innerHTML='';h._v=r._v=null;if(rm){rm.innerHTML='';rm.hidden=true;rm._u=null}return}
+  if(filter!=='Tất cả'){h.innerHTML='';r.innerHTML='';h._v=r._v=null;if(rm){window.MossyRoadmap?.clear?.(rm);rm.innerHTML='';rm.hidden=true;rm._u=null}return}
   if(rm&&window.MossyRoadmap&&rm._u!==(user&&user.email||'')+'|'+!!window.IOWTest){rm._u=(user&&user.email||'')+'|'+!!window.IOWTest;
     const tch=!!(user&&window.IOWTest&&IOWTest.TEACHERS.includes((user.email||'').toLowerCase()));
-    const has=window.MossyRoadmap.render(rm,{email:user&&user.email,teacher:tch,openRules:()=>{r.classList.toggle('rm-off');if(!r.classList.contains('rm-off'))r.scrollIntoView({behavior:'smooth',block:'start'})}});
+    const has=window.MossyRoadmap.render(rm,{email:user&&user.email,teacher:tch,watch:(email,update)=>{
+      if(!fb||!user){update(null);return}
+      return fb.onSnapshot(fb.doc(fb.db,'assignments',email),snap=>update(snap.exists()?snap.data():{}),()=>update(null))
+    },openRules:()=>{r.classList.toggle('rm-off');if(!r.classList.contains('rm-off'))r.scrollIntoView({behavior:'smooth',block:'start'})}});
     r.classList.toggle('rm-off',!!has);}
   if(window.MossyGame){MossyGame.init({user:()=>user});MossyGame.hud($('mgHud'))}
   if(window.IOHome&&h._v!==vprog){h._v=vprog;window.IOHome.render(h,{fb:()=>fb,user:()=>user,get:()=>vprog.__profile||{},set:p=>{vprog.__profile=p;save()},bands:()=>vprog.__bands||{},setBands:b=>{vprog.__bands=b;save();r._v=null;renderRules()}})}
@@ -742,6 +745,7 @@ function toast(msg,undo){
 
 /* ---------- Chuyển màn hình ---------- */
 function showAuth(){
+  const roadmap=$('roadmap');if(roadmap){window.MossyRoadmap?.clear?.(roadmap);roadmap._u=null;roadmap.replaceChildren()}
   stopPlayer();cur=null;lessons=[];vprog={};vCur=null;$('inputHub').replaceChildren();
   $('app').hidden=true;$('authScreen').hidden=false;$('authLoading').hidden=true;$('authBody').hidden=false;
   $('cfgWarn').hidden=!!fb;$('aErr').textContent='';$('aMsg').textContent='';
@@ -778,7 +782,7 @@ async function initFirebase(){
     const [A,U,F]=await Promise.all([import(FB+'firebase-app.js'),import(FB+'firebase-auth.js'),import(FB+'firebase-firestore.js')]);
     const app=A.initializeApp(FIREBASE_CONFIG);
     const auth=U.getAuth(app);auth.languageCode='vi';
-    return{auth,db:F.getFirestore(app),runTransaction:F.runTransaction,...U,doc:F.doc,getDoc:F.getDoc,setDoc:F.setDoc,serverTimestamp:F.serverTimestamp,collection:F.collection,addDoc:F.addDoc,getDocs:F.getDocs,query:F.query,where:F.where,updateDoc:F.updateDoc,deleteDoc:F.deleteDoc};
+    return{auth,db:F.getFirestore(app),onSnapshot:F.onSnapshot,runTransaction:F.runTransaction,...U,doc:F.doc,getDoc:F.getDoc,setDoc:F.setDoc,serverTimestamp:F.serverTimestamp,collection:F.collection,addDoc:F.addDoc,getDocs:F.getDocs,query:F.query,where:F.where,updateDoc:F.updateDoc,deleteDoc:F.deleteDoc};
   }catch(e){console.error(e);return null}
 }
 const ERR={

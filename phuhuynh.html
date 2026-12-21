@@ -55,7 +55,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;fl
     <button class="btn pri" type="submit">Xem</button>
   </form>
 </main>
-<script src="roadmap.js?v=7"></script>
+<script src="roadmap.js?v=8"></script>
 <script type="module">
 const CODE='0000', WHO='khaau8899@gmail.com', NAME='Khả Âu';
 const FB='https://www.gstatic.com/firebasejs/10.12.2/';
@@ -65,7 +65,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const pad=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),key=d=>d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate());
 const mon=d=>{const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
 const DN=['Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy','Chủ nhật'];
-let DATA=null,wk=mon(new Date());
+let DATA=null,wk=mon(new Date()),progressUpdate=()=>{};
 
 function unlocked(){try{return sessionStorage.getItem('mossy-ph')==='1'}catch(e){return false}}
 $('gate').onsubmit=e=>{e.preventDefault();if($('code').value.trim()===CODE){try{sessionStorage.setItem('mossy-ph','1')}catch(e){}open()}else{$('gErr').textContent='Mã chưa đúng.';$('code').select()}};
@@ -80,13 +80,13 @@ async function open(){
     <div class="sum" id="sum"></div><div class="days" id="days"><p class="empty">Đang tải…</p></div></section>`;
   $('out').onclick=()=>{try{sessionStorage.removeItem('mossy-ph')}catch(e){}location.reload()};
   $('prev').onclick=()=>{wk.setDate(wk.getDate()-7);draw()};$('next').onclick=()=>{wk.setDate(wk.getDate()+7);draw()};
-  if(window.MossyRoadmap)MossyRoadmap.render($('rm'),{email:WHO,teacher:false,parent:true});
+  if(window.MossyRoadmap)MossyRoadmap.render($('rm'),{email:WHO,teacher:false,parent:true,watch:(_,update)=>{progressUpdate=update}});
   try{
     const [{initializeApp},F]=await Promise.all([import(FB+'firebase-app.js'),import(FB+'firebase-firestore.js')]);
     const db=F.getFirestore(initializeApp(CFG,'parent'));
     const snap=await F.getDoc(F.doc(db,'assignments',WHO));
-    const d=snap.exists()?snap.data():{};DATA={items:d.items||[],done:d.done||{}};
-  }catch(e){DATA=null;$('days').innerHTML='<p class="empty">Chưa tải được lịch bài tập. Vui lòng thử lại sau.</p>';return}
+    const d=snap.exists()?snap.data():{};DATA={items:d.items||[],done:d.done||{}};progressUpdate(DATA);
+  }catch(e){DATA=null;progressUpdate(null);$('days').innerHTML='<p class="empty">Chưa tải được lịch bài tập. Vui lòng thử lại sau.</p>';return}
   draw();
 }
 function draw(){

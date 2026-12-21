@@ -85,82 +85,147 @@ const day0=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x};
 const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const b1=v=>Number(v).toFixed(1);
 function css(){
- if(document.getElementById('rmCss'))return;const s=document.createElement('style');s.id='rmCss';s.textContent=`
-#rules.rm-off{display:none}
-.rm{background:var(--nen-the,#FFFBF6);border:1px solid var(--vien,#E6DAE2);border-radius:22px;padding:22px clamp(16px,3vw,28px);display:grid;gap:18px;margin-bottom:22px}
-.rm h2{margin:4px 0 0;font:600 clamp(22px,3vw,28px)/1.2 var(--f-head,'Lexend',sans-serif);color:var(--chinh,#5A2348)}
-.rm .who{display:flex;flex-wrap:wrap;gap:6px}
-.rm .who button{height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--vien,#E6DAE2);background:#fff;font:inherit;font-size:13px;cursor:pointer}
-.rm .who button[aria-pressed=true]{background:var(--chinh,#5A2348);border-color:var(--chinh,#5A2348);color:#fff}
-.rm-sk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
-.rm-sk div{border-radius:14px;padding:10px 12px;background:#fff;border:1px solid var(--vien,#E6DAE2);border-top:4px solid var(--c)}
-.rm-sk span{display:block;font-size:12px;color:var(--chu-phu,#6E5C66)}
-.rm-sk b{font:600 20px var(--f-head,'Lexend',sans-serif)}
-.rm-sk small{font-size:12px;color:var(--chu-phu,#6E5C66)}
-.rm-tl{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px;list-style:none;margin:0;padding:0}
-.rm-tl li{position:relative;padding:12px 12px 10px;border-radius:14px;background:#F6F0F3;cursor:pointer;border:2px solid transparent}
-.rm-tl li[aria-current=true]{background:var(--nhan-nhat,#F1E1F0);border-color:var(--chinh,#5A2348)}
-.rm-tl li.done{background:var(--tien-bo-nhat,#EFF2C8)}
-.rm-tl li:focus-visible{outline:2px solid var(--chinh,#5A2348);outline-offset:2px}
-.rm-tl .m{font-size:12px;color:var(--chu-phu,#6E5C66)}
-.rm-tl .o{display:block;font:600 22px var(--f-head,'Lexend',sans-serif);color:var(--chinh,#5A2348)}
-.rm-tl .n{font-size:13px;line-height:1.35}
-.rm-tl .bar{height:5px;border-radius:9px;background:rgba(90,35,72,.12);margin-top:8px;overflow:hidden}
-.rm-tl .bar i{display:block;height:100%;background:var(--chinh,#5A2348)}
-.rm-d{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px}
-.rm-d h3{margin:0 0 6px;font:600 16px var(--f-head,'Lexend',sans-serif)}
-.rm-d ul{margin:0;padding-left:18px;display:grid;gap:4px;font-size:14px}
-.rm-ck{background:#fff;border:1px dashed var(--chinh,#5A2348);border-radius:14px;padding:12px 14px;font-size:14px;display:grid;gap:4px}
-.rm-ck b{color:var(--chinh,#5A2348)}
-.rm-tg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
-.rm-tg span{font-size:12.5px;padding:3px 10px;border-radius:999px;background:#fff;border:1px solid var(--vien,#E6DAE2)}
-.rm-tg span i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:5px}
-.rm-ph{margin:8px 0 4px;font-size:13px;font-weight:600;color:var(--chinh,#5A2348)}
-.rm-cls{background:#fff;border:1px solid var(--vien,#E6DAE2);border-radius:14px;padding:12px 14px;font-size:14px;display:grid;gap:5px}
-.rm-cls b{color:var(--chinh,#5A2348)}
-.rm-cls a{color:var(--chinh,#5A2348);font-weight:500}
-.rm-rule{font-size:13.5px;background:var(--khich-le-nhat,#F4F6D6);border-radius:12px;padding:10px 14px;margin:0}
-.rm-cond{font-size:13.5px;background:#FBEFF5;color:#6B1E4E;border-radius:12px;padding:10px 14px;margin:0}
-.rm-foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
-.rm-foot .small{margin:0}
-@media (max-width:520px){.rm-sk{grid-template-columns:repeat(2,minmax(0,1fr))!important}.rm-sk b{font-size:17px}.rm-sk div:last-child{grid-column:1/-1}}
-@media (max-width:820px){.rm-sk{grid-template-columns:repeat(3,minmax(0,1fr))}.rm-tl{grid-template-columns:repeat(2,minmax(0,1fr))}.rm-d{grid-template-columns:minmax(0,1fr)}}
-`;document.head.appendChild(s);
+ if(document.getElementById('rmCss'))return;
+ const tag=document.createElement('style');tag.id='rmCss';tag.textContent=`
+ #rules.rm-off{display:none}
+ #roadmap,#rm{min-width:0;scroll-margin-top:90px}
+ .rm{--wine:#58223f;--leaf:#526127;--muted:#715d67;--edge:#e8ddd8;background:#fffbf6;color:#3f3037;font:400 15px/1.55 'Be Vietnam Pro',system-ui,sans-serif;border:1px solid var(--edge);border-radius:24px;padding:clamp(12px,2vw,24px);margin-bottom:20px;display:grid;gap:18px;overflow-wrap:anywhere}
+ .rm *{min-width:0;box-sizing:border-box}
+ .rm p,.rm h2,.rm h3,.rm h4{margin:0}
+ .rm :is(h2,h3,h4){color:var(--wine);font-family:Lexend,system-ui,sans-serif;line-height:1.3;font-weight:600;text-transform:none;letter-spacing:normal}
+ .rm h2{font-size:clamp(22px,3vw,31px)}.rm h3{font-size:21px}.rm h4{font-size:16px}
+ .rm .r-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+ .rm button{border:1px solid var(--edge);background:#fff;color:var(--wine);border-radius:22px;padding:9px 15px;cursor:pointer;font:600 13px/1.4 'Be Vietnam Pro',system-ui,sans-serif;white-space:normal;height:auto}
+ .rm button:hover{border-color:#92557c}.rm button:focus-visible,.rm summary:focus-visible{outline:3px solid #a75482;outline-offset:2px}
+ .rm .r-person{display:flex;gap:6px;flex-wrap:wrap}.rm .r-person [aria-pressed=true],.rm .r-go{color:#fffaf8;background:var(--wine);border-color:var(--wine)}
+ .rm .r-hero{padding:clamp(18px,3vw,32px);border-radius:18px;background:linear-gradient(90deg,#f8f4e7 0%,#faf5e9f5 37%,#faf5e900 81%),url(img/mossy-vineyard.webp) center 73%/cover;border:1px solid #ebe3cd}
+ .rm .r-hero>div{max-width:min(55%,510px);display:grid;gap:7px}
+ .rm small,.rm .r-muted{font-size:13px;color:var(--muted)}
+ .rm .r-over{font-size:12px;letter-spacing:.09em;color:var(--leaf);font-weight:700;text-transform:uppercase}
+ .rm .r-meter{display:grid;gap:6px;font-size:14px}.rm .r-meter strong{color:var(--wine);font-size:17px}
+ .rm .r-hero .r-meter{margin-top:8px}
+ .rm .r-track{background:#e6dedc;border-radius:40px;height:10px;overflow:hidden}
+ .rm .r-track i{height:100%;border-radius:inherit;display:block;background:#8a9949;transition:width .35s}
+ .rm .r-hero .r-track i{background:#79355d}
+ .rm .r-path{display:grid;grid-template-columns:repeat(var(--count),minmax(0,1fr));gap:9px}
+ .rm .r-path button{padding:13px 14px;text-align:left;display:flex;flex-direction:column;align-items:stretch;gap:6px;border-radius:16px;background:#fffdf9}
+ .rm .r-path button[aria-pressed=true]{background:#f6ebf0;border-color:#8c4972;box-shadow:inset 0 0 0 1px #8c4972}
+ .rm .r-path b{font-size:15px}.rm .r-path small{font-size:12px;font-weight:400;margin-top:auto}
+ .rm .r-path em{font:600 11px/1.55 'Be Vietnam Pro',sans-serif;color:#43541b;background:#e3eca8;border-radius:20px;padding:2px 7px}
+ .rm .r-cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}
+ .rm .r-stack{display:grid;gap:14px}
+ .rm .r-goals{display:flex;gap:6px;flex-wrap:wrap}.rm .r-goals span{font-size:13px;background:#f6eff1;color:var(--wine);padding:5px 10px;border-radius:9px}
+ .rm .r-card{display:grid;gap:9px;border-radius:17px;padding:17px;background:#f1f3dd;color:#414827;font-size:14px}
+ .rm .r-card h4{color:var(--leaf)}
+ .rm .r-check{background:#f7edf0;color:var(--wine)}.rm .r-check h4{color:var(--wine)}
+ .rm ul{margin:7px 0 0;padding-left:19px}.rm li{padding:2px 0;font-size:14px}.rm li::marker{color:#829336}
+ .rm details{border-top:1px solid var(--edge);padding:11px 0;margin:0;font-size:14px}.rm summary{cursor:pointer;font-weight:600;color:var(--wine)}
+ .rm details p,.rm details a{display:block;margin-top:8px}.rm a{color:#672647;text-decoration:underline}
+ .rm .r-foot{border-top:1px solid var(--edge);padding-top:12px}
+ @media(max-width:800px){.rm .r-path{grid-template-columns:repeat(2,minmax(0,1fr))}.rm .r-cols{grid-template-columns:1fr}.rm .r-hero>div{max-width:80%}.rm .r-hero{background-image:linear-gradient(90deg,#fff9ed 2%,#fff9edec 63%,#fff9ed22),url(img/mossy-vineyard.webp)}}
+ @media(max-width:540px){.rm{gap:14px}.rm .r-hero{padding:16px 14px 62px;background-image:linear-gradient(#fff9ed 0%,#fff9edfa 56%,#fff9ed00 94%),url(img/mossy-vineyard.webp);background-position:center bottom}.rm .r-hero>div{max-width:none}.rm .r-path button{padding:10px;gap:4px}.rm .r-path b{font-size:13px}.rm .r-path .r-row{gap:4px}.rm .r-path em{font-size:10px}.rm .r-person button{font-size:12px;padding:8px 10px}.rm .r-card{padding:14px}.rm h3{font-size:18px}}
+ `;document.head.appendChild(tag);
 }
 const st={who:null,sel:{}};
+const dateKey=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+function completed(doc,stage,today){
+ let n=0,done=0;
+ const items=Array.isArray(doc.items)?doc.items:[];
+ for(let d=pd(stage.from),end=pd(stage.to);d<=end&&d<=today;d.setDate(d.getDate()+1)){
+  const i=(d.getDay()+6)%7,mon=new Date(d);mon.setDate(d.getDate()-i);
+  const week=dateKey(mon),prefix=dateKey(d).replace(/-/g,'')+'_';
+  for(const task of items){
+   if(task.day!==i||(task.wk&&task.wk!==week))continue;
+   n++;if(doc.done?.[prefix+task.id])done++;
+  }
+ }
+ return {n,done};
+}
+const meter=(label,n,total)=>{
+ const pct=Math.round(100*n/total);
+ return `<div class="r-meter"><div class="r-row"><b>${esc(label)}</b><strong>${pct}%</strong></div><div class="r-track" role="progressbar" aria-label="${esc(label)}" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${n}" aria-valuetext="${n} / ${total} · ${pct}%"><i style="width:${pct}%"></i></div></div>`;
+};
+function clear(el){
+ el._stopRoad?.();el._stopRoad=null;el.onclick=null;
+}
 function render(el,o){
- css();const em=(o.email||'').toLowerCase(),keys=Object.keys(PLANS);
+ css();clear(el);
+ const em=(o.email||'').toLowerCase(),keys=Object.keys(PLANS);
  const mine=o.teacher?(PLANS[em]?[em,...keys.filter(k=>k!==em)]:keys):PLANS[em]?[em]:[];
  if(!mine.length){el.innerHTML='';el.hidden=true;return false}
- el.hidden=false;if(!mine.includes(st.who))st.who=mine[0];
- const P=PLANS[st.who],now=day0(new Date()),SKP=P.skills?SK.filter(x=>P.skills.includes(x[0])):SK;
- let cur=P.stages.findIndex(s=>now>=pd(s.from)&&now<=pd(s.to));if(cur<0)cur=now<pd(P.stages[0].from)?0:P.stages.length-1;
- const sel=st.sel[st.who]!=null?st.sel[st.who]:cur,S=P.stages[sel],last=P.stages[P.stages.length-1];
- const prog=s=>{const a=pd(s.from),b=pd(s.to);return Math.max(0,Math.min(100,Math.round((now-a)/(b-a)*100)))};
+ el.hidden=false;
+ if(!mine.includes(st.who))st.who=mine[0];
+ let stop=null,doc,active=true;
+ el._stopRoad=()=>{active=false;stop?.()};
+ function progress(){
+  const target=el.querySelector('[data-count]');if(!target)return;
+  const s=PLANS[st.who].stages[+target.dataset.count],today=day0(new Date());
+  if(today<pd(s.from)){target.textContent='Bắt đầu tính bài từ '+fmt(s.from)+'.';return}
+  if(!doc){target.textContent=doc===null?'Chưa tải được tiến độ bài tập.':'Đang tải tiến độ bài tập…';return}
+  const {done,n}=completed(doc,s,today);
+  target.innerHTML=n?meter('Bài tập chặng '+(+target.dataset.count+1),done,n)+
+   `<span>${done}/${n} bài đã hoàn thành · ${done===n?'Đã làm đủ bài': 'Còn '+(n-done)+' bài'}</span><small>Tính các bài được giao từ ${fmt(s.from)} đến ${fmt(dateKey(today<pd(s.to)?today:pd(s.to)))}.</small>`:
+   'Chưa có bài được giao đến hôm nay trong chặng này.';
+ }
+ function watch(){
+  stop?.();stop=null;doc=undefined;
+  const who=st.who;
+  const update=value=>{if(active&&who===st.who){doc=value;progress()}};
+  if(o.watch)stop=o.watch(who,update);
+  else update(o.data===undefined?null:o.data);
+ }
+ function paint(){
+ const P=PLANS[st.who],today=day0(new Date()),skills=P.skills?SK.filter(x=>P.skills.includes(x[0])):SK;
+ const first=P.stages[0],last=P.stages.at(-1),start=pd(first.from),end=pd(last.to);
+ const cur=P.stages.findIndex(s=>today>=pd(s.from)&&today<=pd(s.to));
+ const sel=st.sel[st.who]??(cur>=0?cur:today<start?0:P.stages.length-1),S=P.stages[sel];
+ const days=Math.round((end-start)/86400000)+1,elapsed=Math.max(0,Math.min(days,Math.round((today-start)/86400000)+1));
+ const status=cur>=0?'Đang học chặng '+(cur+1)+'/'+P.stages.length:today<start?'Sắp bắt đầu':'Đã hết thời gian dự kiến';
+ const go=o.parent?'Xem bài tập':st.who===em?'Mở lịch học':'';
  el.innerHTML=`<section class="rm" aria-labelledby="rmT">
-  <div class="rm-foot"><div><span class="tag b">Lộ trình chặng</span><h2 id="rmT">${esc(P.name)}: ${b1(P.base.O)} → ${b1(last.t.O)} trước kỳ thi ${esc(P.exam)}</h2></div>
-   ${mine.length>1?`<div class="who" role="group" aria-label="Chọn học sinh">${mine.map(k=>`<button type="button" data-who="${esc(k)}" aria-pressed="${k===st.who}">${esc(PLANS[k].name)}</button>`).join('')}</div>`:''}</div>
-  <div class="rm-sk"${P.skills?' style="grid-template-columns:minmax(0,340px)"':''}>${(P.skills?SKP:[...SK,['O','Overall','#5A2348']]).map(([k,n,c])=>`<div style="--c:${c}"><span>${n}</span><b>${b1(P.base[k])} → ${b1(last.t[k])}</b><br><small>${P.skills?'chặng này cần':'tháng này cần'} ${b1(P.stages[cur].t[k])}</small></div>`).join('')}</div>
-  <p class="small" style="margin:-8px 0 0">Điểm hiện tại: ${esc(P.baseNote)}. ${esc(P.note||'Mỗi chặng khoảng 1 tháng, cộng 0.5 overall.')}</p>
-  ${P.cond?`<p class="rm-cond">${esc(P.cond)}</p>`:''}
-  <ol class="rm-tl" style="--n:${P.stages.length}">${P.stages.map((s,i)=>`<li tabindex="0" role="button" data-st="${i}" aria-current="${i===sel}" class="${pd(s.to)<now?'done':''}"><span class="m">Chặng ${i+1} · ${fmt(s.from)}–${fmt(s.to)}</span><span class="o">${b1(s.t.O)}</span><span class="n">${esc(s.name)}</span>${i===cur?`<div class="bar" title="Đã đi ${prog(s)}% chặng"><i style="width:${prog(s)}%"></i></div>`:''}</li>`).join('')}</ol>
-  <div class="rm-d">
-   <div><h3>Chặng ${sel+1}${sel===cur?' (đang ở đây)':''}: cần đạt</h3>
-    <div class="rm-tg">${SKP.map(([k,n,c])=>`<span style="--c:${c}"><i></i>${n} ${b1(S.t[k])}</span>`).join('')}${P.skills?'':`<span style="--c:#5A2348"><i></i>Overall ${b1(S.t.O)}</span>`}</div>
-    <h3>Trọng tâm</h3><ul>${S.focus.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
-    <h3 style="margin-top:12px">Mỗi tuần (tăng dần)</h3>${S.phases.map(ph=>`<p class="rm-ph">${esc(ph.w)}</p><ul>${ph.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}</div>
-   <div style="display:grid;gap:12px;align-content:start">
-    <div class="rm-cls"><b>${esc(P.clsLabel||'Học trên lớp')}</b><span>${esc(S.cls)}</span>${(o.parent?[]:(P.docs||[])).map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join('')}</div>
-    <div class="rm-ck"><b>Mốc kiểm tra ${fmt(S.check.d)}</b><span>${esc(S.check.what)}</span><span>Cần: ${esc(S.check.need)}</span></div>
-    <p class="rm-rule">${esc(P.rule||'Nếu mốc kiểm tra thiếu: chặng sau giữ nguyên mục tiêu cũ thêm 2 tuần, dồn thêm 2 buổi mỗi tuần vào kỹ năng thấp nhất, rồi kiểm tra lại.')}</p>
-   </div></div>
-  <div class="rm-foot"><p class="small">${o.parent?'Bài từng ngày nằm ở phần Bài tập về nhà bên dưới.':'Bài từng ngày nằm ở tab Lịch học.'}</p>${o.openRules?'<button class="btn sm" type="button" data-rules>Luật rừng: band descriptors và nhập điểm</button>':''}</div>
- </section>`;
- el.onclick=e=>{const w=e.target.closest('[data-who]');if(w){st.who=w.dataset.who;render(el,o);return}
-  const s=e.target.closest('[data-st]');if(s){st.sel[st.who]=+s.dataset.st;render(el,o);return}
-  if(e.target.closest('[data-rules]'))o.openRules()};
- el.onkeydown=e=>{const s=e.target.closest('[data-st]');if(s&&(e.key==='Enter'||e.key===' ')){e.preventDefault();st.sel[st.who]=+s.dataset.st;render(el,o);const n=el.querySelector(`[data-st="${s.dataset.st}"]`);n&&n.focus()}};
- return true;
+ ${mine.length>1?`<div class="r-person" role="group" aria-label="Chọn học sinh">${mine.map(k=>`<button type="button" data-who="${esc(k)}" aria-pressed="${k===st.who}">${esc(PLANS[k].name)}</button>`).join('')}</div>`:''}
+ <div class="r-hero"><div>
+ <span class="r-over">Lộ trình học · ${esc(P.name)}</span>
+ <h2 id="rmT">${P.skills?'Listening':'Overall'} ${b1(P.base.O)} → ${b1(last.t.O)}</h2>
+ <p>${status} · Thi ${esc(P.exam)}</p>
+ ${meter('Thời gian lộ trình',elapsed,days)}
+ <small>${today<start?'Bắt đầu '+fmt(first.from):'Ngày '+elapsed+'/'+days} · ${fmt(first.from)} – ${fmt(last.to)}${cur>=0?' (tính cả hôm nay)':''}</small>
+ </div></div>
+ <div class="r-path" style="--count:${P.stages.length}" role="group" aria-label="Xem từng chặng">
+ ${P.stages.map((s,i)=>`<button type="button" data-st="${i}" aria-pressed="${sel===i}"><span class="r-row">Chặng ${i+1}${i===cur?'<em>Đang học</em>':''}</span><b>${esc(s.name)}</b><small>${fmt(s.from)} – ${fmt(s.to)} · ${b1(s.t.O)}</small></button>`).join('')}
+ </div>
+ <div class="r-cols">
+ <div class="r-stack">
+ <div class="r-card"><div class="r-stack" data-count="${sel}" aria-live="polite"></div></div>
+ <div><h3>${esc(S.name)}</h3></div>
+ <div class="r-goals">${skills.map(([k,n])=>`<span>${n} <b>${b1(S.t[k])}</b></span>`).join('')}${P.skills?'':`<span>Overall <b>${b1(S.t.O)}</b></span>`}</div>
+ <div><h4>Trọng tâm chặng ${sel+1}</h4><ul>${S.focus.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+ <div>${S.phases.map(ph=>`<details><summary>${esc(ph.w)}</summary><ul>${ph.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`).join('')}</div>
+ </div>
+ <div class="r-stack">
+ <div class="r-card r-check"><h4>Mốc kiểm tra · ${fmt(S.check.d)}</h4><p>${esc(S.check.what)}</p><b>${esc(S.check.need)}</b>
+ <details><summary>Nếu chưa đạt mục tiêu</summary><p>${esc(P.rule||'Giữ mục tiêu cũ thêm 2 tuần, dồn thêm 2 buổi mỗi tuần vào kỹ năng thấp nhất rồi kiểm tra lại.')}</p></details></div>
+ <div><h4>${esc(P.clsLabel||'Học trên lớp')}</h4><p>${esc(S.cls)}</p>
+ ${(o.parent?[]:P.docs||[]).map(([t,u])=>`<p><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a></p>`).join('')}</div>
+ ${P.cond?`<p class="r-muted">${esc(P.cond)}</p>`:''}
+ <details><summary>Điểm đầu vào và đích đến</summary>
+ ${skills.map(([k,n])=>`<p class="r-row">${n} <b>${b1(P.base[k])} → ${b1(last.t[k])}</b></p>`).join('')}
+ <p>${esc(P.baseNote)}</p><p>${esc(P.note||'Mỗi chặng khoảng 1 tháng, tăng 0.5 overall.')}</p></details>
+ </div></div>
+ <div class="r-row r-foot">${go?`<button type="button" class="r-go" data-calendar>${go} →</button>`:''}${o.openRules?'<button type="button" data-rules>Luật rừng · Tiêu chí và nhập điểm</button>':''}</div></section>`;
+ progress();
+ }
+ el.onclick=e=>{
+  const w=e.target.closest('[data-who]'),s=e.target.closest('[data-st]');
+  if(w){st.who=w.dataset.who;doc=undefined;paint();watch();el.querySelector('[data-who][aria-pressed=true]').focus({preventScroll:true});return}
+  if(s){st.sel[st.who]=+s.dataset.st;paint();el.querySelector('[data-st][aria-pressed=true]').focus({preventScroll:true});return}
+  if(e.target.closest('[data-rules]'))o.openRules?.();
+  if(e.target.closest('[data-calendar]')){
+   if(!o.parent){const tab=document.querySelector('#home [data-hm="lich"]');if(!tab){e.target.textContent='Chưa có lịch học';return}tab.click()}
+   document.getElementById(o.parent?'days':'home')?.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+ };
+ paint();watch();return true;
 }
-window.MossyRoadmap={render,PLANS};
+window.MossyRoadmap={render,PLANS,clear};
 })();
