@@ -12,10 +12,10 @@ const PLANS={
   docs:[['Đề realieltsexams Vol 5–10','https://realieltsexams.com/san-pham/listening/'],['Đề thi thật DOL','https://tuhoc.dolenglish.vn/luyen-thi-ielts/ielts-listening-practice']],
   stages:[
    {from:'2026-12-15',to:'2026-12-27',t:{L:8.5,O:8.5},name:'Vào nhịp đề thật',
-    cls:'Vol 5 T1–T8, mỗi ngày 1 đề 40′ liền + chữa 15′, thêm 2 bài lẻ đúng dạng hay sai.',
-    focus:['Mỗi đề từ 37/40 trở lên (Vol 5 T1 được 36, T3 được 39)','Không bỏ đề full: 20/12 và 21/12 đã lỡ 2 đề','Ghi lý do sai cho từng câu trong sheet LISTENING'],
+    cls:'Vol 5 T1–T8, mỗi ngày 1 đề làm trên máy tính lúc 16:30, chữa 15′, rồi 2 bài lẻ của đề thi thật.',
+    focus:['Mỗi đề từ 37/40 trở lên (Vol 5 T1 được 36, T3 được 39)','Không bỏ đề full: 20/12 và 21/12 đã lỡ 2 đề','Mỗi câu sai ghi 3 ý: section, dạng, vì sao sai; câu đoán mò mà đúng cũng ghi'],
     phases:[{w:'15/12–21/12',items:['Đã làm Vol 5 T1 (36/40) và T3 (39/40)','8 bài lẻ YouPass và DOL, phần lớn 8–10/10','Lỗi nhiều nhất: không nghe kịp (4), lạc vị trí câu (2), không biết từ (2)']},
-            {w:'22/12–27/12',items:['Vol 5 T4–T8, mỗi ngày 1 đề','2 bài lẻ mỗi buổi: Gap Filling Section 1 và 4, Multiple Choice, Matching','Nghe audio 15′ trước khi ngủ: đoạn Section 3 hoặc 4 vừa sai']}],
+            {w:'22/12–27/12',items:['Vol 5 T4–T8, mỗi ngày 1 đề lúc 16:30, sau giờ làm việc','2 bài lẻ: Section 4 điền từ và Section 2–3 Matching hoặc Multiple Choice, bỏ Section 1','22:30 nghe lại đúng đoạn chứa câu sai, tốc độ 1.25x']}],
     check:{d:'2026-12-27',what:'Trung bình 5 đề gần nhất trong sheet',need:'Từ 37/40 trở lên, không đề nào dưới 35'}},
    {from:'2026-12-28',to:'2027-01-07',t:{L:9,O:9},name:'Giữ 39/40, hết lỗi nghe không kịp',
     cls:'Vol 5 T9–T10, Vol 6 T3–T6, Vol 7 T1–T4, thêm 2 bài lẻ đề thi thật DOL mỗi buổi.',
