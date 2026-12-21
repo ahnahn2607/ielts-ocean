@@ -87,7 +87,73 @@ window.RV_SETS=[
 ['village hall','hội trường làng'],['transport','phương tiện đưa đón','Câu 4'],['hobby','sở thích'],['chess','cờ vua','Câu 5'],
 ['individual','cá nhân'],['refreshments','đồ ăn nhẹ và nước uống'],['quiz','cuộc thi đố vui','Câu 8'],['ticket','vé','Câu 9: checking tickets'],
 ['poster','áp phích','Câu 10'],['arrange','sắp xếp, thu xếp']]},
-{id:'para-17-1-1',name:'Paraphrase · London underground',sub:'Đề C17 T1 P1, em đã làm 15/12',kind:'para',items:[
+{id:'para-17-4-1',name:'Paraphrase · Bats to the rescue',sub:'C17 T4 Reading P1 · chữa đề',kind:'para',items:[
+['forests are being destroyed by attacks from insects','forests are being converted to agricultural land','Câu 1: rừng mất vì làm nông'],
+['loss of habitat has badly affected insectivorous bats','not all species are suffering … insectivorous bats are thriving','Câu 2'],
+['habitat modification … bats useful to farmers','taking advantage of habitat modification … pest control service','Câu 4'],
+['feed on','preying on / feasting on','Câu 6'],
+['investigate the feeding habits','set out to investigate the feeding activity'],
+['farmland near the national park','farmland bordering the national park'],
+['DNA analysis of bat …','DNA barcoding techniques to analyse droppings','Câu 7: droppings'],
+['rice fields located on hills','fields on the sides of hills'],
+['pests of rice, …, sugarcane, nuts and fruit','the black twig borer (which infests coffee plants)','Câu 8: coffee'],
+['prevent the spread of disease by eating …','feed also on mosquitoes – carriers of malaria','Câu 9: mosquitoes'],
+['provide food rich in …','a crucial source of protein','Câu 10: protein'],
+['the buildings where they roost become …','roosting in buildings … make them unclean','Câu 11: unclean'],
+['play an important role in local …','very significant in the culture of the people','Câu 12: culture'],
+['most active','activity … much higher']]},
+{id:'para-17-1-2',name:'Paraphrase · Stadiums',sub:'C17 T1 Reading P2 · chữa đề',kind:'para',items:[
+['negative attitudes towards stadium building projects','stadiums are regarded with growing scepticism','Câu 14: đoạn A'],
+['figures demonstrating the environmental benefits','8,844 panels … reduces carbon dioxide by 660 tons','Câu 15: đoạn F'],
+['a wide range of facilities','hotels, retail outlets, conference centres, restaurants…','Câu 16: đoạn E'],
+['disadvantages of the stadiums built during a certain era','some of the flexibility was lost at the beginning of the 20th century','Câu 17: đoạn D'],
+['proved very versatile','just how versatile stadiums can be'],
+['converted first into a …','became a fortress with four towers','Câu 18: fortress'],
+['a residential area','a village containing more than 200 houses'],
+['an arena where spectators could watch …','an arena for the staging of bullfights','Câu 19: bullfights'],
+['famous as a venue where … is performed','one of the world’s prime sites for opera','Câu 20: opera'],
+['the storage of …','a salt depot','Câu 21: salt'],
+['… and homes incorporated into the remains','ruins embedded in the shops and residences','Câu 22: shops'],
+['in less convenient locations','situated in suburban areas … not as accessible','Câu 23–24'],
+['less versatile','designed for sporting use only','Câu 23–24'],
+['bringing community life back into the city','helping to regenerate urban spaces','Câu 25–26'],
+['a suitable site for installing power generators','canopies … large surface area for fitting photovoltaic panels','Câu 25–26']]},
+{id:'para-17-2-2',name:'Paraphrase · Domesticating the tomato',sub:'C17 T2 Reading P2 · chữa đề',kind:'para',items:[
+['a type of tomato that can resist a dangerous infection','a strain resistant to a common disease','Câu 14: đoạn C'],
+['problems from focusing only on a certain type of plant','every time a single plant is taken … much genetic diversity is lost','Câu 15: đoạn B'],
+['plants not cultivated at present but useful as food','obscure plants … foxtail, oat-grass and cowpea','Câu 16: đoạn E'],
+['early domestication vs more recent research','took 3,000 years … done it all over again in less than three years','Câu 17: đoạn A'],
+['a personal reaction to the flavour','‘They are quite tasty,’ says Kudla','Câu 18: đoạn C'],
+['adapt to future environmental challenges','crops that will thrive even as the planet warms','Câu 19: Gao'],
+['may not be accepted on a large scale','hard for new foods to grow so popular … new staple crops','Câu 20: Jones'],
+['not advisable … to be made public','didn’t want to reveal which species','Câu 21: Kudla'],
+['limited by the costs involved','would be expensive because of the need to pay for a license','Câu 22: Van Eck'],
+['only a small proportion of the plant food available','50,000 edible plants … 90 percent from just 15 crops','Câu 23: Kudla'],
+['loss of …','lost much of their flavor','Câu 24: flavour'],
+['three times its original …','tripled the size of fruit','Câu 25: size'],
+['not badly affected by …','more salt tolerant','Câu 26: salt']]},
+{id:'cam17-4-l1',name:'Từ trong đề · Easy Life Cleaning Services',sub:'C17 T4 Listening Part 1',kind:'word',items:[
+['surface','bề mặt'],['floor','sàn nhà','Câu 1'],['fridge','tủ lạnh','Câu 2'],['ironing','là, ủi quần áo'],['shirt','áo sơ mi','Câu 3'],
+['window','cửa sổ','Câu 4'],['balcony','ban công','Câu 5'],['plumber','thợ sửa ống nước'],['electrician','thợ điện','Câu 6'],
+['allergic to','dị ứng với'],['dust','bụi','Câu 7'],['background check','kiểm tra lý lịch'],['police','cảnh sát','Câu 8'],
+['reference','thư giới thiệu, người xác nhận'],['training','sự đào tạo','Câu 9'],['review','bài đánh giá','Câu 10'],['regular','cố định, thường xuyên']]},
+{id:'cam17-3-l1',name:'Từ trong đề · Advice on surfing holidays',sub:'C17 T3 Listening Part 1',kind:'word',items:[
+['surfing','lướt sóng'],['family holiday','kỳ nghỉ gia đình','Câu 1'],['fit','khỏe, có thể lực tốt','Câu 2'],['location','địa điểm'],
+['quality','chất lượng'],['cliff','vách đá'],['surf camp','trại lướt sóng'],['last for','kéo dài trong'],['week','tuần','Câu 5'],
+['explore','khám phá'],['bay','vịnh','Câu 6'],['September','tháng Chín','Câu 7'],['average temperature','nhiệt độ trung bình'],
+['equipment','dụng cụ'],['wetsuit','bộ đồ bơi giữ nhiệt'],['advisable','nên làm'],['hire','thuê'],['boots','ủng','Câu 10'],['warmth','sự ấm áp']]},
+{id:'cam17-2-l2',name:'Từ trong đề · Oniton Hall',sub:'C17 T2 Listening Part 2',kind:'word',items:[
+['owner','chủ sở hữu'],['make changes to','thay đổi, sửa sang'],['politics','chính trị'],['display wealth','phô trương sự giàu có'],
+['servant','người hầu'],['audio guide','máy thuyết minh tự động'],['in costume','mặc trang phục thời xưa'],['dress up','hoá trang'],
+['tractor','máy kéo'],['adventure playground','khu vui chơi mạo hiểm'],['dairy','khu vắt sữa, chế biến sữa'],['barn','nhà kho, chuồng lớn'],
+['stables','chuồng ngựa'],['shed','nhà kho nhỏ'],['parkland','khu đất có cây, đồng cỏ'],['milk (cows)','vắt sữa (bò)'],
+['farming equipment','nông cụ'],['rare breed','giống vật nuôi hiếm'],['look after','chăm sóc']]},
+{id:'cam17-4-l2',name:'Từ trong đề · Hotel staff turnover',sub:'C17 T4 Listening Part 2',kind:'word',items:[
+['unaware','không biết, không nhận ra'],['staff turnover','tỉ lệ nhân viên nghỉ việc'],['lack of training','thiếu đào tạo'],['low pay','lương thấp'],
+['workload','khối lượng công việc'],['morale','tinh thần làm việc'],['meet targets','đạt chỉ tiêu'],['treat equally','đối xử công bằng'],
+['reorganise shifts','sắp xếp lại ca làm'],['without warning','không báo trước'],['neglect','bỏ bê, sơ suất'],['busy period','thời gian cao điểm'],
+['retention rate','tỉ lệ giữ chân nhân viên'],['complaint','lời phàn nàn'],['loyalty club','câu lạc bộ khách hàng thân thiết'],['spending per customer','chi tiêu trung bình mỗi khách']]},
+{id:'para-17-1-1',name:'Paraphrase · London underground',sub:'C17 T1 Reading P1 · chữa đề',kind:'para',items:[
 ['increased rapidly','grew at an astonishing rate','Câu 1 → population'],
 ['horse-drawn vehicles','horse-drawn traffic'],
 ['move people to better housing in the …','relocate … to newly constructed suburbs','Câu 2 → suburbs'],
@@ -102,7 +168,7 @@ window.RV_SETS=[
 ['at eye level','just below the roof','Câu 11 · FALSE'],
 ['a financial success','did not make a profit','Câu 12 · FALSE']
 ]},
-{id:'para-17-2-1',name:'Paraphrase · The Dead Sea Scrolls',sub:'Đề C17 T2 P1, em đã làm 17/12',kind:'para',items:[
+{id:'para-17-2-1',name:'Paraphrase · The Dead Sea Scrolls',sub:'C17 T2 Reading P1 · chữa đề',kind:'para',items:[
 ['in their teens','teenagers'],
 ['heard a noise of breaking','was surprised to hear a shattering sound'],
 ['threw a rock','tossed a rock','Câu 1 → rock'],
@@ -120,7 +186,7 @@ window.RV_SETS=[
 ['annual occasions','yearly religious events','Câu 12 · TRUE'],
 ['the final scroll','only one more known scroll remains','Câu 13 · NOT GIVEN: bài không nói ai đang nghiên cứu.']
 ]},
-{id:'para-17-3-1',name:'Paraphrase · The thylacine',sub:'Đề C17 T3 P1, em đã làm 19/12',kind:'para',items:[
+{id:'para-17-3-1',name:'Paraphrase · The thylacine',sub:'C17 T3 Reading P1 · chữa đề',kind:'para',items:[
 ['looked rather like a dog','bore a superficial resemblance to a dog'],
 ['ate an entirely … diet','was exclusively carnivorous','Câu 1 → carnivorous'],
 ['depended mainly on … when hunting','relied more on scent than any other sense','Câu 2 → scent'],
@@ -136,7 +202,7 @@ window.RV_SETS=[
 ['the only known living thylacines were all in captivity','leaving just captive specimens','Câu 12 · TRUE'],
 ['attempts are now rarely made','numerous expeditions and searches over the years','Câu 13 · FALSE']
 ]},
-{id:'truoc-17-4-1',name:'Từ trước đề · Bats to the rescue',sub:'Học trước khi làm C17 T4 P1',kind:'word',items:[
+{id:'truoc-17-4-1',name:'Từ trong đề · Bats to the rescue',sub:'C17 T4 Reading P1',kind:'word',items:[
 ['strained (relations)','căng thẳng (quan hệ)'],
 ['convert … to','biến đổi … thành'],
 ['staple crop','cây lương thực chính'],
@@ -157,7 +223,7 @@ window.RV_SETS=[
 ['sustainable livelihood','sinh kế bền vững'],
 ['regeneration','sự tái sinh']
 ]},
-{id:'truoc-17-1-2',name:'Từ trước đề · Stadiums',sub:'Học trước khi làm C17 T1 P2',kind:'word',items:[
+{id:'truoc-17-1-2',name:'Từ trong đề · Stadiums',sub:'C17 T1 Reading P2',kind:'word',items:[
 ['scepticism','sự hoài nghi'],
 ['soar','tăng vọt'],
 ['fall into disuse','bị bỏ không, không ai dùng'],
@@ -180,7 +246,7 @@ window.RV_SETS=[
 ['photovoltaic panel','tấm pin mặt trời'],
 ['inaugurate','khánh thành']
 ]},
-{id:'truoc-17-2-2',name:'Từ trước đề · Domesticating the tomato',sub:'Học trước khi làm C17 T2 P2',kind:'word',items:[
+{id:'truoc-17-2-2',name:'Từ trong đề · Domesticating the tomato',sub:'C17 T2 Reading P2',kind:'word',items:[
 ['domesticate','thuần hoá (cây, con)'],
 ['cultivate','trồng trọt'],
 ['nutritious','bổ dưỡng'],
