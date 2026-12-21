@@ -5,6 +5,28 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const SK=[['L','Listening','#2F6FC4'],['R','Reading','#C8333A'],['W','Writing','#C9971A'],['S','Speaking','#2E8B4E']];
 const DOC='https://docs.google.com/document/d/';
 const PLANS={
+ 'lethucanh2607@gmail.com':{name:'Thục Anh - retake Listening',exam:'14/1/2027',start:'2026-12-15',skills:['L'],clsLabel:'Đề luyện của chặng',rule:'Nếu mốc kiểm tra thiếu: chặng sau thay một bài lẻ mỗi buổi bằng làm lại đúng section hay sai nhất, giữ mục tiêu cũ tới khi đạt.',
+  base:{L:7.5,O:7.5},baseNote:'Listening 7.5 ở lần thi trước',
+  note:'Quy đổi: 35–36/40 là 8.0, 37–38/40 là 8.5, 39–40/40 là 9.0. Chặng nào cũng phải giữ điểm đề full, không tính điểm bài lẻ.',
+  cond:'Đề realieltsexams mỗi ngày là phần không được bỏ: lỡ một đề thì cả lịch lùi một ngày và mất một đề cuối.',
+  docs:[['Đề realieltsexams Vol 5–10','https://realieltsexams.com/san-pham/listening/'],['Đề thi thật DOL','https://tuhoc.dolenglish.vn/luyen-thi-ielts/ielts-listening-practice']],
+  stages:[
+   {from:'2026-12-15',to:'2026-12-27',t:{L:8.5,O:8.5},name:'Vào nhịp đề thật',
+    cls:'Vol 5 T1–T8, mỗi ngày 1 đề 40′ liền + chữa 15′, thêm 2 bài lẻ đúng dạng hay sai.',
+    focus:['Mỗi đề từ 37/40 trở lên (Vol 5 T1 được 36, T3 được 39)','Không bỏ đề full: 20/12 và 21/12 đã lỡ 2 đề','Ghi lý do sai cho từng câu trong sheet LISTENING'],
+    phases:[{w:'15/12–21/12',items:['Đã làm Vol 5 T1 (36/40) và T3 (39/40)','8 bài lẻ YouPass và DOL, phần lớn 8–10/10','Lỗi nhiều nhất: không nghe kịp (4), lạc vị trí câu (2), không biết từ (2)']},
+            {w:'22/12–27/12',items:['Vol 5 T4–T8, mỗi ngày 1 đề','2 bài lẻ mỗi buổi: Gap Filling Section 1 và 4, Multiple Choice, Matching','Nghe audio 15′ trước khi ngủ: đoạn Section 3 hoặc 4 vừa sai']}],
+    check:{d:'2026-12-27',what:'Trung bình 5 đề gần nhất trong sheet',need:'Từ 37/40 trở lên, không đề nào dưới 35'}},
+   {from:'2026-12-28',to:'2027-01-07',t:{L:9,O:9},name:'Giữ 39/40, hết lỗi nghe không kịp',
+    cls:'Vol 5 T9–T10, Vol 6 T3–T6, Vol 7 T1–T4, thêm 2 bài lẻ đề thi thật DOL mỗi buổi.',
+    focus:['Mỗi đề từ 39/40 trở lên','Section 3 và 4: không còn câu sai vì nghe không kịp hay lạc vị trí','Soát s/es và chính tả trước khi nộp'],
+    phases:[{w:'28/12–7/1',items:['Mỗi ngày 1 đề realieltsexams + 2 bài lẻ, thứ Bảy nghỉ','Audio 15′ mỗi tối','30/12: đăng ký thi lại nếu chưa đăng ký']}],
+    check:{d:'2027-01-07',what:'Trung bình 5 đề gần nhất',need:'Từ 39/40 trở lên'}},
+   {from:'2027-01-08',to:'2027-01-14',t:{L:9,O:9},name:'Thi thử và chữa lỗi cuối',
+    cls:'MOCK Vol 4 T1 (8/1) và Vol 4 T2 (11/1), làm lại câu sai Vol 5–7.',
+    focus:['Làm MOCK đúng điều kiện thi thật, không dừng băng','Chỉ ôn lỗi của chính mình, không thêm đề mới','13/1 nghe nhẹ một section rồi ngủ sớm'],
+    phases:[{w:'8/1–13/1',items:['8/1 MOCK 1, 10/1 làm lại câu sai Vol 5','11/1 MOCK 2, 12/1 làm lại câu sai Vol 6–7 và bài lẻ','13/1 khởi động nhẹ']}],
+    check:{d:'2027-01-11',what:'MOCK 2 (Vol 4 T2)',need:'Từ 39/40 trở lên'}}]},
  'khaau8899@gmail.com':{name:'Khả Âu',exam:'tháng 3/2027',start:'2026-12-14',
   base:{L:5,R:5,W:4,S:4.5,O:4.5},baseNote:'L, R theo bài làm; W, S ước lượng vì chưa có bài chấm',
   docs:[['Bài học trên lớp (EM ÂU AE)',DOC+'1zHD2zNFyer-i6VKt3ooTNp6Zi_JUJ2ZWHnxnn9IdDfQ/edit'],['Phụ đạo (PĐ em Âu)',DOC+'1P4yH_Nj1m1MVQkj-redk_H8wu3IJYgC4k5Xp3kI1aoc/edit']],
@@ -108,29 +130,29 @@ function css(){
 const st={who:null,sel:{}};
 function render(el,o){
  css();const em=(o.email||'').toLowerCase(),keys=Object.keys(PLANS);
- const mine=PLANS[em]?[em]:o.teacher?keys:[];
+ const mine=o.teacher?(PLANS[em]?[em,...keys.filter(k=>k!==em)]:keys):PLANS[em]?[em]:[];
  if(!mine.length){el.innerHTML='';el.hidden=true;return false}
  el.hidden=false;if(!mine.includes(st.who))st.who=mine[0];
- const P=PLANS[st.who],now=day0(new Date());
+ const P=PLANS[st.who],now=day0(new Date()),SKP=P.skills?SK.filter(x=>P.skills.includes(x[0])):SK;
  let cur=P.stages.findIndex(s=>now>=pd(s.from)&&now<=pd(s.to));if(cur<0)cur=now<pd(P.stages[0].from)?0:P.stages.length-1;
  const sel=st.sel[st.who]!=null?st.sel[st.who]:cur,S=P.stages[sel],last=P.stages[P.stages.length-1];
  const prog=s=>{const a=pd(s.from),b=pd(s.to);return Math.max(0,Math.min(100,Math.round((now-a)/(b-a)*100)))};
  el.innerHTML=`<section class="rm" aria-labelledby="rmT">
   <div class="rm-foot"><div><span class="tag b">Lộ trình chặng</span><h2 id="rmT">${esc(P.name)}: ${b1(P.base.O)} → ${b1(last.t.O)} trước kỳ thi ${esc(P.exam)}</h2></div>
    ${mine.length>1?`<div class="who" role="group" aria-label="Chọn học sinh">${mine.map(k=>`<button type="button" data-who="${esc(k)}" aria-pressed="${k===st.who}">${esc(PLANS[k].name)}</button>`).join('')}</div>`:''}</div>
-  <div class="rm-sk">${[...SK,['O','Overall','#5A2348']].map(([k,n,c])=>`<div style="--c:${c}"><span>${n}</span><b>${b1(P.base[k])} → ${b1(last.t[k])}</b><br><small>tháng này cần ${b1(P.stages[cur].t[k])}</small></div>`).join('')}</div>
-  <p class="small" style="margin:-8px 0 0">Điểm hiện tại: ${esc(P.baseNote)}. Mỗi chặng khoảng 1 tháng, cộng 0.5 overall.</p>
+  <div class="rm-sk"${P.skills?' style="grid-template-columns:minmax(0,340px)"':''}>${(P.skills?SKP:[...SK,['O','Overall','#5A2348']]).map(([k,n,c])=>`<div style="--c:${c}"><span>${n}</span><b>${b1(P.base[k])} → ${b1(last.t[k])}</b><br><small>${P.skills?'chặng này cần':'tháng này cần'} ${b1(P.stages[cur].t[k])}</small></div>`).join('')}</div>
+  <p class="small" style="margin:-8px 0 0">Điểm hiện tại: ${esc(P.baseNote)}. ${esc(P.note||'Mỗi chặng khoảng 1 tháng, cộng 0.5 overall.')}</p>
   ${P.cond?`<p class="rm-cond">${esc(P.cond)}</p>`:''}
   <ol class="rm-tl" style="--n:${P.stages.length}">${P.stages.map((s,i)=>`<li tabindex="0" role="button" data-st="${i}" aria-current="${i===sel}" class="${pd(s.to)<now?'done':''}"><span class="m">Chặng ${i+1} · ${fmt(s.from)}–${fmt(s.to)}</span><span class="o">${b1(s.t.O)}</span><span class="n">${esc(s.name)}</span>${i===cur?`<div class="bar" title="Đã đi ${prog(s)}% chặng"><i style="width:${prog(s)}%"></i></div>`:''}</li>`).join('')}</ol>
   <div class="rm-d">
    <div><h3>Chặng ${sel+1}${sel===cur?' (đang ở đây)':''}: cần đạt</h3>
-    <div class="rm-tg">${SK.map(([k,n,c])=>`<span style="--c:${c}"><i></i>${n} ${b1(S.t[k])}</span>`).join('')}<span style="--c:#5A2348"><i></i>Overall ${b1(S.t.O)}</span></div>
+    <div class="rm-tg">${SKP.map(([k,n,c])=>`<span style="--c:${c}"><i></i>${n} ${b1(S.t[k])}</span>`).join('')}${P.skills?'':`<span style="--c:#5A2348"><i></i>Overall ${b1(S.t.O)}</span>`}</div>
     <h3>Trọng tâm</h3><ul>${S.focus.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
     <h3 style="margin-top:12px">Mỗi tuần (tăng dần)</h3>${S.phases.map(ph=>`<p class="rm-ph">${esc(ph.w)}</p><ul>${ph.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}</div>
    <div style="display:grid;gap:12px;align-content:start">
-    <div class="rm-cls"><b>Học trên lớp</b><span>${esc(S.cls)}</span>${(P.docs||[]).map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join('')}</div>
+    <div class="rm-cls"><b>${esc(P.clsLabel||'Học trên lớp')}</b><span>${esc(S.cls)}</span>${(P.docs||[]).map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join('')}</div>
     <div class="rm-ck"><b>Mốc kiểm tra ${fmt(S.check.d)}</b><span>${esc(S.check.what)}</span><span>Cần: ${esc(S.check.need)}</span></div>
-    <p class="rm-rule">Nếu mốc kiểm tra thiếu: chặng sau giữ nguyên mục tiêu cũ thêm 2 tuần, dồn thêm 2 buổi mỗi tuần vào kỹ năng thấp nhất, rồi kiểm tra lại.</p>
+    <p class="rm-rule">${esc(P.rule||'Nếu mốc kiểm tra thiếu: chặng sau giữ nguyên mục tiêu cũ thêm 2 tuần, dồn thêm 2 buổi mỗi tuần vào kỹ năng thấp nhất, rồi kiểm tra lại.')}</p>
    </div></div>
   <div class="rm-foot"><p class="small">Bài từng ngày nằm ở tab Lịch học.</p>${o.openRules?'<button class="btn sm" type="button" data-rules>Luật rừng: band descriptors và nhập điểm</button>':''}</div>
  </section>`;
