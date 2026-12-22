@@ -418,7 +418,7 @@ h1,h2,h3,p,li,b,span,a,label{overflow-wrap:anywhere}
       <section id="inputHub" hidden></section><div id="vocabView" hidden>
         <section id="vLib">
           <div class="vh-top"><h2>Từ vựng theo topic</h2><span>B1–B2</span></div>
-          <p class="small">Mỗi lượt 10 từ. Học đủ 40 mục để mở chủ đề tiếp theo.</p>
+          <p class="small">Mỗi lượt tối đa 10 từ. Có thể học hoặc ôn bất kỳ chủ đề nào.</p>
           <p class="err" id="vErr" role="alert"></p>
           <div class="lessons" id="vList"></div>
         </section>
@@ -434,8 +434,8 @@ h1,h2,h3,p,li,b,span,a,label{overflow-wrap:anywhere}
               <input class="vinput" id="vIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Gõ cụm tiếng Anh…" aria-label="Câu trả lời tiếng Anh">
               <div class="ctrls" style="margin-top:12px"><button class="btn pri" id="vCheck" type="button">Kiểm tra</button><button class="btn" id="vHintBtn" type="button">Gợi ý</button><button class="btn" id="vSkip" type="button">Không biết</button><span class="small"><span class="kbd">Enter</span> kiểm tra / câu tiếp</span></div>
             </div>
-            <div id="vQuest" class="mq mq-mini" hidden></div>
             <div id="vRes" class="result" aria-live="polite"></div>
+            <div id="vQuest" class="mq mq-mini" hidden></div>
           </div>
         </section>
       </div>
@@ -1526,38 +1526,38 @@ async function showVLib(){
 }
 function renderVLib(){
 
-  /* bản đồ màn chơi: màn sau mở khi xong màn trước (bỏ qua bài đang soạn), sao theo mức thuộc */
-  let prevDone=true,prevName='',n=0,next=null,stars=0;
+  /* Gợi ý màn chưa hoàn thành đầu tiên, không khóa các chủ đề đã có bài. */
+  let n=0,next=null,stars=0;
   const nodes=VIDX.order.map(id=>{
     const name=VIDX.names[id],ready=VIDX.ready.includes(id+'_'+vLevel);
     if(!ready)return{id,name,ready:false};
-    n++;const st=vStats(id,vLevel),locked=!prevDone,s=st.m>=st.n?3:st.done?2:st.l>=st.n/2?1:0;stars+=s;
-    const o={id,name,ready:true,n,st,locked,s,prevName,pct:Math.round(st.l/st.n*100)};
-    if(!locked&&!st.done&&!next)next=id;
-    prevDone=st.done;prevName=name;return o});
+    n++;const st=vStats(id,vLevel),s=st.m>=st.n?3:st.done?2:st.l>=st.n/2?1:0;stars+=s;
+    const o={id,name,ready:true,n,st,s,pct:Math.round(st.l/st.n*100)};
+    if(!st.done&&!next)next=id;
+    return o});
   const rdy=nodes.filter(x=>x.ready),soon=nodes.filter(x=>!x.ready);
-  $('vList').innerHTML=`<div class="vmap-h"><b>⭐ ${stars}/${rdy.length*3} sao</b><span class="small">1 sao: học nửa màn · 2 sao: học đủ 40 mục, mở màn sau · 3 sao: thuộc cả 40</span></div><ol class="vmap">${rdy.map((x,k)=>{
+  $('vList').innerHTML=`<div class="vmap-h"><b>⭐ ${stars}/${rdy.length*3} sao</b><span class="small">1 sao: học nửa màn · 2 sao: học đủ 40 mục · 3 sao: thuộc cả 40</span></div><ol class="vmap">${rdy.map((x,k)=>{
     if(!x.ready)return`<li class="vnode soon"><span class="vdot" aria-hidden="true">✎</span><div class="vcap"><b>${esc(x.name)}</b><span class="small">Đang soạn, mở ngay khi xong</span></div></li>`;
-    if(x.locked)return`<li class="vnode locked"><span class="vdot" aria-hidden="true">🔒</span><div class="vcap"><span class="small">Màn ${x.n}</span><b>${esc(x.name)}</b><span class="small">Xong màn “${esc(x.prevName)}” để mở</span></div></li>`;
     const st=x.st;
     return`<li class="vnode${x.id===next?' cur':''}${st.done?' done':''}"><button type="button" class="vdot" data-vt="${x.id}" aria-label="Vào màn ${x.n}: ${esc(x.name)}" style="--p:${x.pct}">${st.done?'✓':x.n}</button>
       <div class="vcap"><span class="small">Màn ${x.n} · ${LV[vLevel]}</span><b>${esc(x.name)}</b><span class="vstars" aria-label="${x.s} sao">${'★'.repeat(x.s)}<i>${'★'.repeat(3-x.s)}</i></span>
       <span class="small">Đã học ${st.l}/40 · thuộc ${st.m}/40</span>
-      <div class="acts"><button type="button" class="btn pri" data-vt="${x.id}">${st.done?'Ôn tiếp':st.started?'Chơi tiếp':'Bắt đầu'}</button>${st.started?`<button type="button" class="btn" data-vreset="${x.id}">Chơi lại</button>`:''}</div></div></li>`}).join('')}</ol>`;
+      <div class="acts"><button type="button" class="btn pri" data-vt="${x.id}">${st.done?'Ôn tiếp':st.started?'Chơi tiếp':'Bắt đầu'}</button>${st.started?`<button type="button" class="btn" data-vreset="${x.id}">Đặt lại tiến độ</button>`:''}</div></div></li>`}).join('')}</ol>`;
 }
 
 $('vList').addEventListener('click',e=>{
   const s=e.target.closest('[data-vt]');if(s){startTopic(s.dataset.vt);return}
   const r=e.target.closest('[data-vreset]');if(!r)return;
+  if(!confirm("Đặt lại toàn bộ tiến độ của chủ đề này? Nếu chỉ muốn ôn tiếp, hãy bấm Hủy."))return;
   const k=vKey(r.dataset.vreset,vLevel),old=vprog[k];delete vprog[k];save();renderVLib();
   toast('Đã đặt lại tiến độ topic này',()=>{vprog[k]=old;save();renderVLib()});
 });
 $('vBack').onclick=showVLib;
 function vProg(){const k=vKey(vCur.tid,vCur.lv);return vprog[k]||(vprog[k]={})}
 function vUpdateBar(){
-  const p=vProg(),n=vCur.items.length;let m=0;for(const k in p)if(p[k]>=2)m++;
-  $('vBar').style.width=Math.round(m/n*100)+'%';$('vMastered').textContent=`Đã thuộc ${m}/${n}`;
-  $('vCount').textContent=vRound?`Lượt này: ${Math.min(vDone+1,vRound)}/${vRound}`:'';
+  const p=vProg(),n=vCur.items.length;let m=0,l=0;for(const k in p){if(p[k]>=1)l++;if(p[k]>=2)m++}
+  $('vBar').style.width=Math.round(l/n*100)+'%';$('vMastered').textContent=`Đã học ${l}/${n} · thuộc ${m}/${n}`;
+  $('vCount').textContent=vRound?`Lượt này: ${vDone}/${vRound} đã làm`:'';
   return m;
 }
 async function startTopic(tid){
@@ -1569,7 +1569,7 @@ async function startTopic(tid){
   newRound();
 }
 function vExtra(it){
-  const ex=it[3],syn=it[4];if(!ex)return'';
+  const ex=it[3],syn=it[4];if(!Array.isArray(ex))return'';
   return`<div class="vex"><p class="small">3 ví dụ trong 3 hoàn cảnh:</p>${ex.map(e=>{const k=e.indexOf(' — ');const c=k>0?e.slice(0,k):'',t=k>0?e.slice(k+3):e;return`<p>${c?`<span class="tag s">${esc(c)}</span>`:''}${esc(t)}</p>`}).join('')}${syn?`<p class="vsyn"><b>Dễ nhầm với: ${esc(syn[0])}</b><br>${esc(syn[1])}</p>`:''}</div>`;
 }
 /* hình minh hoạ miễn phí từ Wikimedia Commons (giấy phép tự do), chỉ cho từ đơn; lưu kết quả trong máy */
@@ -1595,14 +1595,12 @@ async function vpic(box,w){
 function vpicSlot(it){if(it[1]!=='w')return'';return`<div class="vimg" data-vimg="${esc(norm(it[0]))}"><span class="small">Đang tìm hình minh hoạ…</span></div>`}
 function vpicFill(){const b=$('vRes').querySelector('[data-vimg]');if(b)vpic(b,b.dataset.vimg)}
 let roundItems=[];
-function newRound(){
+function newRound(review=null){
   $('vQuest').hidden=true;
-  const p=vProg(),idx=vCur.items.map((x,i)=>i).filter(i=>!(p[i]>=2));
-  $('vAsk').hidden=false;
-  if(!idx.length){vRound=0;vUpdateBar();$('vAsk').hidden=true;
-    $('vRes').innerHTML=`<p class="pct">Bạn đã thuộc cả ${vCur.items.length} mục!</p><p class="small">Muốn ôn lại thì bấm "Học lại từ đầu" ở danh sách topic.</p><div class="ctrls"><button class="btn pri" type="button" data-vback>Về danh sách topic</button></div>`;return}
-  const notYet=shuffle(idx.filter(i=>p[i]!=null&&p[i]<1)),fresh=idx.filter(i=>p[i]==null),learned=shuffle(idx.filter(i=>p[i]>=1));
-  vQueue=shuffle([...notYet,...fresh,...learned].slice(0,10));roundItems=vQueue.map(i=>vCur.items[i]);vRound=vQueue.length;vDone=0;vFirst=0;vWrong=new Set();
+  const p=vProg(),all=vCur.items.map((x,i)=>i);
+  const fresh=all.filter(i=>p[i]==null),notYet=shuffle(all.filter(i=>p[i]!=null&&p[i]<1)),learned=shuffle(all.filter(i=>p[i]>=1&&p[i]<2)),mastered=shuffle(all.filter(i=>p[i]>=2));
+  const pool=Array.isArray(review)&&review.length?review:[...fresh,...notYet,...learned,...mastered];
+  vQueue=shuffle([...new Set(pool)].slice(0,10));roundItems=vQueue.map(i=>vCur.items[i]);vRound=vQueue.length;vDone=0;vFirst=0;vWrong=new Set();
   nextQ();
 }
 function hintOf(a){return a.split(/(\([^)]*\))/).map(part=>part.startsWith('(')?part:part.replace(/[A-Za-z]+/g,w=>w[0]+'_'.repeat(w.length-1))).join('')}
@@ -1613,49 +1611,51 @@ function nextQ(){
   $('vAsk').hidden=false;$('vType').textContent=TYPE[ty];
   $('vWords').textContent=norm(en).split(' ').length+' từ';
   $('vPrompt').textContent=vi;$('vHint').hidden=true;$('vRes').innerHTML='';
-  const inp=$('vIn');inp.value='';inp.className='vinput';inp.placeholder='Gõ cụm tiếng Anh…';inp.disabled=false;
+  const inp=$('vIn');inp.value='';inp.className='vinput';inp.placeholder='Gõ cụm tiếng Anh…';inp.disabled=false;inp.readOnly=false;
   $('vCheck').textContent='Kiểm tra';$('vHintBtn').hidden=false;$('vSkip').hidden=false;
   vUpdateBar();inp.focus({preventScroll:true});
 }
 function norm(s){return s.toLowerCase().replace(/\([^)]*\)/g,' ').replace(/[’‘`´]/g,"'").replace(/\b(sth|sb|smb|something|someone|somebody)\b/g,' ').replace(/-/g,' ').replace(/[^a-z0-9' ]/g,' ').replace(/\s+/g,' ').trim()}
 function lev(a,b){const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i]);for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
-function match(typed,en){const t=norm(typed),a=norm(en);if(!t)return null;if(t===a)return'ok';return lev(t,a)<=Math.max(1,Math.floor(a.length/12))?'near':'bad'}
+function match(typed,en){const t=norm(typed),answers=[norm(en),norm(en.replace(/[()]/g,' '))].filter(Boolean);if(!t)return null;if(answers.includes(t))return'ok';return answers.some(a=>lev(t,a)<=Math.max(1,Math.floor(a.length/12)))?'near':'bad'}
+function vReward(xp,label){
+  try{window.MossyGame?.award(xp,label)}catch(e){console.warn('Vocabulary reward unavailable',e)}
+}
 function vCheck(skip){
-  const en=vCur.items[vItem][0],inp=$('vIn'),p=vProg();
+  if(!vCur||vItem<0||vState==='finished')return;
   if(vState==='done'){nextQ();return}
-  if(vState==='retype'){
-    const r=match(inp.value,en);
-    if(r==='ok'||r==='near'){vState='done';inp.className='vinput ok';$('vCheck').textContent='Câu tiếp';inp.placeholder='Đúng rồi. Bấm Enter để sang câu tiếp';inp.value='';}
-    else{inp.className='vinput bad';inp.select()}
-    return;
-  }
+  const it=vCur.items[vItem],en=it[0],inp=$('vIn'),p=vProg();
   const r=skip?'bad':match(inp.value,en);
   if(r===null){inp.focus();return}
-  const typed=inp.value.trim();
-  if(r==='ok'||r==='near'){
-    if(vWrong.has(vItem))p[vItem]=Math.max(p[vItem]||0,1);else{p[vItem]=(p[vItem]||0)+1;vFirst++}
-    window.MossyGame&&MossyGame.award(vWrong.has(vItem)?1:2);
-    vDone++;vState='done';inp.className='vinput ok';
-    $('vRes').innerHTML=`<p class="vres-ok">${r==='ok'?'Chính xác!':'Gần đúng, chú ý chính tả:'}</p><p style="font-size:20px">${esc(en)}</p>${vpicSlot(vCur.items[vItem])}${p[vItem]>=2?'<p class="small">Mục này đã được tính là thuộc.</p>':''}${vExtra(vCur.items[vItem])}`;vpicFill();
-    $('vCheck').textContent='Câu tiếp';$('vHintBtn').hidden=true;$('vSkip').hidden=true;
-  }else{
-    p[vItem]=0;vWrong.add(vItem);vQueue.splice(Math.min(3,vQueue.length),0,vItem);
-    vState='retype';inp.className='vinput bad';inp.value='';inp.placeholder='Gõ lại đáp án đúng để ghi nhớ…';
-    $('vRes').innerHTML=`<p class="vres-bad">${skip?'Đáp án là:':'Chưa đúng. Đáp án là:'}</p><p style="font-size:20px">${esc(en)}</p>${vpicSlot(vCur.items[vItem])}${typed&&!skip?`<p class="small">Bạn gõ: ${esc(typed)}</p>`:''}<p class="small">Gõ lại đáp án vào ô trên rồi bấm Enter. Mục này sẽ được hỏi lại sau vài câu.</p>${vExtra(vCur.items[vItem])}`;vpicFill();
-    $('vCheck').textContent='Xác nhận';$('vHintBtn').hidden=true;$('vSkip').hidden=true;inp.focus();
-  }
-  logStudy('v');save();vUpdateBar();
+  const typed=inp.value.trim(),correct=r==='ok'||r==='near';
+  if(correct){p[vItem]=Math.min(2,(Number(p[vItem])||0)+1);vFirst++}
+  else{if(p[vItem]==null)p[vItem]=0;vWrong.add(vItem)}
+  vDone++;vState='done';inp.readOnly=true;inp.className='vinput '+(correct?'ok':'bad');
+  $('vCheck').textContent=vQueue.length?'Câu tiếp →':'Xem kết quả →';$('vHintBtn').hidden=true;$('vSkip').hidden=true;
+  $('vRes').innerHTML=`<p class="${correct?'vres-ok':'vres-bad'}">${correct?(r==='ok'?'Chính xác!':'Gần đúng, chú ý chính tả:'):(skip?'Đáp án là:':'Chưa đúng. Đáp án là:')}</p><p style="font-size:20px">${esc(en)}</p>${!correct&&typed&&!skip?`<p class="small">Bạn gõ: ${esc(typed)}</p>`:''}${correct&&p[vItem]>=2?'<p class="small">Mục này đã được tính là thuộc.</p>':''}${!correct?'<p class="small">Từ này được lưu để ôn lại. Em có thể sang câu tiếp ngay.</p>':''}<div class="ctrls"><button type="button" class="btn pri" data-vadvance>${vQueue.length?'Câu tiếp →':'Xem kết quả →'}</button></div>${vpicSlot(it)}${vExtra(it)}`;
+  vUpdateBar();
+  try{logStudy('v')}catch(e){console.warn('Vocabulary activity unavailable',e)}
+  save();
+  if(correct)vReward(2);
+  vpicFill();
 }
 function roundDone(){
-  window.MossyQuests?.puzzle($('vQuest'),roundItems);
-  const m=vUpdateBar();$('vAsk').hidden=true;$('vCount').textContent='Xong lượt';
-  const st=vStats(vCur.tid,vCur.lv);
-  window.MossyGame&&MossyGame.award(10,'xong lượt từ vựng');
-  if(st.done&&!vCur.wasDone){vCur.wasDone=true;window.MossyGame&&setTimeout(()=>MossyGame.award(50,'xong màn'),900);const i=VIDX.order.indexOf(vCur.tid),nx=VIDX.order[i+1];
-    $('vRes').innerHTML=`<p class="pct">Hoàn thành bài “${esc(vCur.name)}”!</p><p>Bạn đã học đủ 40/40 mục${nx?` và mở khóa bài tiếp theo: <b>${esc(VIDX.names[nx])}</b>`:''}.</p><div class="ctrls"><button class="btn pri" type="button" data-vback>Về lộ trình</button><button class="btn" type="button" data-vnext>Ôn thêm bài này</button></div>`;return}
-  $('vRes').innerHTML=`<p class="pct">Xong lượt học!</p><p>Đúng ngay lần đầu ${vFirst}/${vRound} mục · Đã thuộc ${m}/${vCur.items.length}</p><div class="ctrls"><button class="btn pri" type="button" data-vnext>Học lượt tiếp</button><button class="btn" type="button" data-vback>Về danh sách topic</button></div>`;
+  vState='finished';const m=vUpdateBar();$('vAsk').hidden=true;$('vCount').textContent=`Xong lượt: ${vDone}/${vRound}`;
+  const st=vStats(vCur.tid,vCur.lv),newDone=st.done&&!vCur.wasDone;
+  if(newDone)vCur.wasDone=true;
+  const i=VIDX.order.indexOf(vCur.tid),nx=VIDX.order.slice(i+1).find(id=>VIDX.ready.includes(id+'_'+vCur.lv));
+  $('vRes').innerHTML=`<p class="pct">${newDone?`Hoàn thành bài “${esc(vCur.name)}”!`:'Xong lượt học!'}</p><p>Đã làm ${vDone}/${vRound} · Đúng ${vFirst}/${vRound} · Đã học ${st.l}/${vCur.items.length} · Đã thuộc ${m}/${vCur.items.length}</p><div class="ctrls"><button class="btn pri" type="button" data-vnext>${st.done?'Ôn thêm bài này':'Học lượt tiếp'}</button>${vWrong.size?'<button class="btn" type="button" data-vretry>Ôn câu sai</button>':''}${nx?`<button class="btn" type="button" data-vtopic="${esc(nx)}">Sang chủ đề tiếp →</button>`:''}<button class="btn" type="button" data-vback>Về danh sách topic</button></div>`;
+  if(vFirst>0)vReward(10,'xong lượt từ vựng');
+  if(newDone)setTimeout(()=>vReward(50,'xong màn'),900);
+  try{window.MossyQuests?.puzzle($('vQuest'),roundItems)}catch(e){$('vQuest').hidden=true;console.warn('Vocabulary puzzle unavailable',e)}
 }
-$('vRes').addEventListener('click',e=>{if(e.target.closest('[data-vnext]'))newRound();if(e.target.closest('[data-vback]'))showVLib()});
+$('vRes').addEventListener('click',e=>{
+  if(e.target.closest('[data-vadvance]')){if(vState==='done')nextQ();return}
+  if(e.target.closest('[data-vnext]')){newRound();return}
+  if(e.target.closest('[data-vretry]')){newRound([...vWrong]);return}
+  if(e.target.closest('[data-vback]')){showVLib();return}
+  const topic=e.target.closest('[data-vtopic]');if(topic)startTopic(topic.dataset.vtopic);
+});
 $('vCheck').onclick=()=>vCheck(false);
 $('vSkip').onclick=()=>vCheck(true);
 $('vHintBtn').onclick=()=>{$('vHint').textContent=hintOf(vCur.items[vItem][0]);$('vHint').hidden=false;$('vIn').focus()};
