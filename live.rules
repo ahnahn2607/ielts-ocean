@@ -1,0 +1,40 @@
+// Insert inside match /databases/{database}/documents. Check overlapping grants first.
+function mlMail() { return request.auth.token.email.lower(); }
+function mlVerified() { return request.auth != null && request.auth.token.email_verified == true; }
+function mlTeacher() { return mlVerified() && mlMail() == 'lethucanh2607@gmail.com'; }
+function mlRoom(code) { return get(/databases/$(database)/documents/rooms/$(code)).data; }
+function mlMember(r) { return mlVerified() && r.status == 'open' && mlMail() in r.memberEmails; }
+function mlActive(code,a) {
+  let r = mlRoom(code);
+  return mlMember(r) && r.openActivity == a;
+}
+match /teacherLessons/{id} { allow read,write: if mlTeacher(); }
+match /rooms/{code} {
+  allow get: if mlTeacher() || mlMember(resource.data);
+  allow create,update: if mlTeacher();
+  match /content/{a} { allow get: if mlTeacher() || mlActive(code,a); allow write: if mlTeacher(); }
+  match /reveals/{a} { allow get: if mlTeacher() || mlActive(code,a); allow write: if mlTeacher(); }
+  match /cards/{email}/items/{a} {
+    allow get: if mlTeacher() || (mlActive(code,a) && mlMail() == email);
+    allow write: if mlTeacher();
+  }
+  match /answers/{email}/items/{a} {
+    function valid() {
+      let d = request.resource.data;
+      let r = mlRoom(code);
+      return mlActive(code,a) && mlMail() == email && !r.locked
+        && d.keys().hasOnly(['fields','phase','submitted','at'])
+        && d.fields is map && d.fields.size() <= 100 && d.phase == r.phase
+        && d.submitted is bool && d.at == request.time;
+    }
+    allow get: if mlTeacher() || (mlActive(code,a) && mlMail() == email);
+    allow create: if mlTeacher() || valid();
+    allow update: if mlTeacher() || (valid() && (resource.data.phase < request.resource.data.phase || !resource.data.submitted));
+  }
+  match /teacher/{id} { allow read,write: if mlTeacher(); }
+  match /presence/{email} {
+    allow get: if mlTeacher() || (mlMember(mlRoom(code)) && mlMail() == email);
+    allow create,update: if (mlTeacher() || (mlMember(mlRoom(code)) && mlMail() == email))
+      && request.resource.data.keys().hasOnly(['at']) && request.resource.data.at == request.time;
+  }
+}

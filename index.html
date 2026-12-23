@@ -481,8 +481,10 @@ h1,h2,h3,p,li,b,span,a,label{overflow-wrap:anywhere}
 <script src="garden.js?v=11" defer></script>
 <script src="tasklog.js?v=6" defer></script>
 <script src="game.js?v=2" defer></script>
-<script src="classroom.js?v=1" defer></script>
-<script src="home.js?v=28" defer></script>
+<link rel="stylesheet" href="live.css">
+<script src="live.js" defer></script>
+<script src="classroom.js?v=2" defer></script>
+<script src="home.js?v=29" defer></script>
 <script src="wtest.js?v=7" defer></script>
 <script src="rvocab.js?v=4" defer></script>
 <script src="speak.js?v=5" defer></script>
@@ -784,7 +786,7 @@ async function initFirebase(){
     const [A,U,F]=await Promise.all([import(FB+'firebase-app.js'),import(FB+'firebase-auth.js'),import(FB+'firebase-firestore.js')]);
     const app=A.initializeApp(FIREBASE_CONFIG);
     const auth=U.getAuth(app);auth.languageCode='vi';
-    return{auth,db:F.getFirestore(app),onSnapshot:F.onSnapshot,runTransaction:F.runTransaction,...U,doc:F.doc,getDoc:F.getDoc,setDoc:F.setDoc,serverTimestamp:F.serverTimestamp,collection:F.collection,addDoc:F.addDoc,getDocs:F.getDocs,query:F.query,where:F.where,updateDoc:F.updateDoc,deleteDoc:F.deleteDoc};
+    return{auth,db:F.getFirestore(app),writeBatch:F.writeBatch,onSnapshot:F.onSnapshot,runTransaction:F.runTransaction,...U,doc:F.doc,getDoc:F.getDoc,setDoc:F.setDoc,serverTimestamp:F.serverTimestamp,collection:F.collection,addDoc:F.addDoc,getDocs:F.getDocs,query:F.query,where:F.where,updateDoc:F.updateDoc,deleteDoc:F.deleteDoc};
   }catch(e){console.error(e);return null}
 }
 const ERR={
@@ -937,6 +939,7 @@ function setView(v){
 }
 $('subtabs').addEventListener('click',e=>{const b=e.target.closest('.sub');if(!b)return;if(b.dataset.v==='basics'){location.href='listening-basics.html';return}setView(b.dataset.v)});
 function routeFromHash(){
+  if(location.hash==='#live'&&user&&fb){window.MossyLive.start(fb,user,null,true);return}
   const h=location.hash.slice(1);
   if(h==='dictation'){setView('dictation');return}
   if(h==='writing-test'){setView('wtest');return}
@@ -947,7 +950,7 @@ function routeFromHash(){
   if(h==='nguon-listening'){filter='Listening';setView('sources');return}
   const n=NAV.find(x=>x[2]===h);filter=n?n[0]:'Tất cả';if(filter==='Từ vựng'){setView('vocab');return}if(filter==='Listening'){setView('dictation');return}setView('sources');
 }
-window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(!['dictation','nguon-listening','writing-test','cham-speaking','hoc-tu-vung','tu-vung','nguon-tu-vung','reading-input','speaking-input',...NAV.map(x=>x[2])].includes(h))return;
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h!=='live')window.MossyLive?.close();if(!['live','dictation','nguon-listening','writing-test','cham-speaking','hoc-tu-vung','tu-vung','nguon-tu-vung','reading-input','speaking-input',...NAV.map(x=>x[2])].includes(h))return;
   routeFromHash();const b=document.querySelector('.bar');b&&b.scrollIntoView({behavior:'smooth',block:'start'})});
 
 /* ---------- Dictation ---------- */
@@ -1669,7 +1672,7 @@ sea();
 fb=await initFirebase();
 if(fb){
   fb.onAuthStateChanged(fb.auth,u=>{
-    if(u)enterCloud(u);
+    window.MossyLive?.close();if(u)enterCloud(u);
     else if(lsGet(MODE_KEY)==='local')enterLocal();
     else{mode=null;user=null;items=[];showAuth()}
   });

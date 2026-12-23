@@ -1,0 +1,17 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mossy Live - Phòng thử</title>
+<link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="live.css">
+<body style="padding:2rem"><h1>Mossy Live - Thử trên máy</h1>
+<p>Chỉ dùng dữ liệu giả. Mở từng vai ở một tab riêng.</p>
+<a href="?t" target="_blank">Giáo viên</a> / <a href="?a" target="_blank">A</a> / <a href="?b" target="_blank">B</a> / <a href="?c" target="_blank">C</a>
+<script src="live.js"></script>
+<script type="module">
+if(['localhost','127.0.0.1'].includes(location.hostname)&&/^\?[tabc]$/.test(location.search)){
+const base='https://www.gstatic.com/firebasejs/10.12.2/'
+const {initializeApp}=await import(base+'firebase-app.js'),F=await import(base+'firebase-firestore.js')
+const id=location.search.slice(1),email=id==='t'?'lethucanh2607@gmail.com':id+'@example.com'
+const db=F.getFirestore(initializeApp({projectId:'demo-mossy'}))
+F.connectFirestoreEmulator(db,'127.0.0.1',8098,{mockUserToken:{sub:id,email,email_verified:id!=='u'}})
+window.IOWTest={TEACHERS:['lethucanh2607@gmail.com']}
+MossyLive.start({...F,db},{email,emailVerified:true},id==='t'?{id:'fake',name:'Demo',members:['a','b','c'].map(x=>({email:x+'@example.com'}))}:null,location.hash==='#live')
+}</script></body></html>

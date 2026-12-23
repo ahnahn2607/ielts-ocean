@@ -1,0 +1,5 @@
+*.private.json
+*.private*.json
+*.docx
+*.mp3
+*.wav
