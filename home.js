@@ -190,7 +190,7 @@ function render(target,api){
       <button class="tab" role="tab" data-hm="prefs" aria-selected="${tab==='prefs'}">Sở thích học</button>
       <button class="tab" role="tab" data-hm="test" aria-selected="${tab==='test'}">Test đầu vào</button>
       ${hasAsg()?`<button class="tab" role="tab" data-hm="lich" aria-selected="${tab==='lich'}">Lịch học</button>`:''}
-      ${isT()?`<button class="tab" role="tab" data-hm="giao" aria-selected="${tab==='giao'}">Giao bài</button>`:''}
+      ${isT()?`<button class="tab" role="tab" data-hm="giao" aria-selected="${tab==='giao'}">Giao bài</button><button class="tab" role="tab" data-hm="classroom" aria-selected="${tab==='classroom'}">Lớp học</button>`:''}
     </div>
     <div id="hmBody"></div>
   </section>`;
@@ -198,10 +198,10 @@ function render(target,api){
   el.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-hm]');if(!b)return;tab=b.dataset.hm;render(el,io)};
   {const ss=document.getElementById('sideStreak');if(ss){const k=streak();ss.querySelector('strong').textContent=k.cur+' ngày';ss.querySelector('p').textContent=k.cur?(k.today?'Hôm nay bạn đã học rồi. Mai quay lại nhé.':'Học một chút hôm nay để giữ chuỗi.'):'Bắt đầu chuỗi bằng một bài nhỏ hôm nay.'}}
   document.querySelectorAll('.sign-no').forEach(x=>{x.textContent=ov!=null?ov.toFixed(1):'★';x.title=ov!=null?'Band mục tiêu của bạn':'Đặt band mục tiêu ở tab Mục tiêu'});
-  if(tab==='giao'&&!isT())tab='today';
+  if((tab==='giao'||tab==='classroom')&&!isT())tab='today';
   if(tab==='lich'&&!hasAsg())tab='today';
   if(tab!=='lich'&&tab!=='giao'&&window.MossyCal)window.MossyCal.close();
-  ({today:renderToday,goals:renderGoals,prefs:renderPrefs,test:renderTest,giao:renderGiao,lich:renderLich})[tab]();
+  ({today:renderToday,goals:renderGoals,prefs:renderPrefs,test:renderTest,giao:renderGiao,lich:renderLich,classroom:renderClassroom})[tab]();
   clearInterval(timer);
   timer=setInterval(()=>{const t=document.getElementById('hmT');if(!t){clearInterval(timer);return}const n=new Date();t.textContent=n.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
     const d=document.getElementById('hmD');if(d&&d.textContent!==todayStr(n))render(el,io);else{const gg=document.getElementById('hmG');if(gg)gg.textContent=greet(n.getHours())}},20000);
@@ -516,6 +516,12 @@ function renderGiao(){
     if(op.type==='del')GB.items=GB.items.filter(i=>i.id!==op.id);
     else{const i=GB.items.findIndex(x=>x.id===op.item.id);if(i>=0)GB.items[i]=Object.assign({},GB.items[i],op.item);else GB.items.push(op.item)}
     GB.msg=op.type==='del'?'Đã xoá trên lịch. Bấm Lưu lịch để gửi cho học sinh.':'Đã sửa trên lịch. Bấm Lưu lịch để gửi cho học sinh.';renderGiao()}});
+}
+function renderClassroom(){
+  if(!isT())return;
+  const b=el.querySelector('#hmBody');if(!b)return;
+  if(!window.MossyClassroom){b.textContent='Không tải được lớp học. Hãy tải lại trang.';return}
+  window.MossyClassroom.mount(b,{get:()=>P().classroom||{classes:[]},set:s=>{const p=P();p.classroom=s;put(p)},mail,fb:F});
 }
 window.IOHome={render};
 })();
