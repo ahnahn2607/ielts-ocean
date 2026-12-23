@@ -293,8 +293,9 @@ function renderTest(){
 
 /* ---------- Giao bài theo từng học sinh (Firestore: assignments/{email}) ---------- */
 const DAYS=['T2','T3','T4','T5','T6','T7','CN'];
-const FEAT=[['','Không gắn link'],['#dictation','Dictation'],['#nguon-listening','Nguồn Listening'],['listening-basics.html','Listening cơ bản'],['#reading','Reading'],['#writing','Writing'],['#writing-test','Làm bài Writing'],['#speaking','Speaking'],['#cham-speaking','Chấm Speaking'],['#hoc-tu-vung','Học từ vựng'],['#tu-vung','Sổ từ vựng'],['#nguon-tu-vung','Nguồn từ vựng'],['#cong-cu','Công cụ'],['#lrT','Luật rừng (Tổng quan)']];
+const FEAT=[['','Không gắn link'],['https://realieltsexams.com/san-pham/listening/','Làm đề Real IELTS Exams'],['https://realieltsexams.com/tai-khoan/lich-su/','Lịch sử Real IELTS Exams'],['#dictation','Dictation'],['#nguon-listening','Nguồn Listening'],['listening-basics.html','Listening cơ bản'],['#reading','Reading'],['#writing','Writing'],['#writing-test','Làm bài Writing'],['#speaking','Speaking'],['#cham-speaking','Chấm Speaking'],['#hoc-tu-vung','Học từ vựng'],['#tu-vung','Sổ từ vựng'],['#nguon-tu-vung','Nguồn từ vựng'],['#cong-cu','Công cụ'],['#lrT','Luật rừng (Tổng quan)']];
 const FL=Object.fromEntries(FEAT);
+const realTestLink=x=>/^(Vol\s+\d+\s+T\d+:|MOCK\s+\d).*$/i.test(x.task||'')&&(x.link==='#nguon-listening'||(!x.link&&/realieltsexams/i.test(x.note||'')))?'https://realieltsexams.com/san-pham/listening/':x.link||'';
 const XLINK=/^(rvocab\.html(#[a-z0-9-]+(\/(ghep|chon))?)?|matxich\.html#mo-\d{2}\.\d{2}|matxich\.html#(thi|de)-\d{2}\.\d{2}-(1|2|full)|https:\/\/youpass\.vn\/(practice|thi-thu)\/(reading|listening)\/\d{1,7}|https:\/\/tuhoc\.dolenglish\.vn\/luyen-thi-ielts\/[a-z0-9-]{10,160}|https:\/\/luyennoi\.com\/question-answer\/part[123]|https:\/\/youpass\.vn\/luyen-thi\/ielts\/(reading|listening)|https:\/\/theieltsdictionary\.com\/practice\/grammar\/grm-[a-z-]{3,40})$/;
 const okLink=a=>a===''||Object.prototype.hasOwnProperty.call(FL,a)||XLINK.test(a);
 const featName=a=>FL[a]||(/^rvocab/.test(a)?'Luyện từ của đề':/theieltsdictionary/.test(a)?'Làm bài ngữ pháp':/#mo-/.test(a)?'Viết câu mở bài':/luyennoi/.test(a)?'Mở Luyện Nói':/dolenglish/.test(a)?'Làm đề full trên DOL':/youpass\.vn\/luyen-thi/.test(a)?'Tìm bài trên YouPass':/youpass/.test(a)?'Làm trên YouPass':/#thi-/.test(a)?'Thi thử Writing':/matxich/.test(a)?'Writing Mắt Xích':'Mở bài');
@@ -324,7 +325,7 @@ function loadAsg(){
 }
 function sortIt(a){return a.slice().sort((x,y)=>x.day-y.day||String(x.time||'').localeCompare(String(y.time||'')))}
 function itemLi(x,d,showDay){
-  const k=akey(d,x.id),on=!!(ASG.doc.done||{})[k],a=okLink(x.link||'')?x.link:'';
+  const k=akey(d,x.id),on=!!(ASG.doc.done||{})[k],a=okLink(realTestLink(x))?realTestLink(x):'';
   const v=(ASG.doc.done||{})[k],L=window.MossyLog,need=L&&L.kind(x),sm=L&&on?L.summary(v,true):'';
   return `<li class="${on?'dn':''}"><input type="checkbox" class="ck" data-ak="${esc(k)}" ${on?'checked':''} aria-label="Đánh dấu đã xong: ${esc(x.task)}">
     <div><b>${esc(x.task)}</b>${need&&!on?'<span class="needsc">nhập điểm khi xong</span>':''}<p>${[showDay?DAYS[x.day]:'',x.time&&!(x.note||'').includes(x.time.replace(/^0/,''))?esc(x.time):'',x.note?esc(x.note):''].filter(Boolean).join(' · ')}</p>
@@ -346,14 +347,14 @@ function asgHTML(){
   const mon=new Date(t);mon.setDate(t.getDate()-w);
   const done=L.filter(x=>(D.done||{})[akey(t,x.id)]).length;
   const pct=L.length?Math.round(done/L.length*100):0;
-  const next=L.find(x=>!(D.done||{})[akey(t,x.id)]),link=next&&okLink(next.link||'')?next.link:'';
+  const next=L.find(x=>!(D.done||{})[akey(t,x.id)]),link=next&&okLink(realTestLink(next))?realTestLink(next):'';
   const action=next?'<div class="hm-next"><div><span class="hm-next-label">Bài tiếp theo</span><strong>'+esc(next.task)+'</strong></div>'+(link?'<a class="btn pri" href="'+esc(link)+'"'+(link==='#lrT'?' data-jump':'')+extA(link)+'>Làm ngay →</a>':'')+'</div>':'';
   return `<div class="asg"><h3>Bài cần làm hôm nay${L.length?` · ${done}/${L.length} xong`:''}</h3>
     ${L.length?`<div class="asg-pg" role="progressbar" aria-valuemin="0" aria-valuemax="${L.length}" aria-valuenow="${done}" aria-label="Tiến độ hôm nay"><i style="width:${pct}%"></i></div><p class="small" style="margin:0">${done===L.length?'Xong hết bài hôm nay.':`Còn ${L.length-done} bài. Tick ô bên trái khi làm xong.`}</p>`:''}
     ${action}
     ${L.length?`<ul class="todo">${L.map(x=>itemLi(x,t,false)).join('')}</ul>`:'<p class="small" style="margin:0">Hôm nay cô không giao bài. Bạn có thể nghỉ hoặc luyện nghe theo sở thích.</p><a class="btn" href="#dictation">Luyện dictation →</a>'}
     ${oldHTML(t)}
-    <div class="gb-row"><button class="btn" type="button" data-golich style="height:36px">Mở lịch học (${D.items.length} bài mỗi tuần)</button><span class="small">Xem theo ngày, tuần, tháng, tick bài các ngày trước và thêm vào Google Calendar.</span></div></div>`;
+    <div class="gb-row"><button class="btn" type="button" data-golich style="height:36px">Mở lịch học (${D.items.filter(x=>!x.wk||x.wk===wkOf(t)).length} bài tuần này)</button><span class="small">Xem theo ngày, tuần, tháng, tick bài các ngày trước và thêm vào Google Calendar.</span></div></div>`;
 }
 /* Bài cũ còn nợ: 7 ngày gần nhất, chưa tick */
 let OLD_OPEN=false;
@@ -418,7 +419,7 @@ function renderLich(){
   const b=el.querySelector('#hmBody');if(!b)return;const D=ASG.doc;
   if(!hasAsg()){b.innerHTML='<p class="small" style="margin:0">Cô chưa giao bài nào cho bạn.</p>';return}
   b.innerHTML=`<p class="small" style="margin:0">Bài cô giao lặp lại hằng tuần. Bấm vào một bài để xem chi tiết, mở đúng phần cần học và tick khi làm xong; bài của những ngày đã qua vẫn tick bù được.</p><div id="mcS"></div>`;
-  calMount(b.querySelector('#mcS'),{id:'stu',mode:'student',items:D.items,done:D.done||{},onTick:(k,on)=>tickAsg(k,on)});
+  calMount(b.querySelector('#mcS'),{id:'stu',mode:'student',items:D.items.map(x=>({...x,link:realTestLink(x)})),done:D.done||{},onTick:(k,on)=>tickAsg(k,on),onEdit:k=>noteAsg(k)});
 }
 const GB={email:'',name:'',items:[],done:{},list:null,msg:''};
 const uid=()=>Math.random().toString(36).slice(2,8);

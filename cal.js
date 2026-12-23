@@ -36,7 +36,7 @@ const durTxt=m=>m<60?m+' phút':(m%60?Math.floor(m/60)+' giờ '+m%60+' phút':m
 function catOf(x){
   const l=x.link||'';const c=CATS.find(c=>c.m.includes(l));if(c)return c;
   if(/youpass\.vn\/(practice|thi-thu)\/reading|dolenglish.*-reading/.test(l))return CATS[1];
-  if(/dolenglish.*-listening/.test(l))return CATS[0];
+  if(/dolenglish.*-listening|realieltsexams\.com\/san-pham\/listening\//.test(l))return CATS[0];
   if(/luyennoi\.com/.test(l))return CATS[3];
   if(/youpass\.vn\/(practice|thi-thu)\/listening/.test(l))return CATS[0];
   if(/^rvocab/.test(l))return CATS[1];
@@ -303,11 +303,12 @@ function side(S){
   const o=S.o,T=o.mode==='teacher',m=S.mini||new Date(S.cur.getFullYear(),S.cur.getMonth(),1);
   const first=monOf(m),td=dk(new Date()),wk=monOf(S.cur);
   let cells='';for(let i=0;i<42;i++){const d=addD(first,i),k=dk(d),inw=S.view==='week'&&d>=wk&&d<addD(wk,7);
-    cells+=`<button type="button" data-goday="${k}" class="${d.getMonth()!==m.getMonth()?'out':''}${k===td?' td':''}${inw?' inw w'+wd(d):''}${o.items.some(x=>x.day===wd(d))?' has':''}" aria-label="${d.getDate()}/${d.getMonth()+1}">${d.getDate()}</button>`}
-  const cnt=k=>o.items.filter(x=>catOf(x).k===k).length;
-  const mon=monOf(new Date()),tdy=day0(new Date());let tot=0,dn=0;
-  for(let i=0;i<7;i++){const d=addD(mon,i);if(d>tdy)break;o.items.filter(x=>x.day===i).forEach(x=>{tot++;if(isDone(S,d,x))dn++})}
-  const all=o.items.length;
+    cells+=`<button type="button" data-goday="${k}" class="${d.getMonth()!==m.getMonth()?'out':''}${k===td?' td':''}${inw?' inw w'+wd(d):''}${o.items.some(x=>x.day===wd(d)&&(!x.wk||x.wk===dk(monOf(d))))?' has':''}" aria-label="${d.getDate()}/${d.getMonth()+1}">${d.getDate()}</button>`}
+  const shownWeek=o.items.filter(x=>!x.wk||x.wk===dk(wk));
+  const cnt=k=>shownWeek.filter(x=>catOf(x).k===k).length;
+  const mon=monOf(new Date()),tdy=day0(new Date()),thisWeek=o.items.filter(x=>!x.wk||x.wk===dk(mon));let tot=0,dn=0;
+  for(let i=0;i<7;i++){const d=addD(mon,i);if(d>tdy)break;thisWeek.filter(x=>x.day===i).forEach(x=>{tot++;if(isDone(S,d,x))dn++})}
+  const all=thisWeek.length;
   return `${T?`<button type="button" class="mc-new" data-new><b>+</b>Tạo bài</button>`:''}
    <div class="mc-mini"><h5>${'Tháng '+(m.getMonth()+1)+', '+m.getFullYear()}<span><button type="button" data-mini="-1" aria-label="Tháng trước">‹</button><button type="button" data-mini="1" aria-label="Tháng sau">›</button></span></h5>
      <div class="mc-mg7">${DOW.map(d=>`<span>${d}</span>`).join('')}${cells}</div></div>
@@ -416,15 +417,16 @@ function openPop(S,anchor){
   const h=hostEl(false);popOwner=S;popReturn=anchor||popReturn;
   h.innerHTML=`<div class="mc-pop" role="dialog" aria-label="${esc(x.task||'Bài cô giao')}" style="--c:${c.c}">
     <div class="mc-ptop"><button type="button" data-close aria-label="Đóng">✕</button></div>
-    <div class="mc-pr"><span class="ic"><i class="mc-sq"></i></span><div><h4 class="${dn?'dn':''}">${esc(x.task||'(chưa đặt tên)')}</h4><p class="mc-sub">${DOWL[wd(d)]}, ${d.getDate()} tháng ${d.getMonth()+1} · ${rng(x)}</p><p class="mc-sub">Lặp lại hằng tuần vào ${DOWL[x.day]}</p></div></div>
+    <div class="mc-pr"><span class="ic"><i class="mc-sq"></i></span><div><h4 class="${dn?'dn':''}">${esc(x.task||'(chưa đặt tên)')}</h4><p class="mc-sub">${DOWL[wd(d)]}, ${d.getDate()} tháng ${d.getMonth()+1} · ${rng(x)}</p><p class="mc-sub">${x.wk?'Bài chỉ giao trong tuần này':'Lặp lại hằng tuần vào '+DOWL[x.day]}</p></div></div>
     ${x.note?`<div class="mc-pr"><span class="ic" aria-hidden="true">≡</span><p>${esc(x.note)}</p></div>`:''}
     ${x.link?`<div class="mc-pr"><span class="ic" aria-hidden="true">↗</span><p><a href="${esc(x.link)}" data-closego${/^https:/.test(x.link)?' target="_blank" rel="noopener"':''}>${o.featName?esc(o.featName(x.link)):'Mở '+esc(o.feat[x.link]||'bài học')}</a></p></div>`:''}
     <div class="mc-pr"><span class="ic"><i class="mc-sq"></i></span><p class="mc-sub">${c.n}</p></div>
     <label class="mc-chk${fut?' off':''}"><input type="checkbox" data-tick="${esc(k)}" ${dn?'checked':''} ${fut?'disabled':''}>${fut?'Tới ngày mới tick được':dn?'Đã xong':'Đánh dấu đã xong'}</label>
+    ${dn&&!fut&&o.onEdit?`<button type="button" class="mc-gl" data-edit-result>Sửa kết quả / ghi chú</button>`:''}
     <a class="mc-gl" href="${esc(gcalUrl(x,o))}" target="_blank" rel="noopener">${GCAL_ICON}Thêm bài này vào Google Calendar</a>
   </div>`;
   const pop=h.firstChild;place(pop,anchor,null);
-  pop.onclick=e=>{if(e.target.closest('[data-close]'))closePop();else if(e.target.closest('[data-closego]'))closePop()};
+  pop.onclick=e=>{if(e.target.closest('[data-close]'))closePop();else if(e.target.closest('[data-closego]'))closePop();else if(e.target.closest('[data-edit-result]')){closePop();o.onEdit(k)}};
   pop.onchange=e=>{const t=e.target.closest('[data-tick]');if(t&&o.onTick)o.onTick(t.dataset.tick,t.checked)};
   const f=pop.querySelector('[data-tick]:not(:disabled)')||pop.querySelector('[data-close]');f&&f.focus({preventScroll:true});
 }
