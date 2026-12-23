@@ -41,16 +41,111 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;fl
 .sum span{background:#F1E1F0;border-radius:999px;padding:4px 12px;font-size:13.5px}
 .empty{color:#6E5C66;font-size:13px}
 @media (max-width:900px){.days{grid-template-columns:minmax(0,1fr)}}
+
+[hidden]{display:none!important}
+.gate button{width:100%}
+.gate p{margin:0}
+.panel ul{padding-left:22px}
+.panel li{overflow-wrap:anywhere;margin-bottom:8px}
 </style>
-</head>
-<body>
+</head><body>
 <main class="wrap" id="app">
-  <section class="gate" aria-labelledby="title">
+  <section class="gate" id="gate">
     <div class="brand">mossy<em> English</em></div>
-    <h1 id="title">Góc phụ huynh</h1>
-    <p class="small">Mossy đang nâng cấp bảo mật cho góc phụ huynh. Trong thời gian này, vui lòng liên hệ giáo viên để nhận lộ trình và thông tin bài tập.</p>
-    <a class="btn" href="./index.html">Về trang chủ</a>
+    <h1>Góc phụ huynh</h1>
+    <p class="small">Đăng nhập bằng tài khoản Google đã được giáo viên cấp quyền. Phụ huynh chỉ có quyền xem.</p>
+    <button class="btn pri" type="button" id="login" disabled>Đăng nhập bằng Google</button>
+    <button class="btn" type="button" id="logoutGate" hidden>Đăng xuất</button>
+    <p class="err" id="gErr" role="status" aria-live="polite">Đang kết nối…</p>
+    <a href="./index.html">Về trang chủ</a>
   </section>
+  <div id="summary" hidden>
+    <header><div class="brand">mossy<em> English</em> – Góc phụ huynh</div><button class="btn" id="logout" type="button">Đăng xuất</button></header>
+    <section class="panel"><h2>Lộ trình học</h2><div id="roadmap"></div></section>
+    <section class="panel"><h2>Bài tập về nhà</h2><div id="homework"></div></section>
+    <p class="small" id="updated"></p><button class="btn" id="refresh" type="button">Cập nhật thông tin</button>
+  </div>
 </main>
-</body>
-</html>
+<script type="module">
+const FB='https://www.gstatic.com/firebasejs/10.12.2/';
+const CFG={apiKey:"AIzaSyCrUQBQ9dtM8T7iy56qH9FzBKdpqmQtf7A",authDomain:"ielts-ocean.firebaseapp.com",projectId:"ielts-ocean",appId:"1:830064496932:web:e78765efd093d62024a3b1"};
+const $=id=>document.getElementById(id);
+let auth, U, F, db, generation=0;
+function clearSummary(){
+  $('summary').hidden=true;
+  $('roadmap').replaceChildren();
+  $('homework').replaceChildren();
+  $('updated').textContent='';
+}
+function gate(message, loggedIn=false){
+  clearSummary();
+  $('gate').hidden=false;
+  $('gErr').textContent=message;
+  $('login').hidden=loggedIn;
+  $('logoutGate').hidden=!loggedIn;
+}
+function item(label, detail){
+  const li=document.createElement('li');
+  const b=document.createElement('b');
+  b.textContent=label;
+  li.append(b);
+  if(detail){const p=document.createElement('div');p.className='small';p.textContent=detail;li.append(p);}
+  return li;
+}
+function list(target, rows, formatter){
+  const root=$(target);root.replaceChildren();
+  const ul=document.createElement('ul');
+  if(Array.isArray(rows))for(const row of rows){if(row && typeof row==='object')ul.append(formatter(row));}
+  if(!ul.childElementCount){const p=document.createElement('p');p.className='empty';p.textContent='Chưa có thông tin.';root.append(p);}
+  else root.append(ul);
+}
+const string=value=>typeof value==='string'?value:'';
+async function loadSummary(user){
+  const version=++generation;
+  if(!user){gate('');return;}
+  gate('Đang kiểm tra quyền truy cập…',true);
+  try{
+    // Only a server-confirmed document keyed by the verified Auth UID may be rendered.
+    // No access to assignments, profiles, or learner IDs.
+    const snap=await F.getDocFromServer(F.doc(db,'guardianSummaries',user.uid));
+    if(version!==generation||auth.currentUser?.uid!==user.uid)return;
+    if(!snap.exists()||snap.data().active!==true){gate('Tài khoản này chưa được cấp quyền. Vui lòng liên hệ giáo viên.',true);return;}
+    const data=snap.data();
+    list('roadmap',data.roadmap,row=>item(string(row.title),string(row.detail)));
+    list('homework',data.homework,row=>item(string(row.task),[string(row.date), row.done===true?'Đã xong':'Chưa xong',string(row.note)].filter(Boolean).join(' · ')));
+    $('updated').textContent='Thông tin do giáo viên cung cấp. Chỉ có quyền xem.';
+    $('gate').hidden=true;
+    $('summary').hidden=false;
+  }catch(e){
+    if(version!==generation||auth.currentUser?.uid!==user.uid)return;
+    gate(e.code==='permission-denied'?'Tài khoản này chưa được cấp quyền. Vui lòng liên hệ giáo viên.':'Không thể kiểm tra quyền lúc này. Hãy đăng xuất và thử lại.',true);
+  }
+}
+async function logout(){
+  ++generation;
+  clearSummary();
+  gate('Đang đăng xuất…',true);
+  try{await U.signOut(auth);}catch{gate('Chưa đăng xuất được. Vui lòng thử lại.',true);}
+}
+$('logout').onclick=logout;
+$('logoutGate').onclick=logout;
+$('refresh').onclick=()=>loadSummary(auth.currentUser);
+try{
+  const [A, authModule, firestoreModule]=await Promise.all([import(FB+'firebase-app.js'),import(FB+'firebase-auth.js'),import(FB+'firebase-firestore.js')]);
+  U=authModule;F=firestoreModule;
+  const app=A.initializeApp(CFG,'mossy-guardian');
+  auth=U.getAuth(app);auth.languageCode='vi';
+  await U.setPersistence(auth,U.browserSessionPersistence);
+  db=F.getFirestore(app);
+  $('login').disabled=false;
+  $('login').onclick=async()=>{
+    $('login').disabled=true;$('gErr').textContent='Đang đăng nhập…';
+    try{await U.signInWithPopup(auth,new U.GoogleAuthProvider());}
+    catch(e){if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'){try{await U.signInWithRedirect(auth,new U.GoogleAuthProvider());return;}catch{}}
+      gate('Không thể đăng nhập. Vui lòng thử lại.');
+    }finally{$('login').disabled=false;}
+  };
+  U.onAuthStateChanged(auth,user=>loadSummary(user),()=>gate('Không thể kiểm tra trạng thái đăng nhập.'));
+}catch{gate('Không thể kết nối. Vui lòng thử lại sau.');}
+</script>
+</body></html>
