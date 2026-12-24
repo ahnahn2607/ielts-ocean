@@ -1,0 +1,22 @@
+dialog.ml{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0;padding:0 0 28vh;background:var(--m-bg,#f6f0ec);color:var(--m-ink,#30212b);font:16px/1.55 var(--m-serif,system-ui);overflow:auto}
+.ml *{box-sizing:border-box;min-width:0;overflow-wrap:anywhere}
+.ml header,.ml .barlive,.ml .actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 0}
+.ml header{background:#542441;color:white;padding:10px 4%;position:sticky;top:0;z-index:2;font-family:var(--m-head-font,system-ui)}
+.ml #msg{flex:1;font-size:14px}.ml main{margin:auto;width:94%;max-width:1500px}
+.ml .layout,.ml .seats{display:flex;gap:14px;align-items:start}
+.ml .stage,.ml .seats article,.ml .seats>div{flex:1}
+.ml nav,.ml aside,.ml section,.ml article{display:block;background:#fffbf6;border:1px solid #dfd5d7;border-radius:16px;padding:16px}
+.ml nav,.ml aside{width:23%;max-height:80dvh;overflow:auto;position:sticky;top:90px}
+.ml aside{background:#f5eaf2}.ml aside div{padding:5px 0}.ml aside h4{color:#702954}
+.ml .join{max-width:480px;margin:8vh auto}.ml h2,.ml h3{font-family:var(--m-head-font,system-ui);color:#5a2348;margin:10px 0}
+.ml article{margin:10px 0;background:#f5f5e9}.ml pre{white-space:pre-wrap;font:inherit}
+.ml button,.ml input,.ml select{padding:10px 12px;border:1px solid #d9cbd0;border-radius:12px;min-height:44px;font:inherit;max-width:100%;background:white;color:#462038}
+.ml button{cursor:pointer;font-weight:600;background:#eef1da}.ml button:hover{border-color:#657a28}
+.ml button:disabled{opacity:.52;cursor:default}.ml nav button{width:100%;margin:4px 0;text-align:left;font-size:14px}
+.ml button:is([data-act=create],[data-act=join],[data-act=submit],[data-act=lock]){background:#5a2348;color:#fff}
+.ml input:not([type=checkbox]),.ml select{width:100%;scroll-margin:24vh 0}.ml label{display:block;margin:12px 0}
+.ml progress{accent-color:#66752a;flex:1}.ml #clock{color:#e3ea9a}
+@media(max-width:850px){.ml .layout,.ml .seats{display:block}.ml nav,.ml aside{width:100%;position:static;max-height:28vh}.ml header{position:static}.ml section{padding:12px}.ml main{width:96%}}
+@media(prefers-reduced-motion:reduce){.ml *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+.ml .sheet div{overflow:auto}.ml .sheet img{max-width:100%}.ml .sheet table{border-collapse:collapse}.ml .sheet td,.ml .sheet th{border:1px solid #ddd4da;min-width:80px;padding:8px}.ml .sheet th{background:#edf1d8}.ml textarea{width:100%;font:inherit;padding:12px;border-radius:10px;scroll-margin:25vh 0}

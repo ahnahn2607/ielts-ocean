@@ -174,6 +174,7 @@ function render(target,api){
   const now=new Date(),p=P(),g=p.goals||{},bd=B(),left=daysTo(g.exam),ov=g.O!=null?+g.O:overallOf({L:g.L,R:g.R,W:bd.tw,S:bd.ts});
   el.innerHTML=`<section class="card hm" aria-labelledby="hmD">
     <div class="hm-top">
+      ${mail()?'<button type="button" class="btn" id="mlEnter">Vào phòng học</button>':''}
       <div><h2 class="hm-title">Hôm nay<span>từng việc một</span></h2>
         <p class="hm-sub"><span id="hmG">${greet(now.getHours())}</span> · <span id="hmD">${todayStr(now)}</span> · <span id="hmT" aria-label="Giờ hiện tại">${now.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}</span></p></div>
     </div>
@@ -195,6 +196,7 @@ function render(target,api){
     <div id="hmBody"></div>
   </section>`;
   {const hp=document.getElementById('mhPills'),pl=el.querySelector('#hmPills');if(hp&&pl){hp.innerHTML=pl.innerHTML;pl.remove()}}
+  el.querySelector('#mlEnter')?.addEventListener('click',()=>window.MossyLive.start(F(),U()));
   el.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-hm]');if(!b)return;tab=b.dataset.hm;render(el,io)};
   {const ss=document.getElementById('sideStreak');if(ss){const k=streak();ss.querySelector('strong').textContent=k.cur+' ngày';ss.querySelector('p').textContent=k.cur?(k.today?'Hôm nay bạn đã học rồi. Mai quay lại nhé.':'Học một chút hôm nay để giữ chuỗi.'):'Bắt đầu chuỗi bằng một bài nhỏ hôm nay.'}}
   document.querySelectorAll('.sign-no').forEach(x=>{x.textContent=ov!=null?ov.toFixed(1):'★';x.title=ov!=null?'Band mục tiêu của bạn':'Đặt band mục tiêu ở tab Mục tiêu'});
@@ -521,7 +523,7 @@ function renderClassroom(){
   if(!isT())return;
   const b=el.querySelector('#hmBody');if(!b)return;
   if(!window.MossyClassroom){b.textContent='Không tải được lớp học. Hãy tải lại trang.';return}
-  window.MossyClassroom.mount(b,{get:()=>P().classroom||{classes:[]},set:s=>{const p=P();p.classroom=s;put(p)},mail,fb:F});
+  window.MossyClassroom.mount(b,{get:()=>P().classroom||{classes:[]},set:s=>{const p=P();p.classroom=s;put(p)},live:c=>window.MossyLive.start(F(),U(),c),mail,fb:F});
 }
 window.IOHome={render};
 })();
