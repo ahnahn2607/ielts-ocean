@@ -1,12 +1,25 @@
 // Live classroom - private lessons stay in the teacher collection.
 (()=>{
-const ABC=['A','B','C'], supported=['gapfill','vote','mcq_eliminate','info_gap','break']
+const ABC=['A','B','C'], supported=['sheet','gapfill','vote','mcq_eliminate','info_gap','break']
 const esc=x=>String(x??'').replace(/[&<>"']/g,k=>'&#'+k.charCodeAt(0)+';')
 const btn=(a,t,off=false)=>'<button data-act="'+esc(a)+'" '+(off?'disabled':'')+'>'+esc(t)+'</button>'
 const list=x=>Array.isArray(x)?x:Object.values(x||{})
 const display=x=>typeof x==='object'&&x?list(x).map(display).join(' / '):String(x??'')
 const norm=x=>String(x??'').trim().toLowerCase().replace(/\s+/g,' ')
 const pretty=x=>typeof x==='object'&&x?list(x).map(v=>'<div>'+pretty(v)+'</div>').join(''):/^https:\/\/drive\.google\.com\//.test(x)?'<a target="_blank" rel="noopener noreferrer" href="'+esc(x)+'">Mở audio</a>':esc(x)
+function safePage(html){
+ const temp=document.createElement('template')
+ temp.innerHTML=html
+ for(const el of temp.content.querySelectorAll('*')){
+  if(!['P','I','B','BR','TABLE','DIV','TBODY','TR','TD','TH','IMG'].includes(el.tagName)){el.remove();continue}
+  for(const a of [...el.attributes]){
+   if(a.name==='src'&&el.tagName==='IMG'&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(a.value))continue
+   if(a.name==='colspan'&&/^\d+$/.test(a.value))continue
+   el.removeAttribute(a.name)
+  }
+ }
+ return temp.innerHTML
+}
 let close=()=>{}
 function start(f,user,group,resume){
  close()
@@ -47,7 +60,7 @@ function start(f,user,group,resume){
   if(!room||offset==null||!room.start)return
   const mins=Math.floor((now()-room.start.toMillis())/60000),remain=Math.max(0,Math.ceil((room.timerEndsAt-now())/1000))
   $('#clock').textContent='Phút '+mins+(room.timerEndsAt?' - '+Math.floor(remain/60)+':'+String(remain%60).padStart(2,'0'):'')
-  if($('#pace')&&room.opened){
+  if($('#pace')&&room.opened&&!lesson.plan){
    const target=lesson.activities.slice(0,lesson.activities.indexOf(activity())).reduce((s,a)=>s+a.minutes,0)
    const diff=Math.round((room.opened.toMillis()-room.start.toMillis())/60000)-target
    $('#pace').textContent=diff===0?'Đúng lịch':(diff>0?'Chậm ':'Sớm ')+Math.abs(diff)+' phút'
@@ -59,8 +72,8 @@ function start(f,user,group,resume){
  dlg.oncancel=close
  const setup=()=>{
   const emails=group?.members.map(m=>m.email.toLowerCase())||[]
-  main.innerHTML='<section class="join"><h2>'+(group?'Mở phòng Buổi 2':'Vào phòng học')+'</h2>'+
-  (group?'<p>'+esc(group.name)+'</p><label>Giáo án riêng (.json)<input type="file" accept=".json" id="file"></label>'+ABC.map((k,i)=>'<label>Ghế '+k+'<select id="seat'+k+'">'+emails.concat(me).map((e,j)=>'<option value="'+esc(e)+'" '+(j===i?'selected':'')+'>'+esc(e===me?'Cô nhận vai':e)+'</option>').join('')+'</select></label>').join('')+btn('create','Mở phòng Buổi 2')+'<hr>':'')+
+  main.innerHTML='<section class="join"><h2>'+(group?'Mở phòng học':'Vào phòng học')+'</h2>'+
+  (group?'<p>'+esc(group.name)+'</p><label>Giáo án hoặc handout theo buổi (.json)<input type="file" accept=".json" id="file"></label>'+ABC.map((k,i)=>'<label>Ghế '+k+'<select id="seat'+k+'">'+emails.concat(me).map((e,j)=>'<option value="'+esc(e)+'" '+(j===i?'selected':'')+'>'+esc(e===me?'Cô nhận vai':e)+'</option>').join('')+'</select></label>').join('')+btn('create','Mở phòng học')+'<hr>':'')+
   '<label>Mã phòng<input maxlength="8" id="code" autocomplete="off" value="'+esc(sessionStorage.getItem('live:'+me)||'')+'"></label>'+btn('join','Vào phòng')+'</section>'
  }
  async function create(){
@@ -70,11 +83,15 @@ function start(f,user,group,resume){
   const file=$('#file').files[0]
   if(!file)throw Error('Chọn tệp JSON trên máy.')
   const json=await file.text(),j=JSON.parse(json)
-  if(!j.activities?.length||j.activities.reduce((s,a)=>s+a.minutes,0)!==120||!j.activities.every(a=>a.public&&a.private))throw Error('Kiểm tra cấu trúc và thời lượng giáo án.')
+  const sheet=j.activities?.every(x=>x.type==='sheet')
+  if(!j.activities?.length||(sheet?j.totalMinutes!==120||!j.plan?.length:j.activities.reduce((s,a)=>s+a.minutes,0)!==120)||!j.activities.every(a=>a.public&&a.private))throw Error('Kiểm tra cấu trúc và thời lượng giáo án.')
   code=Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x%32]).join('')
   await f.runTransaction(f.db,async tx=>{
    if((await tx.get(ref())).exists())throw Error('Trùng mã, hãy mở lại.')
-   tx.set(doc('teacherLessons',code),{json,group:group.id})
+   const chunks=json.match(/[\s\S]{1,185000}/g)
+   if(chunks.length>32)throw Error('Tệp quá lớn.')
+   tx.set(doc('teacherLessons',code),{count:chunks.length,group:group.id})
+   chunks.forEach((piece,i)=>tx.set(doc('teacherLessons',code+'_'+i),{piece}))
    tx.set(ref(),{seats,memberEmails:members.filter(m=>m!==me),teacherEmail:me,status:'open',start:f.serverTimestamp(),openActivity:'',locked:true,phase:0,timerEndsAt:0,points:0,skipped:[]})
   })
   await join(code)
@@ -85,7 +102,10 @@ function start(f,user,group,resume){
   if(!/^[A-Z0-9]{8}$/.test(code))throw Error(denial)
   const initial=await read(ref()).catch(()=>null)
   if(initial?.status!=='open')throw Error(denial)
-  if(host)lesson=JSON.parse((await read(doc('teacherLessons',code))).json)
+  if(host){
+   const head=await read(doc('teacherLessons',code))
+   lesson=JSON.parse(head.json||(await Promise.all(Array.from({length:head.count},async(_,i)=>(await read(doc('teacherLessons',code+'_'+i))).piece))).join(''))
+  }
   room=initial;sessionStorage.setItem('live:'+me,code)
   if(location.hash!=='#live')history.pushState(null,'','#live')
   if(host)for(const k of ABC)watch(watchers,ref('presence',room.seats[k]),d=>{seen[k]=d?.at?.toMillis();tick()})
@@ -99,7 +119,15 @@ function start(f,user,group,resume){
     if(turn){
      const token=key()
      const sub=(path,fn)=>watch(subs,path,d=>{if(room&&token===key())fn(d)})
-     sub(ref('content',turn),d=>{part=d?{...d,public:JSON.parse(d.publicJson)}:null;draw()})
+     sub(ref('content',turn),async d=>{
+      if(!d)return
+      try{
+       const base=ref('content',turn)
+       const raw=d.publicJson||(await Promise.all(Array.from({length:d.pieces},async(_,i)=>(await read(f.doc(base,'chunks',String(i)))).piece))).join('')
+       if(!room||token!==key())return
+       part={...d,public:JSON.parse(raw)};draw()
+      }catch{if(room&&token===key())msg('Chưa tải được mục này. Hãy tải lại trang.')}
+     })
      sub(ref('reveals',turn),d=>{rev=d||{};draw()})
      if(!host)sub(ref('cards',me,'items',turn),d=>{card=d;draw()})
      for(const k of host?ABC:[seat()])sub(answer(k),d=>{
@@ -123,13 +151,13 @@ function start(f,user,group,resume){
  function draw(){
   if(!room)return
   const focus=document.activeElement,field=focus?.dataset?.field,pos=focus?.selectionStart
-  const p=part,info='<div class="barlive"><strong>Phòng '+esc(code)+'</strong><span>Điểm nhóm '+room.points+'</span><progress max="15" value="'+(room.index||0)+'"></progress>'+(host?btn('share',shared?'Đang share - mở riêng':'Ẩn nội dung riêng')+btn('point','+1 điểm nhóm')+btn('end','Kết thúc'):'Ghế '+seat())+'</div>'
-  main.innerHTML=info+'<div class="layout">'+(host?agenda():'')+'<section class="stage">'+(p?'<small>'+esc(p.minutes)+' phút - '+(room.locked?'Đã khóa':'Đang mở')+'</small><h2>'+esc(p.title)+'</h2><p>'+esc(p.instruction)+'</p>'+(host?controls():'')+(room.phase===1?'<h3>Hãy bảo vệ đáp án</h3><p>Em giải thích lựa chọn và nộp lại một lần.</p>':'')+(host?'<div class="seats">'+ABC.map(k=>'<article><b>'+k+'</b> <small id="state'+k+'"></small>'+(!shared?'<pre id="ans'+k+'"></pre>':'')+'</article>').join('')+'</div>':'')+exercise()+results():'<h2>Chờ mở hoạt động</h2>')+'</section>'+(host&&!shared&&p?notes():'')+'</div>'
+  const p=part,info='<div class="barlive"><strong>Phòng '+esc(code)+'</strong><span>Điểm nhóm '+room.points+'</span><progress max="'+(room.total||15)+'" value="'+(room.index||0)+'"></progress>'+(host?btn('share',shared?'Đang share - mở riêng':'Ẩn nội dung riêng')+btn('point','+1 điểm nhóm')+btn('end','Kết thúc'):'Ghế '+seat())+'</div>'
+  main.innerHTML=info+'<div class="layout">'+(host?agenda():'')+'<section class="stage">'+(p?'<small>'+(p.type==='sheet'?'Handout - ':esc(p.minutes)+' phút - ')+(room.locked?'Đã khóa':'Đang mở')+'</small><h2>'+esc(p.title)+'</h2><p>'+esc(p.instruction)+'</p>'+(host?controls():'')+(room.phase===1?'<h3>Hãy bảo vệ đáp án</h3><p>Em giải thích lựa chọn và nộp lại một lần.</p>':'')+(host?'<div class="seats">'+ABC.map(k=>'<article><b>'+k+'</b> <small id="state'+k+'"></small>'+(!shared?'<pre id="ans'+k+'"></pre>':'')+'</article>').join('')+'</div>':'')+exercise()+results():'<h2>Chờ mở hoạt động</h2>')+'</section>'+(host&&!shared&&p?notes():'')+'</div>'
   refresh()
-  if(field){const el=[...main.querySelectorAll('[data-field]')].find(e=>e.dataset.field===field);if(el&&!el.disabled){el.focus({preventScroll:true});if(pos!=null&&el.type==='text')el.setSelectionRange(pos,pos)}}
+  if(field){const el=[...main.querySelectorAll('[data-field]')].find(e=>e.dataset.field===field);if(el&&!el.disabled){el.focus({preventScroll:true});if(pos!=null&&(el.type==='text'||el.type==='textarea'))el.setSelectionRange(pos,pos)}}
  }
  function agenda(){
-  return '<nav><h3>Buổi 2 - 120 phút</h3>'+(turn?'<strong id="pace"></strong>':'')+lesson.checkpoints.map(x=>'<p>'+x.minute+'′ - '+esc(x.must)+'<br>'+esc(x.ifLate)+'</p>').join('')+lesson.activities.concat(lesson.extra||[]).map(a=>btn('open:'+a.id,(room.skipped.includes(a.id)?'Bỏ qua - ':room.activity===a.id?'▶ ':'')+a.title+' - '+a.minutes+'′',!supported.includes(a.type))).join('')+'</nav>'
+  return '<nav><h3>'+esc(lesson.title||'Buổi 2')+' - 120 phút</h3>'+(lesson.plan?'<details><summary>Lịch dạy</summary>'+lesson.plan.map(r=>'<p>'+esc(r[0]+' - '+r[1])+'</p>').join('')+'</details>':'')+(turn?'<strong id="pace"></strong>':'')+lesson.checkpoints.map(x=>'<p>'+x.minute+'′ - '+esc(x.must)+'<br>'+esc(x.ifLate)+'</p>').join('')+lesson.activities.concat(lesson.extra||[]).map(a=>btn('open:'+a.id,(room.skipped.includes(a.id)?'Bỏ qua - ':room.activity===a.id?'▶ ':'')+a.title+(a.minutes?' - '+a.minutes+'′':''),!supported.includes(a.type))).join('')+'</nav>'
  }
  function notes(){
   const a=activity()
@@ -156,6 +184,7 @@ function start(f,user,group,resume){
    return options?'<select'+attr+'><option value="">Chọn…</option>'+options.map(o=>'<option '+(o===v?'selected':'')+'>'+esc(o)+'</option>').join('')+'</select>':'<input type="text" maxlength="350" autocomplete="off" '+attr+' value="'+esc(v)+'">'}
   const reveal=id=>host?btn('one:'+id,'Lật '+id,!room.locked||!!rev.rows?.[id]):''
   const forms={
+   sheet:()=>'<div class="sheet">'+safePage(p.body)+'</div>'+(student?'<label>Câu trả lời của em<textarea data-field="reply" maxlength="8000" rows="6" '+disabled+'>'+esc(draft.reply)+'</textarea></label>':''),
    break:()=>'<p>Nghỉ 5 phút</p>',
    gapfill:()=>'<h3>'+esc(p.formTitle)+'</h3>'+esc(p.wordLimit)+(p.blanks?p.groups.map(g=>'<article>'+g.map(id=>'<label>'+esc(p.blanks.find(b=>b.id===id).label).replace('{}',()=>input(id))+reveal(id)+'</label>').join('')+'</article>').join(''):p.rows.map(r=>'<label>'+esc(r.label)+' '+esc(r.given||r.before)+(r.blank?input(r.blank)+esc(r.after)+reveal(r.blank):'')+'</label>').join(''))+(p.followUp?'<label>'+esc(p.followUp.prompt)+input(p.followUp.id)+reveal(p.followUp.id)+'</label>':''),
    vote:()=>'<h3>'+esc(question().prompt)+'</h3>'+input(question().id,question().options),
@@ -178,12 +207,15 @@ function start(f,user,group,resume){
   if(a.type==='vote')for(const q of p.questions)for(let i=q.options.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[q.options[i],q.options[j]]=[q.options[j],q.options[i]]}
   const carry=a.type==='mcq_eliminate'&&n>0
   if(carry)for(const k of ABC)batch.set(ref('answers',room.seats[k],'items',id),{fields:data[k]?.fields||{},phase:0,submitted:false,at:f.serverTimestamp()})
-  batch.set(ref('content',id),{type:a.type,title:a.title,minutes:a.minutes,instruction:a.instruction||'',publicJson:JSON.stringify(p),round:n})
+  const raw=JSON.stringify(p), pieces=raw.match(/[\s\S]{1,185000}/g)
+  const content=ref('content',id)
+  batch.set(content,{type:a.type,title:a.title,minutes:a.minutes,instruction:a.instruction||'',...(pieces.length>1?{pieces:pieces.length}:{publicJson:raw}),round:n})
+  if(pieces.length>1)pieces.forEach((piece,i)=>batch.set(f.doc(content,'chunks',String(i)),{piece}))
   if(a.type==='info_gap'){
    const c=a.private.cards[n]
    batch.set(ref('cards',room.seats[c.to],'items',id),{values:c.values,secretTask:c.secretTask||''})
   }
-  batch.update(ref(),{openActivity:id,activity:a.id,opened:f.serverTimestamp(),index:lesson.activities.indexOf(a)+1,locked:false,timerEndsAt:0,phase:0,carry})
+  batch.update(ref(),{openActivity:id,total:lesson.activities.length,activity:a.id,opened:f.serverTimestamp(),index:lesson.activities.indexOf(a)+1,locked:false,timerEndsAt:0,phase:0,carry})
   await batch.commit()
  }
  async function reveal(only){
@@ -198,7 +230,7 @@ function start(f,user,group,resume){
     await f.updateDoc(ref(),{locked:false,phase:1});return
    }
   }
-  if(a.type==='info_gap'){
+  if(a.type==='sheet'){rows.reply={key:'Bài làm',values:values('reply')}}else if(a.type==='info_gap'){
    const roles=p.rounds[part.round],v=answers[roles.applicant].fields||{},base=priv.cards[part.round].values
    p.fields.forEach((name,i)=>{rows['f'+i]={key:name+' - '+(v.change===name?v.new:base[name]),values:values('f'+i)}})
   }else{

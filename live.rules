@@ -13,6 +13,7 @@ match /rooms/{code} {
   allow get: if mlTeacher() || mlMember(resource.data);
   allow create,update: if mlTeacher();
   match /content/{a} { allow get: if mlTeacher() || mlActive(code,a); allow write: if mlTeacher(); }
+  match /content/{a}/chunks/{i} { allow get: if mlTeacher() || mlActive(code,a); allow write: if mlTeacher(); }
   match /reveals/{a} { allow get: if mlTeacher() || mlActive(code,a); allow write: if mlTeacher(); }
   match /cards/{email}/items/{a} {
     allow get: if mlTeacher() || (mlActive(code,a) && mlMail() == email);

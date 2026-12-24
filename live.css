@@ -18,3 +18,5 @@ dialog.ml{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;bord
 .ml progress{accent-color:#66752a;flex:1}.ml #clock{color:#e3ea9a}
 @media(max-width:850px){.ml .layout,.ml .seats{display:block}.ml nav,.ml aside{width:100%;position:static;max-height:28vh}.ml header{position:static}.ml section{padding:12px}.ml main{width:96%}}
 @media(prefers-reduced-motion:reduce){.ml *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+.ml .sheet div{overflow:auto}.ml .sheet img{max-width:100%}.ml .sheet table{border-collapse:collapse}.ml .sheet td,.ml .sheet th{border:1px solid #ddd4da;min-width:80px;padding:8px}.ml .sheet th{background:#edf1d8}.ml textarea{width:100%;font:inherit;padding:12px;border-radius:10px;scroll-margin:25vh 0}
