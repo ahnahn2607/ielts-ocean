@@ -293,7 +293,7 @@ h1,h2,h3,p,li,b,span,a,label{overflow-wrap:anywhere}
     <div class="side-streak" id="sideStreak"><small>Từng chút một</small><strong>0 ngày</strong><p>Bắt đầu chuỗi bằng một bài nhỏ hôm nay.</p></div>
   </aside>
   <div class="mainc">
-  <div class="topbar"><span class="crumb" id="crumb">Góc học của bạn / <b>Tổng quan</b></span><span class="tdate" id="tdate"></span></div>
+  <div class="topbar"><span class="crumb" id="crumb">Góc học của bạn / <b>Tổng quan</b></span><button type="button" id="dailyBadge" hidden aria-label="Mở nhiệm vụ hôm nay"></button><span class="tdate" id="tdate"></span></div>
   <header class="mhero homeOnly">
     <img class="mh-bg" src="img/komorebi-nap.webp" width="1983" height="793" alt="Mèo đen và mèo trắng ngủ bên nhau trên trang sách, dưới bóng lá và chuông gió bên cửa sổ." fetchpriority="high">
     <div class="mh-in">
@@ -484,7 +484,7 @@ h1,h2,h3,p,li,b,span,a,label{overflow-wrap:anywhere}
 <link rel="stylesheet" href="live.css?v=2">
 <script src="live.js?v=2" defer></script>
 <script src="classroom.js?v=4" defer></script>
-<script src="home.js?v=30" defer></script>
+<script src="home.js?v=31" defer></script>
 <script src="wtest.js?v=7" defer></script>
 <script src="rvocab.js?v=4" defer></script>
 <script src="speak.js?v=5" defer></script>
@@ -748,13 +748,14 @@ function toast(msg,undo){
 }
 
 /* ---------- Chuyển màn hình ---------- */
-function showAuth(){
+function showAuth(){ $('dailyBadge').hidden=true;document.title=document.title.replace(/^\(\d+\)\s*/,'');
   const roadmap=$('roadmap');if(roadmap){window.MossyRoadmap?.clear?.(roadmap);roadmap._u=null;roadmap.replaceChildren()}
   stopPlayer();cur=null;lessons=[];vprog={};vCur=null;$('inputHub').replaceChildren();
   $('app').hidden=true;$('authScreen').hidden=false;$('authLoading').hidden=true;$('authBody').hidden=false;
   $('cfgWarn').hidden=!!fb;$('aErr').textContent='';$('aMsg').textContent='';
 }
 $('mhStart').onclick=()=>{const t=document.querySelector('#home [data-hm="today"]');if(t&&t.getAttribute('aria-selected')!=='true')t.click();document.getElementById('home').scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});};
+$('dailyBadge').onclick=()=>{const nav=document.querySelector('#nav [data-f="Tất cả"]');if(nav&&nav.getAttribute('aria-current')!=='page')nav.click();const t=document.querySelector('#home [data-hm="today"]');if(t&&t.getAttribute('aria-selected')!=='true')t.click();document.getElementById('dailyFocusBoard')?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});};
 function showApp(){$('authScreen').hidden=true;$('app').hidden=false;acct();render();routeFromHash();window.scrollTo(0,0)}
 function enterLocal(){
   mode='local';user=null;lsSet(MODE_KEY,'local');
