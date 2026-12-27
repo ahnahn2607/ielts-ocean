@@ -168,6 +168,75 @@ html body #sideStreak.df-pending{background:#f6e4eb;border-color:#d7a6b7;color:#
 html body #sideStreak.df-pending strong{color:#982e4d}
 @media(max-width:560px){html body .df-hero{padding:16px}html body .df-stats{gap:5px}html body .df-stat{padding:8px}html body .df-stat b{font-size:17px}html body .df-stat small{font-size:11px}html body .df-next{align-items:flex-start;flex-direction:column}html body .df-next .btn{width:100%}html body .df .todo li>a{text-align:left}html body #dailyBadge{font-size:11px;padding:5px 8px}}
 
+
+/* Journey at the top of the overview, then a daily stamp collection. */
+html body #dailyJourney{display:none;margin:0 0 18px}
+html body.is-home #dailyJourney:not([hidden]){display:block}
+html body .jrn{position:relative;overflow:hidden;background:#fffaf5;border:1px solid #dfc7d7;border-radius:22px;padding:clamp(18px,2.7vw,30px);color:#4d2742;box-shadow:0 8px 26px #5227470b}
+html body .jrn-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+html body .jrn-head h2{font-size:clamp(25px,3.5vw,40px);line-height:1.05;margin:5px 0;color:#5a2348}
+html body .jrn-kicker{font-size:12px;font-weight:700;color:#867449;letter-spacing:.1em;text-transform:uppercase}
+html body .jrn-head p{margin:4px 0;font-size:14px;color:#76616d}
+html body .jrn-percent{font-size:clamp(36px,6vw,65px);line-height:1;letter-spacing:-.07em;color:#5a2348;font-weight:800;font-variant-numeric:tabular-nums}
+html body .jrn-track{position:relative;height:22px;border-radius:999px;background:#e9e0e4;overflow:hidden;margin:20px 0 6px}
+html body .jrn-track i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#a6ba60,#687d3f 48%,#87577d);transition:width .65s cubic-bezier(.2,.8,.2,1)}
+html body .jrn-track i:after{content:"";display:block;height:100%;background:repeating-linear-gradient(115deg,transparent 0 9px,#ffffff21 9px 12px)}
+html body .jrn-milestones{display:flex;justify-content:space-between;color:#806d78;font-size:11px;font-variant-numeric:tabular-nums}
+html body .jrn-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0 10px}
+html body .jrn-stat{padding:12px 14px;border-radius:13px;background:#f5edf2;min-width:0}
+html body .jrn-stat:nth-child(1){background:#edf1d8}
+html body .jrn-stat:nth-child(2){background:#f2e1e8}
+html body .jrn-stat small{display:block;font-size:12px;color:#6d5965}
+html body .jrn-stat b{display:block;font-size:clamp(19px,3vw,29px);line-height:1.25;color:#5a2348;font-variant-numeric:tabular-nums}
+html body .jrn-stat:first-child b{color:#52652c}
+html body .jrn-info{font-size:12px;color:#7d6873;margin:0;line-height:1.5}
+html body .jrn-settings{margin-top:10px}
+html body .jrn-settings summary{font-size:13px;font-weight:650;cursor:pointer;color:#5a2348}
+html body .jrn-settings form{display:flex;align-items:end;gap:9px;flex-wrap:wrap;margin-top:10px}
+html body .jrn-settings label{display:grid;gap:4px;font-size:12px;flex:1;min-width:130px;color:#735665}
+html body .jrn-settings input{width:100%;border:1px solid #dbc6d1;background:#fffdf8;border-radius:9px;padding:8px;color:#4d2742}
+html body .df .df-hero{background:linear-gradient(90deg,#fff9f3 0%,#fff9f2e8 54%,#fff9f290 100%),url("img/mossy-vineyard.webp") center 58%/cover;border-color:#d6c1c6;padding:clamp(16px,2.7vw,26px);gap:16px}
+html body .df .df-hero.clear{background:linear-gradient(90deg,#f0f3d9 0%,#fbf9ede0 58%,#f9f8e766 100%),url("img/mossy-vineyard.webp") center 58%/cover;border-color:#b4c47d}
+html body .df-head h2{font-size:clamp(27px,3.5vw,44px);letter-spacing:-.02em}
+html body .df .df-count{background:#70284f;color:#fff8f0;border-radius:16px;padding:12px 17px;box-shadow:0 5px 0 #491831}
+html body .df .df-count strong{font-size:clamp(40px,5vw,62px)}
+html body .df .df-count small{color:#f4dbe7}
+html body .df-hero.clear .df-count{background:#62773b;box-shadow:0 5px 0 #415326;color:#fffbed}
+html body .df-hero.clear .df-count small{color:#f2f5d8}
+html body .df-stampwrap{padding:15px;background:#fffdfaeb;border:1px solid #d9c1d1;border-radius:17px;box-shadow:inset 0 1px 0 #fff}
+html body .df-stamphead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+html body .df-stamphead strong{font-size:16px;color:#5a2348}
+html body .df-stamphead b{font-size:16px;color:#7d3059;font-variant-numeric:tabular-nums}
+html body .df-stamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:8px}
+html body .df-stamp{padding:7px 3px 8px;border:2px dashed #b35d85;border-radius:12px;background:#f6e0e9;color:#793556;cursor:pointer;display:grid;justify-items:center;gap:3px;min-width:0;transition:transform .2s,background .2s}
+html body .df-stamp:hover{transform:translateY(-3px)}
+html body .df-stamp .fruit{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:2px dashed #b35d85;background:#fff8f8;font-size:22px;font-weight:700;color:#a24d75}
+html body .df-stamp small{font-size:10px;font-weight:700;color:inherit}
+html body .df-stamp.ripe{background:#eef2da;border:1px solid #c2d198;color:#52652c}
+html body .df-stamp.ripe .fruit{border:0;background:radial-gradient(circle at 31% 25%,#d48ac0 0,#9f5b93 35%,#5b2a52 78%);box-shadow:inset -2px -3px 3px #4d234955;color:#fff}
+html body .df-stamp.current{outline:2px solid #5a2348;outline-offset:2px;border-style:solid}
+html body .df-next{background:linear-gradient(130deg,#5a2348,#743a65);border:0;color:#fff8f2;box-shadow:0 5px 0 #411936}
+html body .df-next strong,html body .df-next small{color:#fff8f2}
+html body .df-next .btn.pri{background:#e5eca7!important;border-color:#e5eca7!important;color:#364721!important;font-weight:750}
+html body .df .todo li:not(.dn){border-left:6px solid #b55b83;background:#fff7f9}
+html body .df .todo li.next{border-left-color:#6f264d;background:#fff2f6;outline:2px solid #ae6188}
+html body .df .todo li:not(.dn) .ck{appearance:none;border:2px solid #b35d85;background:#fff;border-radius:7px}
+html body .df .todo li:not(.dn) .ck:checked{appearance:auto}
+html body .df .todo li.dn .ck{accent-color:#63793e}
+html body .df-debt{border:2px solid #ad426c;background:#f9e3ec}
+html body .df-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+html body .df-day{display:grid;gap:4px;justify-items:center;background:#fffaf6;border:1px solid #e0cfd7;border-radius:9px;padding:7px 3px;color:#725767;font-size:11px}
+html body .df-day.full{background:#e4edb7;color:#4c602b;border-color:#b9cd83}
+html body .df-day.partial{background:#f6dce8;border-color:#d8abc1;color:#9a355b}
+html body .df-day.today{outline:2px solid #5a2348;outline-offset:1px}
+html body .df-day b{font-size:15px}
+html body #dailyBadge:not(.clear){background:#71264e;color:#fff3f7;border-color:#71264e;box-shadow:0 2px 0 #461832;font-weight:800}
+html body .df-pop{position:fixed;z-index:9500;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#fffaf4;border:2px solid #9cae6d;border-radius:17px;box-shadow:0 12px 30px #47243c26;padding:12px 18px;color:#52652c;width:max-content;max-width:calc(100vw - 30px);font-weight:700;animation:dfPop .35s cubic-bezier(.2,.8,.2,1.2)}
+html body .df-pop b{color:#5a2348}
+@keyframes dfPop{from{opacity:0;transform:translate(-50%,10px) scale(.94)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+@media(max-width:600px){html body .jrn{padding:16px}html body .jrn-stats{gap:5px}html body .jrn-stat{padding:9px 7px}html body .jrn-stat small{font-size:10px}html body .df-stamps{grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}html body .df-stamp .fruit{width:29px;height:29px}html body .df-pop{bottom:calc(80px + env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){html body .df-pop{animation:none}html body .jrn-track i{transition:none}}
+
 `;document.head.appendChild(s);
 }
 
@@ -243,7 +312,7 @@ function render(target,api){
       ${left!=null?(left>=0?`<span class="pill${left<=30?' hot':''}">Còn <b>${left}</b> ngày đến ngày thi ${fmtDate(g.exam)}</span>`:`<span class="pill">Ngày thi ${fmtDate(g.exam)} đã qua</span>`):'<span class="pill">Chưa đặt ngày thi</span>'}
       ${(()=>{const k=streak();return `<span class="pill${k.cur>=3?' hot':''}">Chuỗi <b>${k.cur}</b> ngày${k.best>k.cur?' · kỷ lục '+k.best:''}</span>`})()}
       <span class="pill">Mỗi ngày <b>${g.min||30}</b> phút${g.days?' · '+g.days+' ngày/tuần':''}</span>
-      ${left!=null&&left>0&&g.min?`<span class="pill">≈ <b>${Math.round(left*(+(g.days||7))/7*(+g.min)/60)}</b> giờ học còn lại</span>`:''}
+      ${left!=null&&left>0&&g.min?`<span class="pill">≈ <b>${Math.round(left*(+(g.days||7))/7*(+g.min)/60)}</b> giờ học dự kiến đến ngày thi</span>`:''}
     </div>
     <div class="tabs" role="tablist">
       <button class="tab" role="tab" data-hm="today" aria-selected="${tab==='today'}">Hôm nay</button>
@@ -264,6 +333,7 @@ function render(target,api){
   if(tab==='lich'&&!hasAsg())tab='today';
   if(tab!=='lich'&&tab!=='giao'&&window.MossyCal)window.MossyCal.close();
   ({today:renderToday,goals:renderGoals,prefs:renderPrefs,test:renderTest,giao:renderGiao,lich:renderLich,classroom:renderClassroom})[tab]();
+  if(tab!=='today')renderJourney();
   clearInterval(timer);
   timer=setInterval(()=>{const t=document.getElementById('hmT');if(!t){clearInterval(timer);return}const n=new Date();t.textContent=n.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
     const d=document.getElementById('hmD');if(d&&d.textContent!==todayStr(n))render(el,io);else{const gg=document.getElementById('hmG');if(gg)gg.textContent=greet(n.getHours());focusUpdateClock()}},20000);
@@ -287,6 +357,7 @@ function renderToday(){
   b.innerHTML=asgHTML()+`<div class="sbox"><div><b style="font-size:15px">${esc(msg)}</b><div class="strk" style="margin-top:8px" aria-label="14 ngày gần nhất">${strip.join('')}</div></div>
     <button class="btn" type="button" data-off style="height:38px">${td.x?'Bỏ đánh dấu học ngoài web':'Hôm nay tôi học ngoài web'}</button></div>
   `;
+  renderJourney();
   if(!hasAsg()&&window.MossyGarden?.demo){
     const wrap=document.createElement('details');wrap.className='sbox';wrap.style.display='block';
     wrap.innerHTML='<summary style="cursor:pointer">Chơi thử trang trí vườn · 1 xu cho mỗi ngày đủ bài</summary><div></div>';
@@ -298,7 +369,8 @@ function renderToday(){
  const add=b.querySelector('#dfAdd');if(add)add.onsubmit=e=>{e.preventDefault();const task=add.elements.task.value.trim(),dur=Number(add.elements.dur.value);
  if(!task||!Number.isFinite(dur)||dur<1||dur>240)return;
  const p=P(),key=dkey(new Date());p.dailyFocus=p.dailyFocus||{};const day=p.dailyFocus[key]||(p.dailyFocus[key]={tasks:[]});day.tasks.push({id:uid()+'-'+Date.now().toString(36),task:task.slice(0,160),dur,done:false});put(p);renderToday()};
-  b.onclick=e=>{if(e.target.closest('[data-asg-retry]')){ASG.who=null;ASG.error=false;renderToday();return}const del=e.target.closest('[data-own-del]');if(del){ownChange(del.dataset.date,del.dataset.ownDel,false,true);return}
+  b.onclick=e=>{const stamp=e.target.closest('[data-df-stamp]');if(stamp){const row=b.querySelector('[data-df-row="'+Number(stamp.dataset.dfStamp)+'"]');if(row){const details=row.closest('details');if(details)details.open=true;row.scrollIntoView({block:'center',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});row.querySelector('input')?.focus({preventScroll:true})}return}
+ if(e.target.closest('[data-asg-retry]')){ASG.who=null;ASG.error=false;renderToday();return}const del=e.target.closest('[data-own-del]');if(del){ownChange(del.dataset.date,del.dataset.ownDel,false,true);return}
  if(e.target.closest('[data-focus-next]')){const row=b.querySelector('.df .todo li.next');row?.scrollIntoView({block:'center',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});row?.querySelector('input')?.focus({preventScroll:true});return}
  if(e.target.closest('[data-golich]')){tab='lich';render(el,io);return}
     const nt=e.target.closest('[data-note]');if(nt){noteAsg(nt.dataset.note);return}
@@ -388,7 +460,7 @@ function loadAsg(){
  if(ASG.who===m||ASG.loading===m)return;
  ASG.doc=null;ASG.who=null;ASG.busy=true;ASG.loading=m;ASG.error=false;const badge=document.getElementById('dailyBadge');if(badge)badge.hidden=true;
  f.getDoc(f.doc(f.db,'assignments',m)).then(s=>{if(ASG.loading===m&&mail()===m)ASG.doc=s.exists()?s.data():null}).catch(e=>{if(ASG.loading===m&&mail()===m)ASG.error=true;console.warn('assignments',e)})
- .finally(()=>{if(ASG.loading!==m||mail()!==m)return;ASG.busy=false;ASG.loading=null;ASG.who=m;if(el&&(tab==='today'||tab==='lich')&&document.contains(el.querySelector('#hmBody')))render(el,io)});
+ .finally(()=>{if(ASG.loading!==m||mail()!==m)return;ASG.busy=false;ASG.loading=null;ASG.who=m;if(el&&document.contains(el.querySelector('#hmBody'))){if(tab==='today'||tab==='lich')render(el,io);else renderJourney()}});
 }
 function sortIt(a){return a.slice().sort((x,y)=>x.day-y.day||String(x.time||'').localeCompare(String(y.time||'')))}
 function itemLi(x,d,showDay){
@@ -442,6 +514,61 @@ function focusState(t,create=false){
  const done=today.filter(r=>r.done);debt.sort((a,b)=>a.date.localeCompare(b.date)||(a.time??1440)-(b.time??1440));
  return{today,todo,done,debt,deadline,cutoff,now,mins:todo.reduce((s,r)=>s+r.mins,0),estimated:todo.some(r=>r.estimated),next:todo[0]||debt[0],left:todo.length+debt.length};
 }
+
+function journeyMinutes(){
+ const p=P();let mins=0;
+ const today=dkey(new Date());
+ for(const [date,day] of Object.entries(p.dailyFocus||{})){if(date>today||!Array.isArray(day.tasks))continue;for(const x of day.tasks)if(x.done)mins+=estimate(x)[0]}
+ if(hasAsg()){
+  const D=ASG.doc,items=new Map(D.items.map(x=>[x.id,x]));
+  for(const [key,val] of Object.entries(D.done||{})){if(!val||!/^\d{8}_/.test(key)||key.slice(0,8)>today.replace(/-/g,''))continue;const x=items.get(key.slice(9));if(x)mins+=estimate(x)[0]}
+ }
+ return mins;
+}
+const hourLabel=n=>new Intl.NumberFormat('vi-VN',{maximumFractionDigits:1}).format(n)+' giờ';
+function journeyState(create=false){
+ const p=P(),g=p.goals||{},j=p.studyJourney||{},tracked=journeyMinutes()/60,prior=Math.max(0,Number(j.prior)||0),hours=tracked+prior;
+ const d=daysTo(g.exam),perWeek=(Number(g.min)||30)*(Number(g.days)||7)/60;
+ const remaining=d!=null&&d>0?perWeek*d/7:perWeek*12;
+ let target=Number(j.target);
+ if(!Number.isFinite(target)||target<=0){target=Math.max(1,Math.ceil(hours+remaining));if(create){p.studyJourney={target,prior,source:d!=null&&d>0?'exam':'12weeks'};put(p)}}
+ const band=g.O!=null&&Number.isFinite(Number(g.O))?Number(g.O).toFixed(1):isT()?'8.0':null;
+ return{hours,target,remaining:Math.max(0,target-hours),pct:Math.min(100,Math.floor(hours/target*100+1e-7)),band,prior,source:j.source|| (d!=null&&d>0?'exam':'12weeks')};
+}
+function renderJourney(){
+ const root=document.getElementById('dailyJourney');if(!root)return;
+ if(mail()&&F()&&(ASG.who!==mail()||ASG.error)){root.hidden=true;return}
+ const s=journeyState(true);root.hidden=false;
+ const open=!!root.querySelector('details[open]');
+ root.innerHTML='<section class="jrn" aria-label="Lộ trình học IELTS"><div class="jrn-head"><div><span class="jrn-kicker">Lộ trình của bạn</span><h2>'+ (s.band?'Chinh phục IELTS '+esc(s.band):'Hành trình IELTS')+'</h2><p>'+ (s.pct>=100?'Đã hoàn thành kế hoạch giờ học. Hãy kiểm tra band hiện tại.':'Mỗi bài hoàn thành đều góp vào mục tiêu giờ học.')+'</p></div><div class="jrn-percent" aria-label="Đã hoàn thành '+s.pct+' phần trăm kế hoạch">'+s.pct+'%</div></div><div class="jrn-track" role="progressbar" aria-label="Tiến độ mục tiêu giờ học" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+s.pct+'"><i style="width:'+s.pct+'%"></i></div><div class="jrn-milestones" aria-hidden="true"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div><div class="jrn-stats"><div class="jrn-stat"><small>Đã tích lũy</small><b>'+hourLabel(s.hours)+'</b></div><div class="jrn-stat"><small>Còn lại theo kế hoạch</small><b>'+hourLabel(s.remaining)+'</b></div><div class="jrn-stat"><small>Mục tiêu giờ học</small><b>'+hourLabel(s.target)+'</b></div></div><p class="jrn-info">Tính theo thời lượng ước tính của bài đã hoàn thành và giờ học nhập thêm. Phần trăm thể hiện tiến độ kế hoạch học, không phải band điểm dự đoán.</p><details class="jrn-settings" '+(open?'open':'')+'><summary>Điều chỉnh kế hoạch giờ học</summary><form><label>Tổng giờ mục tiêu<input type="number" name="target" min="1" max="10000" step="0.5" required value="'+s.target+'"></label><label>Giờ học ngoài web / trước đây<input type="number" name="prior" min="0" max="10000" step="0.5" required value="'+s.prior+'"></label><button type="submit" class="btn pri">Lưu</button></form><p class="jrn-info">'+(s.source==='12weeks'?'Mục tiêu ban đầu được tính theo kế hoạch 12 tuần vì chưa có ngày thi sắp tới.':s.source==='exam'?'Mục tiêu ban đầu được tính từ lịch học đến ngày thi.':'Bạn đã tự đặt mục tiêu giờ học.')+' Chỉ nhập giờ chưa được tính trong các bài trên web.</p></details></section>';
+ root.querySelector('form').onsubmit=e=>{e.preventDefault();const f=e.target,target=Number(f.elements.target.value),prior=Number(f.elements.prior.value);if(!Number.isFinite(target)||target<1||target>10000||!Number.isFinite(prior)||prior<0||prior>10000)return;const p=P();p.studyJourney={target,prior,source:'custom'};put(p);renderJourney()};
+}
+function fullWeek(t){
+ const p=P(),D=hasAsg()?ASG.doc:null;
+ return Array.from({length:7},(_,i)=>{const d=new Date(t);d.setDate(d.getDate()-6+i);const tasks=p.dailyFocus?.[dkey(d)]?.tasks||[];
+ let total=tasks.length,done=tasks.filter(x=>x.done).length;
+ if(D){const list=D.items.filter(x=>x.day===wd(d)&&inWk(x,d));total+=list.length;done+=list.filter(x=>(D.done||{})[akey(d,x.id)]).length}
+ return{d,total,done};
+ });
+}
+function stampHTML(s){
+ if(!s.today.length)return '';
+ const pct=Math.round(s.done.length/s.today.length*100);
+ return '<div class="df-stampwrap"><div class="df-stamphead"><strong>Chùm nho hôm nay</strong><b>'+s.done.length+'/'+s.today.length+' quả · '+pct+'%</b></div><div class="df-stamps" role="group" aria-label="Từng bài học hôm nay">'+s.today.map((r,i)=>'<button type="button" class="df-stamp '+(r.done?'ripe':'')+(s.next===r?' current':'')+'" data-df-stamp="'+i+'" aria-label="'+esc(r.x.task+' · '+(r.done?'Đã hoàn thành':'Chưa hoàn thành'))+'" title="'+esc(r.x.task)+'"><span class="fruit" aria-hidden="true">'+(r.done?'✓':'')+'</span><small>Bài '+(i+1)+'</small><small>'+(r.done?'Đã xong':'Chưa xong')+'</small></button>').join('')+'</div></div>';
+}
+function weekHTML(){
+ const data=fullWeek(new Date());const completed=data.filter(x=>x.total&&x.done===x.total).length;
+ return '<div class="df-stampwrap"><div class="df-stamphead"><strong>7 ngày gần nhất</strong><b>'+completed+' ngày đủ bài</b></div><div class="df-week">'+data.map((x,i)=>'<div class="df-day '+(x.total?x.done===x.total?'full':'partial':'')+(i===6?' today':'')+'" title="'+x.d.toLocaleDateString('vi-VN')+'"><span>'+(i===6?'Hôm nay':DAYS[wd(x.d)])+'</span><b>'+(x.total?x.done===x.total?'✓':x.done+'/'+x.total:'–')+'</b><small>'+x.d.getDate()+'/'+(x.d.getMonth()+1)+'</small></div>').join('')+'</div><p class="jrn-info">Tính theo lịch giao bài hiện tại và nhiệm vụ cá nhân đã lưu.</p></div>';
+}
+function focusCelebrate(){
+ if(!document.getElementById('dailyFocusBoard'))return;
+ const s=focusState(new Date()),j=journeyState(false);
+ const old=document.querySelector('.df-pop');old?.remove();
+ const toast=document.createElement('div');toast.className='df-pop';toast.setAttribute('role','status');
+ toast.innerHTML=s.today.length&&!s.todo.length?'<b>✓ Hoàn thành toàn bộ bài hôm nay!</b> · '+j.pct+'% kế hoạch giờ học':'<b>✓ Thêm một bài đã hoàn thành</b> · '+s.todo.length+' bài hôm nay còn lại';
+ document.body.appendChild(toast);setTimeout(()=>toast.remove(),3600);
+}
+
 function focusChrome(s){
  document.title=(s.left?'('+s.left+') ':'')+document.title.replace(/^\(\d+\)\s*/,'');
  const badge=document.getElementById('dailyBadge');
@@ -461,7 +588,7 @@ function focusRow(r,s){
  const {x,k,personal,done,mins,estimated,date,time,late}=r,a=okLink(realTestLink(x))?realTestLink(x):'';
  const L=window.MossyLog,need=!personal&&L&&L.kind(x),sm=done&&!personal&&L?L.summary((ASG.doc.done||{})[k],true):'';
  const tags=[late?'<span class="df-tag late">Quá hạn · ngày '+r.d.getDate()+'/'+(r.d.getMonth()+1)+'</span>':'',!late&&!done&&time!=null?'<span class="df-tag '+(time<s.now?'late':'')+'">'+(time<s.now?'Đã qua giờ học dự kiến ':'Bắt đầu ')+esc(x.time)+'</span>':'','<span class="df-tag">'+(estimated?'~':'')+mins+' phút</span>',personal?'<span class="df-tag">Cá nhân</span>':'',need&&!done?'<span class="df-tag">Nhập điểm khi xong</span>':''].join('');
- return '<li class="'+(done?'dn':late?'late':'')+(s.next===r?' next':'')+'"><input type="checkbox" class="ck" '+(personal?'data-own="'+esc(k)+'" data-date="'+esc(date)+'"':'data-ak="'+esc(k)+'"')+(done?' checked':'')+' aria-label="Đánh dấu đã xong: '+esc(x.task)+'"><div><b>'+esc(x.task)+'</b><div class="df-meta">'+tags+'</div>'+(x.note?'<p>'+esc(x.note)+'</p>':'')+(done&&!personal?'<p class="logl">'+(sm?esc(sm)+' ':'')+'<button type="button" class="lnk" data-note="'+esc(k)+'">'+(sm?'Sửa':'+ Ghi chú')+'</button></p>':'')+(personal?'<button type="button" class="df-del" data-own-del="'+esc(k)+'" data-date="'+esc(date)+'">Bỏ việc này</button>':'')+'</div>'+(!done&&a?'<a href="'+esc(a)+'"'+(a==='#lrT'?' data-jump':'')+extA(a)+'>'+esc(featName(a))+' →</a>':'<span></span>')+'</li>';
+ return '<li data-df-row="'+s.today.indexOf(r)+'" class="'+(done?'dn':late?'late':'')+(s.next===r?' next':'')+'"><input type="checkbox" class="ck" '+(personal?'data-own="'+esc(k)+'" data-date="'+esc(date)+'"':'data-ak="'+esc(k)+'"')+(done?' checked':'')+' aria-label="Đánh dấu đã xong: '+esc(x.task)+'"><div><b>'+esc(x.task)+'</b><div class="df-meta">'+tags+'</div>'+(x.note?'<p>'+esc(x.note)+'</p>':'')+(done&&!personal?'<p class="logl">'+(sm?esc(sm)+' ':'')+'<button type="button" class="lnk" data-note="'+esc(k)+'">'+(sm?'Sửa':'+ Ghi chú')+'</button></p>':'')+(personal?'<button type="button" class="df-del" data-own-del="'+esc(k)+'" data-date="'+esc(date)+'">Bỏ việc này</button>':'')+'</div>'+(!done&&a?'<a href="'+esc(a)+'"'+(a==='#lrT'?' data-jump':'')+extA(a)+'>'+esc(featName(a))+' →</a>':'<span></span>')+'</li>';
 }
 function asgHTML(){
  loadAsg();
@@ -469,13 +596,14 @@ function asgHTML(){
  const s=focusState(new Date(),true),{today,todo,done,debt,next,mins,cutoff}=s;
  const finished=today.length>0&&!todo.length,clear=finished&&!debt.length,[clock,urgent]=focusClock(s);
  focusChrome(s);const link=next&&okLink(realTestLink(next.x))?realTestLink(next.x):'';
- const header=clear?'Đã hoàn thành tất cả nhiệm vụ!':todo.length?'Hoàn thành nốt bài hôm nay nhé!':debt.length?'Bạn vẫn còn bài quá hạn':'Thêm việc cho hôm nay';
+ const header=clear?'Đủ 100% rồi!':todo.length===1?'Chỉ còn 1 bài nữa!':todo.length?'Hoàn thành 100% hôm nay':debt.length?'Vẫn còn bài quá hạn':'Thêm bài cần làm hôm nay';
  const sub=todo.length?'Đánh dấu từng bài sau khi hoàn thành.':debt.length?'Sau khi làm xong bài hôm nay, hãy làm bù các bài còn thiếu.':clear?'Tất cả nhiệm vụ đã hoàn thành.':'Chọn những việc quan trọng nhất cần làm.';
- return '<section class="df asg" id="dailyFocusBoard" aria-label="Nhiệm vụ hằng ngày"><div class="df-hero '+(clear?'clear':'')+'"><div class="df-head"><div><span class="df-kicker">Tiến độ học hôm nay</span><h2>'+header+'</h2><p>'+sub+'</p></div><div class="df-count"><strong>'+todo.length+'</strong><small>bài còn lại</small></div></div><div class="df-segs" role="progressbar" aria-label="Tiến độ nhiệm vụ hôm nay" aria-valuemin="0" aria-valuemax="'+Math.max(1,today.length)+'" aria-valuenow="'+done.length+'">'+Array.from({length:Math.min(today.length,100)},(_,i)=>'<i class="'+(i<Math.round(done.length/Math.max(1,today.length)*Math.min(today.length,100))?'done':'')+'"></i>').join('')+'</div><div class="df-stats"><div class="df-stat"><small>Đã hoàn thành</small><b>'+done.length+'/'+today.length+'</b></div><div class="df-stat"><small>Thời gian cần thêm</small><b>'+(s.estimated?'~':'')+mins+'p</b></div><div class="df-stat '+(debt.length?'bad':'')+'"><small>Bài quá hạn</small><b>'+debt.length+'</b></div></div><div class="df-deadline"><label for="dfCutoff">Giờ dự kiến hoàn thành</label><input type="time" id="dfCutoff" value="'+esc(cutoff)+'"><span id="dfClock" class="df-clock '+(urgent?'urgent':'')+'">'+esc(clock)+'</span></div>'+(s.estimated?'<p class="small">~ Ước tính 15 phút cho bài chưa có thời lượng.</p>':'')+'</div>'+
+ return '<section class="df asg" id="dailyFocusBoard" aria-label="Nhiệm vụ hằng ngày"><div class="df-hero '+(clear?'clear':'')+'"><div class="df-head"><div><span class="df-kicker">Tiến độ học hôm nay</span><h2>'+header+'</h2><p>'+sub+'</p></div><div class="df-count"><strong>'+todo.length+'</strong><small>bài còn lại</small></div></div>'+stampHTML(s)+'<div class="df-stats"><div class="df-stat"><small>Đã hoàn thành</small><b>'+done.length+'/'+today.length+'</b></div><div class="df-stat"><small>Thời gian cần thêm</small><b>'+(s.estimated?'~':'')+mins+'p</b></div><div class="df-stat '+(debt.length?'bad':'')+'"><small>Bài quá hạn</small><b>'+debt.length+'</b></div></div><div class="df-deadline"><label for="dfCutoff">Giờ dự kiến hoàn thành</label><input type="time" id="dfCutoff" value="'+esc(cutoff)+'"><span id="dfClock" class="df-clock '+(urgent?'urgent':'')+'">'+esc(clock)+'</span></div>'+(s.estimated?'<p class="small">~ Ước tính 15 phút cho bài chưa có thời lượng.</p>':'')+'</div>'+
  (next?'<div class="df-next"><div><small>'+(next.late?'Làm bù · '+next.d.getDate()+'/'+(next.d.getMonth()+1):'Việc tiếp theo · '+next.mins+' phút')+'</small><strong>'+esc(next.x.task)+'</strong></div>'+(link?'<a class="btn pri" href="'+esc(link)+'"'+(link==='#lrT'?' data-jump':'')+extA(link)+'>Làm ngay</a>':'<button class="btn pri" type="button" data-focus-next>Tập trung vào việc này</button>')+'</div>':'')+
  '<div class="df-section"><h3>Chưa hoàn thành hôm nay</h3><span>'+todo.length+' bài</span></div>'+(todo.length?'<ul class="todo">'+todo.map(r=>focusRow(r,s)).join('')+'</ul>':'<p class="small">'+(finished?'✓ Đã hoàn thành toàn bộ bài hôm nay.':'Chưa có bài nào cần làm.')+'</p>')+
  (debt.length?'<div class="df-debt"><div class="df-section"><h3>Bài quá hạn</h3><span>'+debt.length+' chưa xong</span></div><p class="small">Gồm các bài cá nhân chưa làm xong, bài cô giao trong 7 ngày qua và bài được giao riêng từ các tuần trước.</p><ul class="todo">'+debt.map(r=>focusRow(r,s)).join('')+'</ul></div>':'')+
  (done.length?'<details class="df-done" '+(finished?'open':'')+'><summary>✓ Đã hoàn thành · '+done.length+' bài</summary><ul class="todo">'+done.map(r=>focusRow(r,s)).join('')+'</ul></details>':'')+
+ weekHTML()+
  '<details class="df-extra"><summary>＋ Thêm việc cá nhân</summary><form class="df-add" id="dfAdd"><label>Việc cần làm<input name="task" required maxlength="160" placeholder="VD: chữa 5 câu Reading"></label><label>Thời lượng (phút)<input name="dur" type="number" min="1" max="240" required value="15"></label><button class="btn pri" type="submit">Thêm việc</button></form></details>'+
  (hasAsg()?'<div class="gb-row"><button class="btn" type="button" data-golich>Mở lịch học</button><span class="small">Bài được giao vẫn đồng bộ với lịch và vườn nho.</span></div>':'')+'</section>';
 }
@@ -484,9 +612,9 @@ function focusUpdateClock(){
 }
 function ownChange(date,id,done,remove){
  const p=P(),d=p.dailyFocus?.[date];if(!d||!Array.isArray(d.tasks))return;
- const row=d.tasks.find(x=>x.id===id);if(!row)return;
+ const row=d.tasks.find(x=>x.id===id);if(!row)return;const was=row.done;
  if(remove)d.tasks=d.tasks.filter(x=>x.id!==id);else{row.done=done;row.doneAt=done?Date.now():0}
- put(p);renderToday();
+ put(p);renderToday();if(done&&!remove&&!was)focusCelebrate();
 }
 /* Bài cũ còn nợ: 7 ngày gần nhất, chưa tick */
 let OLD_OPEN=false;
@@ -513,7 +641,7 @@ function oldToast(){
 }
 const itemOfKey=(items,k)=>{const id=k.slice(9);return (items||[]).find(i=>i.id===id)};
 const dateOfKey=k=>k.slice(6,8)+'/'+k.slice(4,6);
-function reAsg(){if(tab==='lich')renderLich();else if(tab==='today')renderToday()}
+function reAsg(){if(tab==='lich'){renderLich();renderJourney()}else if(tab==='today')renderToday()}
 function tickAsg(k,on){
   const f=F(),m=mail();if(!f||!m||!ASG.doc)return;
   const x=itemOfKey(ASG.doc.items,k),L=window.MossyLog;
@@ -524,9 +652,8 @@ function tickAsg(k,on){
 function commitAsg(k,val){
   const f=F(),m=mail();if(!f||!m||!ASG.doc)return;
   const account=gardenAccount();ASG.doc.done=ASG.doc.done||{};const was=ASG.doc.done[k];ASG.doc.done[k]=val;
-  if(val&&!was&&k.slice(0,8)<akey(new Date(),'').slice(0,8))setTimeout(oldToast,150);
   if(val&&!was){const p=P(),d=p.days=p.days||{},key=dkey(new Date());d[key]=d[key]||{};d[key].s=(d[key].s||0)+1;put(p)}
-  f.updateDoc(f.doc(f.db,'assignments',m),{['done.'+k]:val}).then(()=>{if(val&&account)window.MossyShop?.refresh(account);if(val&&!was&&window.MossyGame)MossyGame.award(10,'xong bài','assignment:'+k)}).catch(e=>{console.warn(e);ASG.doc.done[k]=was;alert('Chưa lưu được. Kiểm tra mạng rồi thử lại.');reAsg()});
+  f.updateDoc(f.doc(f.db,'assignments',m),{['done.'+k]:val}).then(()=>{if(val&&account)window.MossyShop?.refresh(account);if(val&&!was&&window.MossyGame)MossyGame.award(10,'xong bài','assignment:'+k);if(val&&!was&&mail()===m)focusCelebrate()}).catch(e=>{console.warn(e);ASG.doc.done[k]=was;alert('Chưa lưu được. Kiểm tra mạng rồi thử lại.');reAsg()});
   reAsg();
 }
 function noteAsg(k){
