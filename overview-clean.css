@@ -138,3 +138,34 @@ html body #app>.shell{overflow:visible}
  html body #app>.shell>.side .nav{position:fixed;bottom:0;top:auto;left:0;right:0}
  html body #app .mainc{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 }
+
+/* Feedback #10: a shallow cover so the vineyard starts nearer the first fold. */
+@media (min-width:651px){
+ html body.is-home #app .mhero{min-height:clamp(238px,18vw,310px)}
+ html body.is-home #app .mh-in{width:min(54vw,740px);padding:18px 0 19px;margin-left:max(5vw,calc((100vw - 1192px)/2))}
+ html body.is-home #app .mh-word{font-size:clamp(62px,5.5vw,94px);margin:0 0 .1em}
+ html body.is-home #app .mh-m{font-size:clamp(62px,5.5vw,94px)!important}
+ html body.is-home #app .mh-star{font-size:clamp(29px,2.8vw,47px)!important}
+ html body.is-home #app .mh-e{font-size:clamp(30px,2.9vw,47px)!important;top:83%}
+ html body.is-home #app .mh-tag{margin:clamp(19px,1.5vw,26px) 0 0;font-size:clamp(15px,1.2vw,20px)!important}
+ html body.is-home #app .mh-eyebrow{font-size:10px!important;margin:0 0 5px}
+ html body.is-home #app .mhero .mh-start{min-height:34px;padding:6px 13px;margin-top:8px;font-size:12px}
+ html body.is-home #app .mh-pills{margin-top:8px;gap:4px}
+ html body.is-home #app .mh-pills .pill{padding:4px 7px;font-size:10.5px}
+ html body.is-home #app .mhero img.mh-bg{object-position:55% 56%}
+}
+@media (min-width:651px) and (max-width:1000px){
+ html body.is-home #app .mh-in{width:58vw;margin-left:5vw;padding:15px 0 16px}
+ html body.is-home #app .mhero img.mh-bg{object-position:62% 56%}
+}
+@media (max-width:650px){
+ html body.is-home #app .mhero img.mh-bg{height:31vw;max-height:170px;min-height:110px}
+ html body.is-home #app .mhero::before{inset:max(88px,25vw) 0 auto;height:6vw}
+ html body.is-home #app .mh-in{padding:7px 15px 11px}
+ html body.is-home #app .mh-m{font-size:clamp(54px,15vw,74px)!important}
+ html body.is-home #app .mh-e{font-size:clamp(29px,8vw,38px)!important}
+ html body.is-home #app .mh-tag{margin:24px 0 0;font-size:15px!important}
+ html body.is-home #app .mhero .mh-start{min-height:35px;padding:7px 13px;margin-top:8px;font-size:12px}
+ html body.is-home #app .mh-pills{margin-top:7px;gap:4px}
+ html body.is-home #app .mh-pills .pill{padding:4px 7px;font-size:10px}
+}
