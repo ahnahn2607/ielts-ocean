@@ -586,9 +586,9 @@ function focusClock(s){
 }
 function focusRow(r,s){
  const {x,k,personal,done,mins,estimated,date,time,late}=r,a=okLink(realTestLink(x))?realTestLink(x):'';
- const L=window.MossyLog,need=!personal&&L&&L.kind(x),sm=done&&!personal&&L?L.summary((ASG.doc.done||{})[k],true):'';
- const tags=[late?'<span class="df-tag late">Quá hạn · ngày '+r.d.getDate()+'/'+(r.d.getMonth()+1)+'</span>':'',!late&&!done&&time!=null?'<span class="df-tag '+(time<s.now?'late':'')+'">'+(time<s.now?'Đã qua giờ học dự kiến ':'Bắt đầu ')+esc(x.time)+'</span>':'','<span class="df-tag">'+(estimated?'~':'')+mins+' phút</span>',personal?'<span class="df-tag">Cá nhân</span>':'',need&&!done?'<span class="df-tag">Nhập điểm khi xong</span>':''].join('');
- return '<li data-df-row="'+s.today.indexOf(r)+'" class="'+(done?'dn':late?'late':'')+(s.next===r?' next':'')+'"><input type="checkbox" class="ck" '+(personal?'data-own="'+esc(k)+'" data-date="'+esc(date)+'"':'data-ak="'+esc(k)+'"')+(done?' checked':'')+' aria-label="Đánh dấu đã xong: '+esc(x.task)+'"><div><b>'+esc(x.task)+'</b><div class="df-meta">'+tags+'</div>'+(x.note?'<p>'+esc(x.note)+'</p>':'')+(done&&!personal?'<p class="logl">'+(sm?esc(sm)+' ':'')+'<button type="button" class="lnk" data-note="'+esc(k)+'">'+(sm?'Sửa':'+ Ghi chú')+'</button></p>':'')+(personal?'<button type="button" class="df-del" data-own-del="'+esc(k)+'" data-date="'+esc(date)+'">Bỏ việc này</button>':'')+'</div>'+(!done&&a?'<a href="'+esc(a)+'"'+(a==='#lrT'?' data-jump':'')+extA(a)+'>'+esc(featName(a))+' →</a>':'<span></span>')+'</li>';
+ const L=window.MossyLog,need=!personal&&L,sm=done&&!personal&&L?L.summary((ASG.doc.done||{})[k],true):'';
+ const tags=[late?'<span class="df-tag late">Quá hạn · ngày '+r.d.getDate()+'/'+(r.d.getMonth()+1)+'</span>':'',!late&&!done&&time!=null?'<span class="df-tag '+(time<s.now?'late':'')+'">'+(time<s.now?'Đã qua giờ học dự kiến ':'Bắt đầu ')+esc(x.time)+'</span>':'','<span class="df-tag">'+(estimated?'~':'')+mins+' phút</span>',personal?'<span class="df-tag">Cá nhân</span>':'',need&&!done?'<span class="df-tag">Cần nộp ảnh'+(L.external(asgProofX(x))?' + số câu':'')+'</span>':!personal&&done&&!L?.hasProof((ASG.doc.done||{})[k])?'<span class="df-tag late">Chưa có ảnh minh chứng</span>':''].join('');
+ return '<li data-df-row="'+s.today.indexOf(r)+'" class="'+(done?'dn':late?'late':'')+(s.next===r?' next':'')+'"><input type="checkbox" class="ck" '+(personal?'data-own="'+esc(k)+'" data-date="'+esc(date)+'"':'data-ak="'+esc(k)+'"')+(done?' checked':'')+' aria-label="Đánh dấu đã xong: '+esc(x.task)+'"><div><b>'+esc(x.task)+'</b><div class="df-meta">'+tags+'</div>'+(x.note?'<p>'+esc(x.note)+'</p>':'')+(done&&!personal?'<p class="logl">'+(sm?esc(sm)+' ':'')+'<button type="button" class="lnk" data-note="'+esc(k)+'">'+(sm?'Xem / sửa minh chứng':'Nộp minh chứng')+'</button></p>':'')+(personal?'<button type="button" class="df-del" data-own-del="'+esc(k)+'" data-date="'+esc(date)+'">Bỏ việc này</button>':'')+'</div>'+(!done&&a?'<a href="'+esc(a)+'"'+(a==='#lrT'?' data-jump':'')+extA(a)+'>'+esc(featName(a))+' →</a>':'<span></span>')+'</li>';
 }
 function asgHTML(){
  loadAsg();
@@ -642,24 +642,76 @@ function oldToast(){
 const itemOfKey=(items,k)=>{const id=k.slice(9);return (items||[]).find(i=>i.id===id)};
 const dateOfKey=k=>k.slice(6,8)+'/'+k.slice(4,6);
 function reAsg(){if(tab==='lich'){renderLich();renderJourney()}else if(tab==='today')renderToday()}
+/* Proofs are private assignment data. A separate document avoids the parent
+   document size limit when proof rules are installed; compact inline fallback
+   keeps previously deployed rules functional. */
+const pendingAsg=new Set();
+const asgProofX=x=>({...x,link:realTestLink(x)});
+const proofPath=(f,m,k)=>f.doc(f.db,'assignments',m,'proofs',k);
+async function readAsgProof(m,k,v){
+  const L=window.MossyLog;if(!L)return '';
+  if(L.validProof(v?.proof))return v.proof;
+  if(v?.proofRef===true){const f=F(),s=await f.getDoc(proofPath(f,m,k)),image=s.exists()?s.data().image:'';
+    if(L.validProof(image))return image;
+    throw new Error('Không tìm thấy ảnh đã nộp. Hãy thử tải lại hoặc nộp lại ảnh.')}
+  return '';
+}
+async function showAsgProof(m,k,v,title){
+ try{const image=await readAsgProof(m,k,v);if(image)window.MossyLog.viewProof(image,title);else alert('Bài cũ này chưa có ảnh minh chứng.')}
+ catch(e){alert(e.message||'Không tải được ảnh minh chứng.')}
+}
+async function openAsgProof(k){
+ const x=itemOfKey(ASG.doc?.items||[],k),L=window.MossyLog,m=mail();if(!x||!L){reAsg();alert('Không mở được phần nộp minh chứng. Hãy tải lại trang.');return}
+ const prev=ASG.doc.done?.[k],p=L.isLog(prev)?{...prev}:{};
+ if(p.proofRef){try{p.proof=await readAsgProof(m,k,p)}catch(e){alert(e.message||'Không tải được ảnh cũ. Em có thể nộp lại ảnh.');delete p.proofRef}}
+ if(mail()!==m)return;
+ L.modal({x:asgProofX(x),date:dateOfKey(k),prev:p,proofRequired:true,onSave:v=>{if(mail()!==m)throw Error('Tài khoản đã thay đổi. Hãy mở lại bài.');return commitAsg(k,v)},onCancel:reAsg});
+}
 function tickAsg(k,on){
-  const f=F(),m=mail();if(!f||!m||!ASG.doc)return;
-  const x=itemOfKey(ASG.doc.items,k),L=window.MossyLog;
-  if(on&&x&&L&&L.kind(x)){if(window.MossyCal)window.MossyCal.close();
-    L.modal({x,date:dateOfKey(k),prev:(ASG.doc.done||{})[k],onSave:v=>commitAsg(k,v),onCancel:reAsg});reAsg();return}
-  commitAsg(k,on);
+ const f=F(),m=mail();if(!f||!m||!ASG.doc)return;
+ if(window.MossyCal)window.MossyCal.close();reAsg();
+ if(on){if(!pendingAsg.has(m+'|'+k))openAsgProof(k);return}
+ commitAsg(k,false).catch(e=>alert(e.message||'Chưa lưu được. Thử lại nhé.'));
 }
-function commitAsg(k,val){
-  const f=F(),m=mail();if(!f||!m||!ASG.doc)return;
-  const account=gardenAccount();ASG.doc.done=ASG.doc.done||{};const was=ASG.doc.done[k];ASG.doc.done[k]=val;
+async function commitAsg(k,val){
+ const f=F(),m=mail(),D=ASG.doc,L=window.MossyLog,lock=m+'|'+k;
+ if(!f||!m||!D)throw Error('Hãy đăng nhập và mở lại lịch học.');
+ const x=itemOfKey(D.items,k);if(!x)throw Error('Bài này không còn trong lịch học.');
+ if(val&&(!L?.validProof(val.proof)||(L.external(asgProofX(x))&&!L.validCount(val))))throw Error('Cần ảnh minh chứng và đủ thông tin trước khi tick.');
+ if(pendingAsg.has(lock))throw Error('Bài đang được lưu. Đợi một chút nhé.');
+ pendingAsg.add(lock);const account=gardenAccount(),was=D.done?.[k],ref=f.doc(f.db,'assignments',m);
+ let saved=val;
+ try{
+  if(val){
+   const {proof,...meta}=val;
+   try{
+    const batch=f.writeBatch(f.db);
+    saved={...meta,proofRef:true};
+    batch.set(proofPath(f,m,k),{image:proof,at:f.serverTimestamp()});
+    batch.update(ref,{['done.'+k]:saved});
+    await batch.commit();
+   }catch(e){
+    if(!/permission-denied|PERMISSION_DENIED/.test(String(e.code||e.message)))throw e;
+    const compact=proof.length<=45000?proof:await L.imageProof(proof,45000);
+    saved={...meta,proof:compact};
+    const snap=await f.getDoc(ref);
+    const current=snap.exists()?snap.data():D;
+    const bytes=new TextEncoder().encode(JSON.stringify({...current,done:{...(current.done||{}),[k]:saved}})).length;
+    if(bytes>850000)throw Error('Kho minh chứng tạm thời đã đầy. Báo cô để mở rộng lưu trữ. Bài vẫn chưa được tick.');
+    await f.updateDoc(ref,{['done.'+k]:saved});
+   }
+  }else await f.updateDoc(ref,{['done.'+k]:false});
+  if(mail()!==m||ASG.doc!==D)return;
+  D.done=D.done||{};D.done[k]=saved;
   if(val&&!was){const p=P(),d=p.days=p.days||{},key=dkey(new Date());d[key]=d[key]||{};d[key].s=(d[key].s||0)+1;put(p)}
-  f.updateDoc(f.doc(f.db,'assignments',m),{['done.'+k]:val}).then(()=>{if(val&&account)window.MossyShop?.refresh(account);if(val&&!was&&window.MossyGame)MossyGame.award(10,'xong bài','assignment:'+k);if(val&&!was&&mail()===m)focusCelebrate()}).catch(e=>{console.warn(e);ASG.doc.done[k]=was;alert('Chưa lưu được. Kiểm tra mạng rồi thử lại.');reAsg()});
   reAsg();
+  if(val&&account)window.MossyShop?.refresh(account);
+  if(val&&!was&&window.MossyGame)MossyGame.award(10,'xong bài','assignment:'+k);
+  if(val&&!was)focusCelebrate();
+ }catch(e){console.warn('assignment proof',e);if(mail()===m)reAsg();throw Error(e.message?.startsWith('Kho minh chứng')?e.message:'Chưa lưu được minh chứng. Kiểm tra mạng rồi thử lại; bài vẫn chưa được tick.')}
+ finally{pendingAsg.delete(lock)}
 }
-function noteAsg(k){
-  const x=itemOfKey(ASG.doc&&ASG.doc.items,k);if(!x||!window.MossyLog)return;
-  window.MossyLog.modal({x,date:dateOfKey(k),prev:ASG.doc.done[k],onSave:v=>commitAsg(k,v)});
-}
+function noteAsg(k){return openAsgProof(k)}
 
 const hasAsg=()=>!!(ASG.doc&&Array.isArray(ASG.doc.items)&&ASG.doc.items.length);
 /* Vườn nho: điều ước lưu trong hồ sơ của em, gửi kèm sang lịch để cô cũng đọc được */
@@ -682,7 +734,7 @@ function calMount(box,o){
 function renderLich(){
   const b=el.querySelector('#hmBody');if(!b)return;const D=ASG.doc;
   if(!hasAsg()){b.innerHTML='<p class="small" style="margin:0">Cô chưa giao bài nào cho bạn.</p>';return}
-  b.innerHTML=`<p class="small" style="margin:0">Bài cô giao lặp lại hằng tuần. Bấm vào một bài để xem chi tiết, mở đúng phần cần học và tick khi làm xong; bài của những ngày đã qua vẫn tick bù được.</p><div id="mcS"></div>`;
+  b.innerHTML=`<p class="small" style="margin:0">Bài cô giao lặp lại hằng tuần. Bấm vào một bài để mở phần cần học và nộp ảnh minh chứng trước khi đánh dấu hoàn thành; bài của những ngày đã qua vẫn tick bù được.</p><div id="mcS"></div>`;
   calMount(b.querySelector('#mcS'),{id:'stu',mode:'student',items:D.items.map(x=>({...x,link:realTestLink(x)})),done:D.done||{},onTick:(k,on)=>tickAsg(k,on),onEdit:k=>noteAsg(k)});
 }
 const GB={email:'',name:'',items:[],done:{},list:null,msg:''};
@@ -719,14 +771,14 @@ function weekDots(x){
 }
 function resultsHTML(items,done){
   const L=window.MossyLog;if(!L)return '';
-  const rows=Object.keys(done||{}).filter(k=>/^\d{8}_/.test(k)&&L.isLog(done[k])).sort().reverse();
-  if(!rows.length)return '<h3>Kết quả làm bài</h3><p class="small" style="margin:0">Chưa có kết quả nào. Khi em tick xong bài làm đề, web bắt em nhập số câu đúng và mức hiểu bài, kết quả hiện ở đây.</p>';
+  const rows=Object.keys(done||{}).filter(k=>/^\d{8}_/.test(k)&&!!done[k]).sort().reverse();
+  if(!rows.length)return '<h3>Kết quả làm bài</h3><p class="small" style="margin:0">Chưa có bài hoàn thành. Ảnh minh chứng và số câu đã làm sẽ hiện ở đây khi em nộp.</p>';
   const t0=Date.now()-14*864e5,agg={};
-  rows.forEach(k=>{const v=done[k],x=itemOfKey(items,k);if(!x||v.at<t0)return;const sk=L.skill(x)||'?';const a=agg[sk]=agg[sk]||{s:0,t:0,u:0,un:0,b:0,bn:0,n:0};a.n++;if(v.t){a.s+=v.s;a.t+=v.t}if(v.u){a.u+=v.u;a.un++}if(v.b!=null){a.b+=v.b;a.bn++}});
+  rows.forEach(k=>{const v=done[k],x=itemOfKey(items,k);if(!L.isLog(v)||!x||v.at<t0)return;const sk=L.skill(x)||'?';const a=agg[sk]=agg[sk]||{s:0,t:0,u:0,un:0,b:0,bn:0,n:0};a.n++;if(v.t){a.s+=v.s;a.t+=v.t}if(v.u){a.u+=v.u;a.un++}if(v.b!=null){a.b+=v.b;a.bn++}});
   const SN={L:'Listening',R:'Reading',W:'Writing',S:'Speaking','?':'Khác'};const sum=Object.entries(agg).map(([sk,a])=>`<span class="pill">${SN[sk]||sk} · ${a.n} bài${a.t?` · đúng <b>${Math.round(a.s/a.t*100)}%</b>`:''}${a.un?` · tự thấy hiểu ~${Math.round(a.u/a.un)}%`:''}${a.bn?` · band TB <b>${(a.b/a.bn).toFixed(1)}</b>`:''}</span>`).join('');
   const stH=L.statsHTML?L.statsHTML(items,done,30):'';
   return `<h3>Kết quả làm bài</h3>${stH}${sum?`<div class="res-sum">${sum}</div><p class="small" style="margin:0">Tính trong 14 ngày gần nhất. Nếu % đúng cao hơn hẳn mức em tự thấy hiểu, có thể em đang đoán đúng nhiều.</p>`:''}
-    <div style="overflow-x:auto"><table class="res-t"><thead><tr><th>Ngày</th><th>Bài</th><th>Kết quả</th></tr></thead><tbody>${rows.slice(0,30).map(k=>{const x=itemOfKey(items,k);return `<tr><td>${dateOfKey(k)}</td><td>${esc(x?x.task:'(bài đã xoá)')}</td><td>${esc(L.summary(done[k]))}</td></tr>`}).join('')}</tbody></table></div>`;
+    <div style="overflow-x:auto"><table class="res-t"><thead><tr><th>Ngày</th><th>Bài</th><th>Kết quả</th><th>Minh chứng</th></tr></thead><tbody>${rows.slice(0,30).map(k=>{const x=itemOfKey(items,k);return `<tr><td>${dateOfKey(k)}</td><td>${esc(x?x.task:'(bài đã xoá)')}</td><td>${esc(L.summary(done[k])||'Đã tick')}</td><td>${L.hasProof(done[k])?`<button type="button" class="btn" data-viewproof="${esc(k)}">Xem ảnh</button>`:'<span class="small" style="color:#9b3474">Chưa có ảnh (bài cũ)</span>'}</td></tr>`}).join('')}</tbody></table></div>`;
 }
 function renderGiao(){
   const b=el.querySelector('#hmBody');if(!b)return;gbList();
@@ -759,6 +811,7 @@ function renderGiao(){
   </div>`;
   const sync=()=>{b.querySelectorAll('.gb-it').forEach(r=>{const x=GB.items.find(i=>i.id===r.dataset.id);if(!x)return;r.querySelectorAll('[data-f]').forEach(i=>{x[i.dataset.f]=i.dataset.f==='day'?+i.value:i.value.trim()})});const n=b.querySelector('#gbN');if(n)GB.name=n.value.trim();const mm=b.querySelector('#gbM');if(mm)GB.tmsg=mm.value.trim().slice(0,160)};
   b.onclick=e=>{
+    const proof=e.target.closest('[data-viewproof]');if(proof){const k=proof.dataset.viewproof;showAsgProof(GB.email,k,GB.done[k],itemOfKey(GB.items,k)?.task);return}
     const o=e.target.closest('[data-gopen]');if(o){gbOpen(o.dataset.gopen);return}
     if(e.target.closest('[data-gload]')){gbOpen(b.querySelector('#gbE').value);return}
     if(e.target.closest('[data-add]')){sync();const last=GB.items[GB.items.length-1];GB.items.push({id:uid(),day:last?last.day:wd(new Date()),time:last?last.time:'',task:'',link:'',note:''});GB.msg='';renderGiao();const r=b.querySelectorAll('.gb-it .t');r.length&&r[r.length-1].focus();return}
@@ -769,7 +822,7 @@ function renderGiao(){
       GB.msg=`Đã thêm ${r.out.length} bài${r.bad.length?', bỏ qua dòng '+r.bad.join(', '):''}. Kiểm tra rồi bấm Lưu lịch.`;renderGiao();return}
     if(e.target.closest('[data-save]')){sync();const f=F();const items=GB.items.filter(x=>x.task).map(x=>Object.assign({id:x.id,day:x.day,time:x.time||'',task:x.task.slice(0,200),link:okLink(x.link)?x.link:'',note:(x.note||'').slice(0,200)},+x.dur>0&&+x.dur!==60?{dur:+x.dur}:{},/^\d{4}-\d{2}-\d{2}$/.test(x.wk||'')?{wk:x.wk}:{}));
       GB.msg='Đang lưu…';renderGiao();
-      f.setDoc(f.doc(f.db,'assignments',GB.email),{email:GB.email,name:GB.name,teacher:mail(),items,done:GB.done,tmsg:GB.tmsg||'',updatedAt:f.serverTimestamp()},{merge:true})
+      f.setDoc(f.doc(f.db,'assignments',GB.email),{email:GB.email,name:GB.name,teacher:mail(),items,tmsg:GB.tmsg||'',updatedAt:f.serverTimestamp()},{merge:true})
        .then(()=>{GB.items=items;GB.msg='Đã lưu. Học sinh tải lại trang là thấy.';GB.list=null;renderGiao()})
        .catch(e=>{console.warn(e);GB.msg='Chưa lưu được. Kiểm tra Firestore Rules đã dán chưa.';renderGiao()})}
   };
