@@ -107,3 +107,34 @@ html body #sourceShelf[hidden]{display:none!important}
  html body #gdBox .gd-stats{gap:5px}
  html body #gdBox .gd-st b{font-size:13px}
 }
+
+/* Feedback: keep the primary navigation accessible while scrolling. */
+html:has(#app:not([hidden])){scroll-padding-top:78px}
+html body #app>.shell{overflow:visible}
+@media (min-width:651px){
+ html body #app>.shell>.side{position:sticky;top:0;left:auto;right:auto;z-index:120;min-height:58px;height:auto;width:100%;box-sizing:border-box;padding:7px max(18px,calc((100vw - 1240px)/2));gap:10px;overflow:visible;flex-wrap:nowrap;align-items:center;background:#fffaf6;border:0;border-bottom:1px solid #e3d8dc;box-shadow:0 3px 12px #3a15300d}
+ html body #app>.shell>.side .brand{flex:0 0 auto;white-space:nowrap}
+ html body #app>.shell>.side .nav{display:flex;flex:1 1 0;min-width:0;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;gap:5px;padding:3px 0;justify-content:flex-start;overscroll-behavior-inline:contain}
+ html body #app>.shell>.side .nav::-webkit-scrollbar{display:none}
+ html body #app>.shell>.side .navlink{flex:0 0 auto;white-space:nowrap;min-height:36px;padding-inline:12px;box-shadow:none;border:1px solid #eadce4}
+ html body #app>.shell>.side .acct{flex:0 0 auto;max-width:260px;white-space:nowrap;box-shadow:none;gap:4px;padding:4px}
+ html body #app>.shell>.side .acct .btn{flex:none;white-space:nowrap;margin:0}
+ html body:not(.is-home) #app>.shell>.side{background:#5a2348;border-bottom:1px solid #703b5b;color:#fffaf6}
+ html body:not(.is-home) #app>.shell>.side::after{display:none;content:none}
+ html body:not(.is-home) #app>.shell>.side .navlink{border-color:transparent}
+ html body.is-home #app .mh-in{padding-top:28px;padding-bottom:24px}
+}
+@media (min-width:1250px){html body #app>.shell>.side .nav{justify-content:center}}
+@media (min-width:651px) and (max-width:1000px){
+ html body #app>.shell>.side{padding:6px 12px;gap:8px}
+ html body #app>.shell>.side .navlink{padding-inline:9px;font-size:12px!important}
+ html body #app>.shell>.side .acct .who{display:none!important}
+ html body #app>.shell>.side .acct .av{display:none}
+}
+@media (max-width:650px){
+ html:has(#app:not([hidden])){scroll-padding-top:68px;scroll-padding-bottom:calc(75px + env(safe-area-inset-bottom))}
+ html body #app>.shell>.side{position:sticky;top:0;z-index:120;overflow:visible}
+ /* Keep the existing persistent bottom navigation on phones. */
+ html body #app>.shell>.side .nav{position:fixed;bottom:0;top:auto;left:0;right:0}
+ html body #app .mainc{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+}
