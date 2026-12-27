@@ -64,7 +64,9 @@ function css(){
 .asg h3{margin:0;font-size:15px}
 .todo li.dn{opacity:.75}
 .todo li.dn b{text-decoration:line-through}
-.asg .old{margin-top:12px;padding:10px 12px;border-radius:14px;border:1px dashed rgba(155,52,116,.35);background:rgba(155,52,116,.04)}
+.asg .old{margin:12px 0;padding:12px 14px;border-radius:14px;border:2px solid #C8325B;background:#FFF1F4}
+.asg .old summary b{color:#A1203F;font-size:16px}
+.asg .debt{margin:8px 0 0;padding:8px 12px;border-radius:12px;background:#C8325B;color:#fff;font-weight:600;font-size:14px}
 .asg .old summary{cursor:pointer}
 .asg .old .oldd{display:inline-block;margin-right:8px;padding:1px 8px;border-radius:99px;background:#F3DDE8;color:#7A2557;font-size:12px;font-weight:600}
 #oldToast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9500;display:flex;gap:12px;align-items:center;max-width:min(420px,calc(100vw - 32px));padding:14px 16px;border-radius:18px;background:#FFF7FA;border:1px solid #F0C6D8;box-shadow:0 12px 32px rgba(90,35,72,.22);color:#5A2348;animation:otIn .35s cubic-bezier(.3,1.4,.5,1)}
@@ -349,24 +351,31 @@ function asgHTML(){
   const mon=new Date(t);mon.setDate(t.getDate()-w);
   const done=L.filter(x=>(D.done||{})[akey(t,x.id)]).length;
   const pct=L.length?Math.round(done/L.length*100):0;
-  const next=L.find(x=>!(D.done||{})[akey(t,x.id)]),link=next&&okLink(realTestLink(next))?realTestLink(next):'';
-  const action=next?'<div class="hm-next"><div><span class="hm-next-label">Bài tiếp theo</span><strong>'+esc(next.task)+'</strong></div>'+(link?'<a class="btn pri" href="'+esc(link)+'"'+(link==='#lrT'?' data-jump':'')+extA(link)+'>Làm ngay →</a>':'')+'</div>':'';
+  const debt=oldList(t),dn=debt[0];
+  const next=dn?dn[0]:L.find(x=>!(D.done||{})[akey(t,x.id)]),link=next&&okLink(realTestLink(next))?realTestLink(next):'';
+  const left=debt.length+L.length-done;
+  try{if(!window.__baseTitle)window.__baseTitle=document.title.replace(/^\(\d+\)\s*/,'');document.title=(left?'('+left+') ':'')+window.__baseTitle}catch(e){}
+  const action=next?'<div class="hm-next"><div><span class="hm-next-label">'+(dn?'Trả nợ trước · bài ngày '+dn[1].getDate()+'/'+(dn[1].getMonth()+1):'Bài tiếp theo')+'</span><strong>'+esc(next.task)+'</strong></div>'+(link?'<a class="btn pri" href="'+esc(link)+'"'+(link==='#lrT'?' data-jump':'')+extA(link)+'>Làm ngay →</a>':'')+'</div>':'';
   return `<div class="asg"><h3>Bài cần làm hôm nay${L.length?` · ${done}/${L.length} xong`:''}</h3>
-    ${L.length?`<div class="asg-pg" role="progressbar" aria-valuemin="0" aria-valuemax="${L.length}" aria-valuenow="${done}" aria-label="Tiến độ hôm nay"><i style="width:${pct}%"></i></div><p class="small" style="margin:0">${done===L.length?'Xong hết bài hôm nay.':`Còn ${L.length-done} bài. Tick ô bên trái khi làm xong.`}</p>`:''}
+    ${L.length?`<div class="asg-pg" role="progressbar" aria-valuemin="0" aria-valuemax="${L.length}" aria-valuenow="${done}" aria-label="Tiến độ hôm nay"><i style="width:${pct}%"></i></div><p class="small" style="margin:0">${done===L.length?(debt.length?'Bài hôm nay xong rồi, nhưng vẫn còn nợ bài cũ.':'Xong hết bài hôm nay.'):`Còn ${L.length-done} bài. Tick ô bên trái khi làm xong.`}</p>`:''}
+    ${debt.length?`<p class="debt">Còn nợ ${debt.length} bài của mấy ngày trước. Chừng nào trả hết nợ thì hôm nay mới tính là xong.</p>`:''}
     ${action}
-    ${L.length?`<ul class="todo">${L.map(x=>itemLi(x,t,false)).join('')}</ul>`:'<p class="small" style="margin:0">Hôm nay cô không giao bài. Bạn có thể nghỉ hoặc luyện nghe theo sở thích.</p><a class="btn" href="#dictation">Luyện dictation →</a>'}
     ${oldHTML(t)}
+    ${L.length?`<ul class="todo">${L.map(x=>itemLi(x,t,false)).join('')}</ul>`:'<p class="small" style="margin:0">Hôm nay cô không giao bài. Bạn có thể nghỉ hoặc luyện nghe theo sở thích.</p><a class="btn" href="#dictation">Luyện dictation →</a>'}
     <div class="gb-row"><button class="btn" type="button" data-golich style="height:36px">Mở lịch học (${D.items.filter(x=>!x.wk||x.wk===wkOf(t)).length} bài tuần này)</button><span class="small">Xem theo ngày, tuần, tháng, tick bài các ngày trước và thêm vào Google Calendar.</span></div></div>`;
 }
 /* Bài cũ còn nợ: 7 ngày gần nhất, chưa tick */
 let OLD_OPEN=false;
-function oldHTML(t){
+function oldList(t){
   const D=ASG.doc,out=[];
-  for(let b=1;b<=7;b++){const d=new Date(t);d.setDate(t.getDate()-b);d.setHours(12,0,0,0);
+  for(let b=7;b>=1;b--){const d=new Date(t);d.setDate(t.getDate()-b);d.setHours(12,0,0,0);
     sortIt(D.items.filter(x=>x.day===wd(d)&&inWk(x,d))).forEach(x=>{if(!(D.done||{})[akey(d,x.id)])out.push([x,d])})}
+  return out;
+}
+function oldHTML(t){
+  const out=oldList(t);
   if(!out.length)return '';
-  OLD_OPEN=!!window.__oldOpen;
-  return `<details class="old" ${out.length<=3||OLD_OPEN?'open':''} ontoggle="window.__oldOpen=this.open"><summary><b>Bài cũ còn nợ · ${out.length}</b> <span class="small">của 7 ngày qua, làm bù rồi tick ở đây</span></summary>
+  return `<details class="old" open><summary><b>Còn nợ ${out.length} bài</b> <span class="small">của 7 ngày qua, bài cũ nhất ở trên cùng. Làm bù rồi tick ở đây.</span></summary>
     <ul class="todo">${out.map(([x,d])=>itemLi(x,d,true).replace('<b>',`<span class="oldd">${d.getDate()}/${d.getMonth()+1}</span><b>`)).join('')}</ul></details>`;
 }
 function oldToast(){
