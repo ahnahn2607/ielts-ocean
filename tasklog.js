@@ -33,14 +33,47 @@ function total(x){
   return 10;
 }
 const isLog=v=>v&&typeof v==='object';
+const external=x=>{
+ const link=String(x.link||'').trim();
+ if(/^https?:\/\//i.test(link)){try{return new URL(link).origin!==location.origin}catch(_){return true}}
+ return /\b(?:youpass|real\s*ielts\s*exams|realieltsexams|dolenglish|luyennoi|theieltsdictionary)\b|Luyện Nói|https?:\/\//i.test((x.task||'')+' '+(x.note||''));
+};
+const validProof=s=>typeof s==='string'&&s.length<=300000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(s);
+const validCount=v=>Number.isInteger(v?.c)&&Number.isInteger(v?.ct)&&v.c>0&&v.c===v.ct&&v.ct<=1000;
+const hasProof=v=>isLog(v)&&(validProof(v.proof)||v.proofRef===true);
+function imageProof(file,max=260000){
+ return new Promise((resolve,reject)=>{
+  const src=typeof file==='string'?file:URL.createObjectURL(file),img=new Image();
+  const clean=()=>{if(typeof file!=='string')URL.revokeObjectURL(src)};
+  img.onerror=()=>{clean();reject(new Error('Không đọc được ảnh. Hãy chọn ảnh PNG, JPEG hoặc WebP.'))};
+  img.onload=()=>{try{
+   const cv=document.createElement('canvas'),cx=cv.getContext('2d');let scale=Math.min(1,1800/Math.max(img.naturalWidth,img.naturalHeight)),data='';
+   for(let i=0;i<11;i++){
+    cv.width=Math.max(1,Math.round(img.naturalWidth*scale));cv.height=Math.max(1,Math.round(img.naturalHeight*scale));
+    cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(img,0,0,cv.width,cv.height);
+    data=cv.toDataURL('image/jpeg',Math.max(.38,.83-i*.055));
+    if(data.length<=max&&validProof(data)){resolve(data);return}scale*=.83;
+   }
+   reject(new Error('Ảnh quá lớn. Hãy cắt vùng hiển thị kết quả rồi thử lại.'));
+  }catch(e){reject(e)}finally{clean()}};
+  img.src=src;
+ });
+}
+function viewProof(src,title){
+ if(!validProof(src))return;
+ css();const bg=document.createElement('div');bg.className='tl-bg';bg.innerHTML='<div class="tl tl-view" role="dialog" aria-modal="true"><div class="tl-acthead"><h3>'+esc(title||'Minh chứng làm bài')+'</h3><button type="button" class="btn" data-close>Đóng</button></div><img alt="Ảnh minh chứng của học sinh" src="'+src+'"><a class="btn" download="minh-chung.jpg" href="'+src+'">Tải ảnh</a></div>';
+ const close=()=>{bg.remove();document.removeEventListener('keydown',kd)},kd=e=>{if(e.key==='Escape')close()};bg.onclick=e=>{if(e.target===bg||e.target.closest('[data-close]'))close()};document.body.appendChild(bg);document.addEventListener('keydown',kd);bg.querySelector('button').focus();
+}
 function summary(v,short){
   if(!isLog(v))return '';
   const b=[];
+  if(v.c!=null&&v.ct)b.push('Đã làm '+v.c+'/'+v.ct+' câu');
   if(v.s!=null&&v.t)b.push(v.s+'/'+v.t+' câu ('+Math.round(v.s/v.t*100)+'%)');
   if(v.b!=null)b.push('band '+(+v.b).toFixed(1));
   if(v.u)b.push('hiểu ~'+v.u+'%');
   if(!short&&v.w&&v.w.length){const c={};v.w.forEach(w=>c[w.ty]=(c[w.ty]||0)+1);b.push('sai: '+Object.entries(c).map(([t,n])=>t+' ×'+n).join(', '))}
   if(!short&&v.e&&v.e.length)b.push('lý do: '+v.e.join(', '));
+  if(hasProof(v))b.push('Có minh chứng');
   if(v.n)b.push(short?'“'+(v.n.length>40?v.n.slice(0,40)+'…':v.n)+'”':'“'+v.n+'”');
   return b.join(' · ');
 }
@@ -83,18 +116,21 @@ function css(){
 .tl .wr{padding-bottom:6px;border-bottom:1px dashed var(--line)}
 .tl{width:min(560px,100%)}
 .tl :focus-visible{outline:2px solid #78966d;outline-offset:2px}
+.tl-proof{border:1.5px dashed #b28aa2;border-radius:15px;background:#f9eff5;padding:13px;display:grid;gap:8px;color:#60334e}.tl-proof strong{font-size:14px}.tl-proof p{font-size:12px;margin:0;color:#74606a}.tl-proof .tl-paste{border:1px solid #cba9be;border-radius:10px;padding:12px;background:white;cursor:pointer;text-align:center;font-size:13px}.tl-proof img{width:100%;max-height:240px;object-fit:contain;border-radius:9px;background:#fff}.tl-proof .tl-file{display:flex;gap:8px;flex-wrap:wrap}.tl-proof input[type=file]{max-width:100%;font-size:12px}.tl-proof [hidden]{display:none!important}.tl-proof .tl-status{font-size:12px;color:#536e3a}.tl-proof .tl-status.bad{color:#9b3474}.tl-required{color:#9b3474;font-size:12px;font-weight:700}.tl-view{width:min(850px,100%)}.tl-view img{width:100%;max-height:75vh;object-fit:contain;background:#f3efec}.tl-acthead{display:flex;align-items:center;justify-content:space-between;gap:10px}
 `;document.head.appendChild(s);
 }
 
 /* o: {x, date:'15/12', prev, onSave(v), onCancel()} */
 function modal(o){
   css();
-  const x=o.x,k=kind(x),sk=skill(x),p=isLog(o.prev)?o.prev:{},need=!!k;
+  const x=o.x,k=kind(x),sk=skill(x),p=isLog(o.prev)?o.prev:{},proofRequired=!!o.proofRequired,outside=proofRequired&&external(x),need=!!k||proofRequired;
   const tt=p.t||total(x),hearT=sk==='R'?'Em đọc hiểu được khoảng bao nhiêu bài?':'Em nghe hiểu được khoảng bao nhiêu?';
   const bg=document.createElement('div');bg.className='tl-bg';
   bg.innerHTML=`<div class="tl" role="dialog" aria-modal="true" aria-labelledby="tlH">
-    <h3 id="tlH">${need?'Ghi kết quả rồi tick xong':'Ghi chú cho bài này'}</h3>
+    <h3 id="tlH">${proofRequired?'Nộp minh chứng hoàn thành':need?'Ghi kết quả rồi tick xong':'Ghi chú cho bài này'}</h3>
     <p class="sub">${esc(x.task)}${o.date?' · '+esc(o.date):''}</p>
+    ${proofRequired?`<div class="tl-proof"><strong>Ảnh minh chứng <span class="tl-required">* Bắt buộc</span></strong><p>Chụp màn hình có kết quả bài làm của em. Dán bằng Ctrl+V / Cmd+V hoặc tải ảnh từ máy.</p><button type="button" class="tl-paste" id="tlPaste">Bấm vào đây rồi dán ảnh / thả ảnh vào đây</button><input type="file" id="tlFile" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp"><img id="tlPreview" alt="Xem trước ảnh minh chứng" hidden><div class="tl-file"><button type="button" class="btn" data-removeproof hidden>Bỏ ảnh</button></div><span class="tl-status" id="tlProofState" role="status">Chưa có ảnh</span></div>`:''}
+    ${outside?`<label class="q">Số câu đã hoàn thành <span class="tl-required">* Bắt buộc</span><span class="row"><input id="tlC" type="number" min="1" max="1000" step="1" inputmode="numeric" value="${p.c??''}" aria-label="Số câu đã làm"> / <input id="tlCT" type="number" min="1" max="1000" step="1" inputmode="numeric" value="${p.ct??''}" aria-label="Tổng số câu được giao"> câu được giao</span><span class="hint2">Nhập số câu hoặc phần việc cô giao. Bài không có câu hỏi: tính 1 phần việc. Chỉ tick khi làm đủ.</span></label>`:''}
     ${k==='lr'?`<label class="q">Số câu đúng <span class="row"><input type="number" id="tlS" min="0" max="60" inputmode="numeric" value="${p.s!=null?p.s:''}" aria-label="Số câu đúng"> / <input type="number" id="tlT" min="1" max="60" inputmode="numeric" value="${tt}" aria-label="Tổng số câu"> <span class="pct" id="tlP"></span></span></label>`:''}
     ${k==='band'?`<label class="q">Band của bài này <select id="tlB"><option value="">Chọn band</option>${BANDS.map(b=>`<option${p.b!=null&&(+p.b).toFixed(1)===b?' selected':''}>${b}</option>`).join('')}</select></label>`:''}
     ${k==='lr'?`<div class="q" style="display:grid;gap:6px;font-size:14px;font-weight:600">${hearT}<div class="chips" role="group" aria-label="${esc(hearT)}">${[25,50,75,100].map(u=>`<button type="button" class="chip" data-u="${u}" aria-pressed="${p.u===u}">${u===100?'Gần hết':'~'+u+'%'}</button>`).join('')}</div></div>
@@ -105,7 +141,12 @@ function modal(o){
   </div>`;
   document.body.appendChild(bg);
   const $=s=>bg.querySelector(s),E=$('#tlE');
-  const st={u:p.u||0,e:(p.e||[]).slice()};
+  const st={u:p.u||0,e:(p.e||[]).slice()};let proof=validProof(p.proof)?p.proof:'',busy=false,saving=false,serial=0;
+  const paint=()=>{if(!proofRequired)return;const im=$('#tlPreview'),status=$('#tlProofState');im.hidden=!proof;if(proof)im.src=proof;else im.removeAttribute('src');$('[data-removeproof]').hidden=!proof;status.textContent=busy?'Đang xử lý ảnh…':proof?'✓ Đã đính kèm ảnh':'Chưa có ảnh';status.classList.remove('bad');$('[data-ok]').disabled=busy||saving};
+  const accept=async file=>{if(saving||!file)return;if(!/^image\/(png|jpeg|webp|gif|bmp|x-ms-bmp)$/i.test(file.type)||file.size>20*1024*1024){E.textContent='Chọn ảnh PNG/JPEG/WebP dưới 20 MB.';return}
+   const id=++serial;busy=true;paint();try{const img=await imageProof(file);if(id===serial){proof=img;E.textContent=''}}catch(e){if(id===serial)E.textContent=e.message||'Không xử lý được ảnh.'}finally{if(id===serial){busy=false;paint()}}};
+  const paste=e=>{if(!proofRequired||saving)return;const f=[...(e.clipboardData?.items||[])].find(i=>i.kind==='file'&&i.type.startsWith('image/'))?.getAsFile();if(f){e.preventDefault();accept(f)}};
+  if(proofRequired){document.addEventListener('paste',paste);$('#tlFile').onchange=e=>{accept(e.target.files[0]);e.target.value=''};$('#tlPaste').ondragover=e=>{e.preventDefault()};$('#tlPaste').ondrop=e=>{e.preventDefault();accept(e.dataTransfer.files[0])};paint()}
   const QL=QT[sk]||QT[''],WL=WHY[sk]||WHY[''];
   const row=(w={})=>`<div class="wr"><input type="number" min="1" max="60" class="wq" placeholder="Câu" value="${w.q||''}" aria-label="Số câu"><select class="wt" aria-label="Dạng bài"><option value="">Dạng bài…</option>${QL.map(t=>`<option${w.ty===t?' selected':''}>${esc(t)}</option>`).join('')}</select><select class="wy" aria-label="Lý do sai"><option value="">Lý do…</option>${WL.map(t=>`<option${w.r===t?' selected':''}>${esc(t)}</option>`).join('')}</select><input type="text" class="wn" maxlength="80" placeholder="Ghi thêm (nếu cần)" value="${esc(w.n||'')}"><button type="button" class="wx" data-delw aria-label="Bỏ dòng này">×</button></div>`;
   const W=$('#tlW');
@@ -113,17 +154,22 @@ function modal(o){
   if(W){(p.w||[]).forEach(w=>W.insertAdjacentHTML('beforeend',row(w)));if(!(p.w||[]).length)fill()}
   const pct=()=>{const s=$('#tlS'),t=$('#tlT'),P=$('#tlP');if(!s||!P)return;const a=+s.value,b=+t.value;P.textContent=s.value!==''&&b>0&&a<=b?Math.round(a/b*100)+'% đúng':''};
   pct();
-  const close=()=>{bg.remove();document.removeEventListener('keydown',kd)};
-  const kd=e=>{if(e.key==='Escape'){close();o.onCancel&&o.onCancel()}};document.addEventListener('keydown',kd);
+  const close=()=>{++serial;bg.remove();document.removeEventListener('keydown',kd);document.removeEventListener('paste',paste)};
+  const kd=e=>{if(e.key==='Escape'&&!saving){close();o.onCancel&&o.onCancel()}};document.addEventListener('keydown',kd);
   bg.addEventListener('input',e=>{E.textContent='';pct();if(e.target.id==='tlS'||e.target.id==='tlT')fill()});
-  bg.onclick=e=>{
+  bg.onclick=async e=>{
+    if(saving)return;
+    if(e.target.closest('[data-removeproof]')){++serial;busy=false;proof='';paint();return}
     if(e.target===bg||e.target.closest('[data-x]')){close();o.onCancel&&o.onCancel();return}
     const u=e.target.closest('[data-u]');if(u){st.u=st.u===+u.dataset.u?0:+u.dataset.u;bg.querySelectorAll('[data-u]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.u===st.u));return}
     if(e.target.closest('[data-addw]')){W.insertAdjacentHTML('beforeend',row());return}
     const dw=e.target.closest('[data-delw]');if(dw){dw.parentElement.remove();return}
     const er=e.target.closest('[data-e]');if(er){const v=er.dataset.e,i=st.e.indexOf(v);i<0?st.e.push(v):st.e.splice(i,1);er.setAttribute('aria-pressed',i<0);return}
     if(e.target.closest('[data-ok]')){
+      if(busy)return;
       const v={v:1,at:Date.now()};
+      if(proofRequired){if(!validProof(proof)){E.textContent='Em cần dán hoặc tải ảnh minh chứng trước khi hoàn thành.';$('#tlPaste').focus();return}v.proof=proof}
+      if(outside){const a=$('#tlC'),b=$('#tlCT');v.c=a.value===''?0:Number(a.value);v.ct=b.value===''?0:Number(b.value);if(!validCount(v)){E.textContent='Nhập đủ số câu đã làm và tổng số câu được giao (phải hoàn thành toàn bộ).';a.focus();return}}
       if(k==='lr'){const s=$('#tlS'),t=$('#tlT');const a=s.value===''?NaN:Math.round(+s.value),b=Math.round(+t.value);
         if(isNaN(a)){E.textContent='Nhập số câu đúng trước đã.';s.focus();return}
         if(!(b>0)||a<0||a>b){E.textContent='Số câu đúng phải từ 0 đến '+(b>0?b:'tổng số câu')+'.';s.focus();return}
@@ -135,7 +181,8 @@ function modal(o){
         const ee=[...new Set(rows.map(w=>w.r).filter(Boolean))];if(ee.length)v.e=ee.slice(0,5)}
       if(k==='band'){const b=$('#tlB').value;if(!b){E.textContent='Chọn band trước đã.';$('#tlB').focus();return}v.b=+b}
       const n=$('#tlN').value.trim().slice(0,160);if(n)v.n=n;
-      close();o.onSave&&o.onSave(v)}
+      saving=true;$('[data-ok]').disabled=true;$('[data-ok]').textContent='Đang lưu…';
+      try{await o.onSave?.(v);close()}catch(e){E.textContent=e?.message||'Chưa lưu được. Thử lại nhé.';saving=false;$('[data-ok]').disabled=false;$('[data-ok]').textContent=need?'Lưu và tick xong':'Lưu ghi chú'}}
   };
   const f=$('#tlS')||$('#tlB')||$('#tlN');setTimeout(()=>f&&f.focus(),30);
 }
@@ -174,5 +221,5 @@ function statsHTML(items,done,days){
     ${Wh.length?`<p class="small" style="margin:0">Lý do sai: ${Wh.map(([r,n])=>esc(r)+' ('+n+')').join(' · ')}</p>`:''}
     ${tip?`<p class="st-tip">${tip}</p>`:''}</div>`;
 }
-window.MossyLog={kind,skill,total,summary,modal,isLog,statsHTML,QT,WHY};
+window.MossyLog={kind,skill,total,summary,modal,isLog,statsHTML,QT,WHY,external,validProof,validCount,hasProof,imageProof,viewProof};
 })();
