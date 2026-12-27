@@ -333,12 +333,19 @@ function render(target,api){
   if(tab==='lich'&&!hasAsg())tab='today';
   if(tab!=='lich'&&tab!=='giao'&&window.MossyCal)window.MossyCal.close();
   ({today:renderToday,goals:renderGoals,prefs:renderPrefs,test:renderTest,giao:renderGiao,lich:renderLich,classroom:renderClassroom})[tab]();
-  if(tab!=='today')renderJourney();
+  if(tab!=='today'){const gd=document.getElementById('gdBox');if(gd){gd.hidden=true;gd.replaceChildren()}renderJourney()}
   clearInterval(timer);
   timer=setInterval(()=>{const t=document.getElementById('hmT');if(!t){clearInterval(timer);return}const n=new Date();t.textContent=n.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
     const d=document.getElementById('hmD');if(d&&d.textContent!==todayStr(n))render(el,io);else{const gg=document.getElementById('hmG');if(gg)gg.textContent=greet(n.getHours());focusUpdateClock()}},20000);
 }
 
+function compactGarden(box){
+ const gd=box.querySelector('.gd'),stats=gd?.querySelector('.gd-stats');if(!gd||!stats)return;
+ // Keep the interactive art, the shop bar, and compact level stats visible. Secondary garden controls live behind one disclosure.
+ const detail=document.createElement('details');detail.className='gd-more';const sum=document.createElement('summary');sum.textContent='Điều ước, chuông gió và chi tiết vườn';detail.append(sum);
+ for(const node of [...gd.children])if(node.matches('.gd-row,.gd-wish,details')&&node!==detail)detail.append(node);
+ if(detail.children.length>1)gd.append(detail);
+}
 function renderToday(){
   const b=el.querySelector('#hmBody'),p=P();
   const k=streak(),t0=new Date(),strip=[];
@@ -350,14 +357,16 @@ function renderToday(){
   const msg=k.today?'Hôm nay: '+bits.join(' · '):k.cur?pick(QK,k.cur):pick(QS,0);
   if(hasAsg()&&window.MossyGarden){
     const stH=window.MossyLog&&window.MossyLog.statsHTML?window.MossyLog.statsHTML(ASG.doc.items,ASG.doc.done||{},30):'';
-    b.innerHTML=asgHTML()+(stH?`<details class="sbox" style="margin-top:12px" ${localStorage.getItem('mossy.st.open')?'open':''} id="stBox"><summary style="cursor:pointer;font-weight:600">Tiến bộ và lỗi sai (30 ngày)</summary>${stH}</details>`:'')+'<div id="gdBox"></div>';
+    b.innerHTML=asgHTML()+(stH?`<details class="sbox" style="margin-top:12px" ${localStorage.getItem('mossy.st.open')?'open':''} id="stBox"><summary style="cursor:pointer;font-weight:600">Tiến bộ và lỗi sai (30 ngày)</summary>${stH}</details>`:'');
     {const sb=b.querySelector('#stBox');if(sb)sb.ontoggle=()=>{try{sb.open?localStorage.setItem('mossy.st.open','1'):localStorage.removeItem('mossy.st.open')}catch(e){}}}
-    gardenMount(b.querySelector('#gdBox'),{msgLine:msg,extra:`<div class="gd-row"><button class="btn" type="button" data-off style="height:36px">${td.x?'Bỏ đánh dấu học ngoài web':'Hôm nay tôi học ngoài web'}</button></div>`});
-  }else
+    const box=document.getElementById('gdBox');if(box){box.hidden=false;gardenMount(box,{msgLine:msg,extra:`<div class="gd-row"><button class="btn" type="button" data-off style="height:36px">${td.x?'Bỏ đánh dấu học ngoài web':'Hôm nay tôi học ngoài web'}</button></div>`});compactGarden(box);const off=box.querySelector('[data-off]');if(off)off.onclick=()=>{const p=P(),d=p.days=p.days||{},key=dkey(new Date());d[key]=d[key]||{};d[key].x=d[key].x?0:1;put(p);render(el,io)}}
+  }else{
+  const box=document.getElementById('gdBox');if(box){box.hidden=true;box.replaceChildren()}
   b.innerHTML=asgHTML()+`<div class="sbox"><div><b style="font-size:15px">${esc(msg)}</b><div class="strk" style="margin-top:8px" aria-label="14 ngày gần nhất">${strip.join('')}</div></div>
     <button class="btn" type="button" data-off style="height:38px">${td.x?'Bỏ đánh dấu học ngoài web':'Hôm nay tôi học ngoài web'}</button></div>
-  `;
+  `;}
   renderJourney();
+  const debt=b.querySelector('.df-debt');if(debt)debt.ontoggle=()=>{OLD_OPEN=debt.open};
   if(!hasAsg()&&window.MossyGarden?.demo){
     const wrap=document.createElement('details');wrap.className='sbox';wrap.style.display='block';
     wrap.innerHTML='<summary style="cursor:pointer">Chơi thử trang trí vườn · 1 xu cho mỗi ngày đủ bài</summary><div></div>';
@@ -371,7 +380,7 @@ function renderToday(){
  const p=P(),key=dkey(new Date());p.dailyFocus=p.dailyFocus||{};const day=p.dailyFocus[key]||(p.dailyFocus[key]={tasks:[]});day.tasks.push({id:uid()+'-'+Date.now().toString(36),task:task.slice(0,160),dur,done:false});put(p);renderToday()};
   b.onclick=e=>{const stamp=e.target.closest('[data-df-stamp]');if(stamp){const row=b.querySelector('[data-df-row="'+Number(stamp.dataset.dfStamp)+'"]');if(row){const details=row.closest('details');if(details)details.open=true;row.scrollIntoView({block:'center',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});row.querySelector('input')?.focus({preventScroll:true})}return}
  if(e.target.closest('[data-asg-retry]')){ASG.who=null;ASG.error=false;renderToday();return}const del=e.target.closest('[data-own-del]');if(del){ownChange(del.dataset.date,del.dataset.ownDel,false,true);return}
- if(e.target.closest('[data-focus-next]')){const row=b.querySelector('.df .todo li.next');row?.scrollIntoView({block:'center',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});row?.querySelector('input')?.focus({preventScroll:true});return}
+ if(e.target.closest('[data-focus-next]')){const row=b.querySelector('.df .todo li.next');const group=row?.closest('details');if(group)group.open=true;row?.scrollIntoView({block:'center',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});row?.querySelector('input')?.focus({preventScroll:true});return}
  if(e.target.closest('[data-golich]')){tab='lich';render(el,io);return}
     const nt=e.target.closest('[data-note]');if(nt){noteAsg(nt.dataset.note);return}
     if(e.target.closest('[data-off]')){const p=P(),d=p.days=p.days||{},key=dkey(new Date());d[key]=d[key]||{};d[key].x=d[key].x?0:1;put(p);render(el,io);return}
@@ -540,7 +549,7 @@ function renderJourney(){
  if(mail()&&F()&&(ASG.who!==mail()||ASG.error)){root.hidden=true;return}
  const s=journeyState(true);root.hidden=false;
  const open=!!root.querySelector('details[open]');
- root.innerHTML='<section class="jrn" aria-label="Lộ trình học IELTS"><div class="jrn-head"><div><span class="jrn-kicker">Lộ trình của bạn</span><h2>'+ (s.band?'Chinh phục IELTS '+esc(s.band):'Hành trình IELTS')+'</h2><p>'+ (s.pct>=100?'Đã hoàn thành kế hoạch giờ học. Hãy kiểm tra band hiện tại.':'Mỗi bài hoàn thành đều góp vào mục tiêu giờ học.')+'</p></div><div class="jrn-percent" aria-label="Đã hoàn thành '+s.pct+' phần trăm kế hoạch">'+s.pct+'%</div></div><div class="jrn-track" role="progressbar" aria-label="Tiến độ mục tiêu giờ học" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+s.pct+'"><i style="width:'+s.pct+'%"></i></div><div class="jrn-milestones" aria-hidden="true"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div><div class="jrn-stats"><div class="jrn-stat"><small>Đã tích lũy</small><b>'+hourLabel(s.hours)+'</b></div><div class="jrn-stat"><small>Còn lại theo kế hoạch</small><b>'+hourLabel(s.remaining)+'</b></div><div class="jrn-stat"><small>Mục tiêu giờ học</small><b>'+hourLabel(s.target)+'</b></div></div><p class="jrn-info">Tính theo thời lượng ước tính của bài đã hoàn thành và giờ học nhập thêm. Phần trăm thể hiện tiến độ kế hoạch học, không phải band điểm dự đoán.</p><details class="jrn-settings" '+(open?'open':'')+'><summary>Điều chỉnh kế hoạch giờ học</summary><form><label>Tổng giờ mục tiêu<input type="number" name="target" min="1" max="10000" step="0.5" required value="'+s.target+'"></label><label>Giờ học ngoài web / trước đây<input type="number" name="prior" min="0" max="10000" step="0.5" required value="'+s.prior+'"></label><button type="submit" class="btn pri">Lưu</button></form><p class="jrn-info">'+(s.source==='12weeks'?'Mục tiêu ban đầu được tính theo kế hoạch 12 tuần vì chưa có ngày thi sắp tới.':s.source==='exam'?'Mục tiêu ban đầu được tính từ lịch học đến ngày thi.':'Bạn đã tự đặt mục tiêu giờ học.')+' Chỉ nhập giờ chưa được tính trong các bài trên web.</p></details></section>';
+ root.innerHTML='<section class="jrn jrn-compact" aria-label="Lộ trình học IELTS"><div class="jrn-head"><div><h2>'+ (s.band?'Mục tiêu IELTS '+esc(s.band):'Mục tiêu IELTS')+'</h2><span class="jrn-info">'+hourLabel(s.hours)+' / '+hourLabel(s.target)+' đã học · còn <strong>'+hourLabel(s.remaining)+'</strong></span></div><div class="jrn-percent" aria-label="Đã hoàn thành '+s.pct+' phần trăm kế hoạch">'+s.pct+'%</div></div><div class="jrn-track" role="progressbar" aria-label="Tiến độ mục tiêu giờ học" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+s.pct+'"><i style="width:'+s.pct+'%"></i></div><details class="jrn-settings" '+(open?'open':'')+'><summary>Điều chỉnh giờ học</summary><form><label>Tổng giờ mục tiêu<input type="number" name="target" min="1" max="10000" step="0.5" required value="'+s.target+'"></label><label>Giờ học ngoài web / trước đây<input type="number" name="prior" min="0" max="10000" step="0.5" required value="'+s.prior+'"></label><button type="submit" class="btn pri">Lưu</button></form><p class="jrn-info">Tính theo thời lượng ước tính của bài hoàn thành và giờ nhập thêm. Tiến độ này không phải band điểm dự đoán. '+(s.source==='12weeks'?'Mục tiêu ban đầu dựa trên kế hoạch 12 tuần.':s.source==='exam'?'Mục tiêu ban đầu dựa trên lịch học đến ngày thi.':'Bạn đã tự đặt mục tiêu giờ học.')+'</p></details></section>';
  root.querySelector('form').onsubmit=e=>{e.preventDefault();const f=e.target,target=Number(f.elements.target.value),prior=Number(f.elements.prior.value);if(!Number.isFinite(target)||target<1||target>10000||!Number.isFinite(prior)||prior<0||prior>10000)return;const p=P();p.studyJourney={target,prior,source:'custom'};put(p);renderJourney()};
 }
 function fullWeek(t){
@@ -601,9 +610,9 @@ function asgHTML(){
  return '<section class="df asg" id="dailyFocusBoard" aria-label="Nhiệm vụ hằng ngày"><div class="df-hero '+(clear?'clear':'')+'"><div class="df-head"><div><span class="df-kicker">Tiến độ học hôm nay</span><h2>'+header+'</h2><p>'+sub+'</p></div><div class="df-count"><strong>'+todo.length+'</strong><small>bài còn lại</small></div></div>'+stampHTML(s)+'<div class="df-stats"><div class="df-stat"><small>Đã hoàn thành</small><b>'+done.length+'/'+today.length+'</b></div><div class="df-stat"><small>Thời gian cần thêm</small><b>'+(s.estimated?'~':'')+mins+'p</b></div><div class="df-stat '+(debt.length?'bad':'')+'"><small>Bài quá hạn</small><b>'+debt.length+'</b></div></div><div class="df-deadline"><label for="dfCutoff">Giờ dự kiến hoàn thành</label><input type="time" id="dfCutoff" value="'+esc(cutoff)+'"><span id="dfClock" class="df-clock '+(urgent?'urgent':'')+'">'+esc(clock)+'</span></div>'+(s.estimated?'<p class="small">~ Ước tính 15 phút cho bài chưa có thời lượng.</p>':'')+'</div>'+
  (next?'<div class="df-next"><div><small>'+(next.late?'Làm bù · '+next.d.getDate()+'/'+(next.d.getMonth()+1):'Việc tiếp theo · '+next.mins+' phút')+'</small><strong>'+esc(next.x.task)+'</strong></div>'+(link?'<a class="btn pri" href="'+esc(link)+'"'+(link==='#lrT'?' data-jump':'')+extA(link)+'>Làm ngay</a>':'<button class="btn pri" type="button" data-focus-next>Tập trung vào việc này</button>')+'</div>':'')+
  '<div class="df-section"><h3>Chưa hoàn thành hôm nay</h3><span>'+todo.length+' bài</span></div>'+(todo.length?'<ul class="todo">'+todo.map(r=>focusRow(r,s)).join('')+'</ul>':'<p class="small">'+(finished?'✓ Đã hoàn thành toàn bộ bài hôm nay.':'Chưa có bài nào cần làm.')+'</p>')+
- (debt.length?'<div class="df-debt"><div class="df-section"><h3>Bài quá hạn</h3><span>'+debt.length+' chưa xong</span></div><p class="small">Gồm các bài cá nhân chưa làm xong, bài cô giao trong 7 ngày qua và bài được giao riêng từ các tuần trước.</p><ul class="todo">'+debt.map(r=>focusRow(r,s)).join('')+'</ul></div>':'')+
+ (debt.length?'<details class="df-debt" '+(OLD_OPEN||!todo.length?'open':'')+'><summary>Bài quá hạn <strong>'+debt.length+' chưa xong</strong></summary><p class="small">Gồm bài cá nhân chưa xong, bài cô giao trong 7 ngày qua và bài giao riêng từ tuần trước.</p><ul class="todo">'+debt.map(r=>focusRow(r,s)).join('')+'</ul></details>':'')+
  (done.length?'<details class="df-done" '+(finished?'open':'')+'><summary>✓ Đã hoàn thành · '+done.length+' bài</summary><ul class="todo">'+done.map(r=>focusRow(r,s)).join('')+'</ul></details>':'')+
- weekHTML()+
+ '<details class="df-history"><summary>Tiến độ 7 ngày gần nhất</summary>'+weekHTML()+'</details>'+
  '<details class="df-extra"><summary>＋ Thêm việc cá nhân</summary><form class="df-add" id="dfAdd"><label>Việc cần làm<input name="task" required maxlength="160" placeholder="VD: chữa 5 câu Reading"></label><label>Thời lượng (phút)<input name="dur" type="number" min="1" max="240" required value="15"></label><button class="btn pri" type="submit">Thêm việc</button></form></details>'+
  (hasAsg()?'<div class="gb-row"><button class="btn" type="button" data-golich>Mở lịch học</button><span class="small">Bài được giao vẫn đồng bộ với lịch và vườn nho.</span></div>':'')+'</section>';
 }
