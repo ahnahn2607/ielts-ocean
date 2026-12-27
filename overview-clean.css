@@ -1,0 +1,109 @@
+/* Mossy overview – compact visual hierarchy, secondary detail on demand. */
+html body.is-home .mhero{min-height:0;min-height:clamp(340px,27vw,440px)}
+html body.is-home .mh-in{width:min(46vw,680px);padding:82px 0 28px;margin-left:max(5.4vw,calc((100vw - 1192px)/2))}
+html body.is-home .mh-word{font-size:clamp(78px,7.2vw,120px)}
+html body.is-home .mh-m{font-size:clamp(78px,7.2vw,120px)!important}
+html body.is-home .mh-star{font-size:clamp(38px,3.5vw,63px)!important}
+html body.is-home .mh-e{font-size:clamp(36px,3.4vw,59px)!important}
+html body.is-home .mh-tag{margin:2.6vw 0 0;font-size:clamp(17px,1.4vw,23px)!important}
+html body.is-home .mh-eyebrow{margin-bottom:6px}
+html body.is-home .mhero .mh-start{margin:12px 0 0;min-height:39px;padding:9px 16px;font-size:13px;gap:9px}
+html body.is-home .mh-pills{margin-top:10px;gap:5px}
+html body.is-home .mh-pills .pill{padding:4px 8px;font-size:11px}
+html body.is-home .mh-pol{display:none}
+html body.is-home .marq{padding:4px 0;font-size:12px!important;letter-spacing:.045em}
+html body #overviewTop{display:grid;gap:10px;margin:12px 0 12px;min-width:0}
+html body #overviewTop[hidden],html body:not(.is-home) #overviewTop,html body #gdBox[hidden],html body #roadmapPanel[hidden]{display:none!important}
+html body #gdBox .gd{gap:7px;max-width:990px;margin:0 auto}
+html body #gdBox .gd-art{border-radius:15px}
+html body #gdBox .gd-stats{gap:7px}
+html body #gdBox .gd-st{padding:8px 11px;border-radius:12px}
+html body #gdBox .gd-st b{font-size:15px}
+html body #gdBox .gd-st small{font-size:11px}
+html body #gdBox .gd-cap{font-size:12px;padding:7px 10px;margin:0}
+html body #gdBox .gd-more{padding:5px 10px;background:#fffaf6;border:1px solid #e5dbe1;border-radius:10px}
+html body #gdBox .gd-more>summary{font-size:12px;color:#79556e;font-weight:600;padding:3px 0}
+html body #gdBox .gd-more[open]>summary{margin-bottom:7px}
+html body #gdBox .gd-more>.gd-row,html body #gdBox .gd-more>.gd-wish,html body #gdBox .gd-more>details{margin:8px 0}
+html body #gdBox .gd-hint{margin:0}
+html body #overviewTop #dailyJourney{margin:0}
+html body #dailyJourney .jrn-compact{padding:12px 15px;border-radius:13px;box-shadow:none}
+html body #dailyJourney .jrn-head{align-items:center;gap:12px}
+html body #dailyJourney .jrn-head h2{font-size:17px;line-height:1.2;margin:0 0 4px;font-weight:700}
+html body #dailyJourney .jrn-info{font-size:12px;color:#785f6d}
+html body #dailyJourney .jrn-info strong{color:#5a2348}
+html body #dailyJourney .jrn-percent{font-size:27px;letter-spacing:-.04em}
+html body #dailyJourney .jrn-track{height:8px;margin:8px 0 2px}
+html body #dailyJourney .jrn-settings{margin:5px 0 0}
+html body #dailyJourney .jrn-settings summary{font-size:11px;color:#785f6d}
+html body #roadmapPanel{border:1px solid #ded3d9;border-radius:12px;background:#fffbf7;padding:0 13px;margin:0}
+html body #roadmapPanel>summary,html body #sourceShelf>summary{cursor:pointer;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;list-style:none;font-weight:700;color:#5a2348;font-size:13px}
+html body #roadmapPanel>summary::-webkit-details-marker,html body #sourceShelf>summary::-webkit-details-marker{display:none}
+html body #roadmapPanel>summary::after,html body #sourceShelf>summary::after{content:"＋";margin-left:auto;font-size:17px;color:#8b5e7b}
+html body #roadmapPanel[open]>summary::after,html body #sourceShelf[open]>summary::after{content:"−"}
+html body #roadmapPanel>summary small,html body #sourceShelf>summary small{font-size:11px;color:#887580;font-weight:400}
+html body #roadmapPanel[open]{padding-bottom:12px}
+html body #roadmapPanel #roadmap{margin:0}
+html body #mgHud{margin:0}
+html body #mgHud .mg-compact{display:grid;grid-template-columns:minmax(190px,1.5fr) minmax(90px,.7fr) minmax(90px,.7fr) auto;align-items:center;gap:8px 14px;padding:10px 13px;margin:0;border-radius:13px;background:#fffaf6;border:1px solid #e2d8d8;box-shadow:none}
+html body #mgHud .mg-compact-rank{display:flex;gap:8px;min-width:0}
+html body #mgHud .mg-compact-rank>div{min-width:0;flex:1}
+html body #mgHud .mg-small-icon{font-size:23px;line-height:1}
+html body #mgHud .mg-compact b{font-size:13px;line-height:1.2;color:#5a2348}
+html body #mgHud .mg-compact-metric{display:grid;gap:2px}
+html body #mgHud .mg-compact-metric small{font-size:10px;color:#887580}
+html body #mgHud .mg-bar{height:5px;margin-top:4px}
+html body #mgHud .mg-compact>.btn{height:30px;min-height:30px;padding:5px 11px;font-size:11px}
+html body #mgHud .mg-extra{grid-column:1/-1;margin:0}
+html body #mgHud .mg-extra summary{cursor:pointer;font-size:11px;color:#785f6d}
+html body #mgHud .mg-extra .mg-week,html body #mgHud .mg-extra .mg-rankpath{margin-top:9px}
+html body #home .hm{padding:14px;gap:10px;margin-top:0}
+html body #home .hm-top{gap:8px}
+html body #home .hm-title{font-size:23px}
+html body #home .df .df-hero{padding:12px;gap:9px}
+html body #home .df-head h2{font-size:clamp(21px,2.1vw,29px)}
+html body #home .df .df-count{padding:8px 11px;border-radius:10px;box-shadow:0 3px 0 #49183155}
+html body #home .df .df-count strong{font-size:35px}
+html body #home .df .df-count small{font-size:10px}
+html body #home .df-stampwrap{padding:8px;border-radius:11px}
+html body #home .df-stamphead{margin-bottom:6px}
+html body #home .df-stamphead b,html body #home .df-stamphead strong{font-size:13px}
+html body #home .df-stamps{grid-template-columns:repeat(auto-fill,minmax(49px,1fr));gap:5px}
+html body #home .df-stamp{padding:4px 2px;gap:1px;border-radius:8px}
+html body #home .df-stamp .fruit{width:23px;height:23px;font-size:15px}
+html body #home .df-stamp small:last-child{display:none}
+html body #home .df-stat{padding:6px 9px}
+html body #home .df-stat b{font-size:17px}
+html body #home .df-stat small{font-size:10px}
+html body #home .df-debt{display:block;padding:9px 12px}
+html body #home .df-debt summary{cursor:pointer;color:#84284f;font-size:14px;font-weight:700}
+html body #home .df-debt summary strong{float:right;font-size:12px}
+html body #home .df-debt[open]>summary{margin-bottom:9px}
+html body #home .df-history{padding:9px 12px;border:1px solid #e4d6df;border-radius:12px;background:#fffaf6}
+html body #home .df-history summary{cursor:pointer;font-size:13px;font-weight:600}
+html body #home .df-history[open] .df-stampwrap{margin-top:9px}
+html body #sourceShelf{margin:12px 0;min-width:0}
+html body.is-home #sourceShelf{display:none!important}
+html body:not(.is-home) #sourceShelf>summary{display:none}
+html body #sourceShelf[hidden]{display:none!important}
+@media(max-width:950px) and (min-width:701px){
+ html body.is-home .mh-in{padding:22px 0;margin-left:5vw;width:50vw}
+ html body.is-home .mhero{min-height:320px}
+}
+@media(max-width:700px){
+ html body.is-home .mhero{min-height:0}
+ html body.is-home .mhero img.mh-bg{height:42vw;max-height:230px;object-position:92% center}
+ html body.is-home .mhero::before{inset:35vw 0 auto;height:7vw}
+ html body.is-home .mh-in{width:auto;padding:10px 16px 17px;margin:0}
+ html body.is-home .mh-m{font-size:clamp(62px,17vw,91px)!important}
+ html body.is-home .mh-e{font-size:clamp(32px,9vw,43px)!important}
+ html body.is-home .mh-tag{margin:28px 0 0;font-size:17px!important}
+ html body.is-home .mh-pills{margin:8px 0 0}
+ html body #overviewTop{gap:8px}
+ html body #mgHud .mg-compact{grid-template-columns:1fr 1fr;gap:8px}
+ html body #mgHud .mg-compact-rank{grid-column:1/-1}
+ html body #mgHud .mg-compact>.btn{grid-column:1/-1;justify-self:start}
+ html body #roadmapPanel>summary small{display:none}
+ html body #gdBox .gd-stats{gap:5px}
+ html body #gdBox .gd-st b{font-size:13px}
+}
