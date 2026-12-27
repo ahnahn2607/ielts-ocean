@@ -486,6 +486,7 @@ h1,h2,h3,p,li,b,span,a,label{overflow-wrap:anywhere}
 <script src="live.js?v=2" defer></script>
 <script src="classroom.js?v=4" defer></script>
 <script src="home.js?v=34" defer></script>
+<script src="design-review.js?v=1" defer></script>
 <script src="wtest.js?v=7" defer></script>
 <script src="rvocab.js?v=4" defer></script>
 <script src="speak.js?v=5" defer></script>
@@ -749,7 +750,7 @@ function toast(msg,undo){
 }
 
 /* ---------- Chuyển màn hình ---------- */
-function showAuth(){ $('dailyJourney').hidden=true;$('dailyBadge').hidden=true;document.title=document.title.replace(/^\(\d+\)\s*/,'');
+function showAuth(){ window.MossyReview?.unmount(); $('dailyJourney').hidden=true;$('dailyBadge').hidden=true;document.title=document.title.replace(/^\(\d+\)\s*/,'');
   const roadmap=$('roadmap');if(roadmap){window.MossyRoadmap?.clear?.(roadmap);roadmap._u=null;roadmap.replaceChildren()}
   stopPlayer();cur=null;lessons=[];vprog={};vCur=null;$('inputHub').replaceChildren();
   $('app').hidden=true;$('authScreen').hidden=false;$('authLoading').hidden=true;$('authBody').hidden=false;
@@ -757,7 +758,7 @@ function showAuth(){ $('dailyJourney').hidden=true;$('dailyBadge').hidden=true;d
 }
 $('mhStart').onclick=()=>{const t=document.querySelector('#home [data-hm="today"]');if(t&&t.getAttribute('aria-selected')!=='true')t.click();document.getElementById('home').scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});};
 $('dailyBadge').onclick=()=>{const nav=document.querySelector('#nav [data-f="Tất cả"]');if(nav&&nav.getAttribute('aria-current')!=='page')nav.click();const t=document.querySelector('#home [data-hm="today"]');if(t&&t.getAttribute('aria-selected')!=='true')t.click();document.getElementById('dailyFocusBoard')?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});};
-function showApp(){$('authScreen').hidden=true;$('app').hidden=false;acct();render();routeFromHash();window.scrollTo(0,0)}
+function showApp(){$('authScreen').hidden=true;$('app').hidden=false;acct();render();routeFromHash();window.scrollTo(0,0);window.MossyReview?.mount({uid:mode==='cloud'?user?.uid:'',email:user?.email,load:()=>vprog.__designReview||[],save:notes=>{vprog.__designReview=notes;save()}})}
 function enterLocal(){
   mode='local';user=null;lsSet(MODE_KEY,'local');
   items=loadLocal()||clone(SAMPLE);lessons=loadLessons();vprog=loadVProg();showApp();
