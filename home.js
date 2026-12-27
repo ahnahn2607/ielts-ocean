@@ -110,6 +110,64 @@ function css(){
 .gb-wk i.on{background:var(--glow);border-color:transparent}
 .gb-wk i.na{opacity:.25}
 @media(max-width:760px){.gb-it{grid-template-columns:1fr 1fr;}.gb-it .t,.gb-it .n{grid-column:1/-1}}
+
+html body .df{display:grid;gap:14px;color:#3b2935}
+html body .df-hero{padding:clamp(18px,3vw,28px);border:1px solid #e2b8c8;border-radius:18px;background:linear-gradient(115deg,#fff8f5,#f4e4eb);display:grid;gap:14px}
+html body .df-hero.clear{background:linear-gradient(115deg,#eef3d9,#faf8ee);border-color:#c8d5a8}
+html body .df-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+html body .df-kicker{font-size:12px;font-weight:700;color:#8b4566;text-transform:uppercase;letter-spacing:.07em}
+html body .df-hero h2{font-size:clamp(23px,3vw,36px);margin:6px 0;color:#5a2348;line-height:1.12}
+html body .df-hero p{margin:0;font-size:14px;color:#725764}
+html body .df-count{color:#982e4d;flex:none;text-align:right;line-height:1}
+html body .df-count strong{font-size:clamp(42px,6vw,68px);font-weight:750;letter-spacing:-.05em}
+html body .df-count small{display:block;margin-top:5px;font-size:12px}
+html body .df-hero.clear h2,html body .df-hero.clear .df-count{color:#526c31}
+html body .df-segs{display:flex;gap:4px;height:12px;border-radius:5px;overflow:hidden;background:#e9d5dd}
+html body .df-segs i{flex:1;min-width:0;background:#d4a0b5;border-radius:3px}
+html body .df-segs i.done{background:#788c48}
+html body .df-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+html body .df-stat{border:1px solid #e5d4dc;background:#fffdf9b5;border-radius:12px;padding:10px 12px}
+html body .df-stat small{display:block;color:#745f6a;font-size:12px}
+html body .df-stat b{display:block;color:#5a2348;font-size:21px}
+html body .df-stat.bad b{color:#982e4d}
+html body .df-deadline{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}
+html body .df-deadline input{width:110px;min-height:34px;background:#fffdf9;color:#5a2348;border:1px solid #ddbdcf;border-radius:8px;padding:4px 8px;font:inherit}
+html body .df-clock{font-weight:650;color:#5a2348}
+html body .df-clock.urgent{color:#982e4d}
+html body .df-next{background:#fffdf9;border:1px solid #d8a5b9;border-left:4px solid #982e4d;border-radius:14px;padding:15px;display:flex;align-items:center;gap:12px;justify-content:space-between}
+html body .df-next strong{font-size:17px;display:block;color:#5a2348;overflow-wrap:anywhere}
+html body .df-next small{font-size:12px;color:#982e4d;font-weight:700}
+html body .df-section{display:flex;align-items:center;justify-content:space-between;gap:10px}
+html body .df-section h3{font-size:17px;color:#5a2348;margin:0}
+html body .df-section span{font-size:12px;color:#982e4d;font-weight:700}
+html body .df .todo li{background:#fffdf9;border:1px solid #dec3cf;border-left:4px solid #b26a88;padding:12px 14px;min-width:0}
+html body .df .todo li.late{background:#fff2f5;border-color:#e4b6c4;border-left-color:#982e4d}
+html body .df .todo li.next{outline:1px solid #a95c7e;outline-offset:2px}
+html body .df .todo li.dn{opacity:1;background:#f0f2e7;border-color:#d9dfc4;border-left-color:#788c48}
+html body .df .todo li.dn b{color:#5e6e40;text-decoration:line-through}
+html body .df .todo li b{font-size:15px;overflow-wrap:anywhere}
+html body .df .todo li input[type=checkbox]{width:24px;height:24px;accent-color:#66752a;cursor:pointer}
+html body .df .todo li a{white-space:normal;text-align:right;color:#5a2348;font-weight:600}
+html body .df-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
+html body .df-tag{font-size:11px;color:#7c3d5d;background:#f3e5ec;padding:2px 7px;border-radius:6px;font-weight:650}
+html body .df-tag.late{color:#982e4d;background:#f8dce5}
+html body .df-del{border:0;background:transparent;color:#795d6c;text-decoration:underline;font-size:12px;cursor:pointer;padding:4px 0}
+html body .df-extra{border:1px dashed #cdb2c0;border-radius:12px;padding:12px;background:#fffdf9}
+html body .df-extra summary,html body .df-done summary{cursor:pointer;font-weight:650;color:#5a2348}
+html body .df-add{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-top:10px}
+html body .df-add label{display:grid;gap:4px;font-size:12px;color:#715564;flex:1;min-width:95px}
+html body .df-add label:first-child{flex:3;min-width:170px}
+html body .df-add input{min-width:0;width:100%;padding:8px;border:1px solid #dfcbd5;border-radius:8px;background:#fffdf9;color:#392b36;font:inherit;font-size:14px}
+html body .df-done{background:#f2f4e9;border:1px solid #d9dfc4;border-radius:14px;padding:12px}
+html body .df-done ul{margin-top:10px}
+html body .df-debt{border:1px solid #e3bdc9;border-radius:14px;padding:13px;background:#fff7f8;display:grid;gap:10px}
+html body #dailyBadge{border:1px solid #d7a6b7;border-radius:999px;background:#fff0f4;color:#982e4d;font-weight:700;font-size:12px;padding:7px 12px;cursor:pointer;white-space:nowrap}
+html body #dailyBadge.clear{color:#526c31;background:#edf2df;border-color:#cbd7ad}
+html body #dailyBadge[hidden]{display:none!important}
+html body #sideStreak.df-pending{background:#f6e4eb;border-color:#d7a6b7;color:#982e4d}
+html body #sideStreak.df-pending strong{color:#982e4d}
+@media(max-width:560px){html body .df-hero{padding:16px}html body .df-stats{gap:5px}html body .df-stat{padding:8px}html body .df-stat b{font-size:17px}html body .df-stat small{font-size:11px}html body .df-next{align-items:flex-start;flex-direction:column}html body .df-next .btn{width:100%}html body .df .todo li>a{text-align:left}html body #dailyBadge{font-size:11px;padding:5px 8px}}
+
 `;document.head.appendChild(s);
 }
 
@@ -172,7 +230,7 @@ function plan(){
 }
 
 function render(target,api){
-  el=target;io=api;css();
+  el=target;io=api;css();loadAsg();
   const now=new Date(),p=P(),g=p.goals||{},bd=B(),left=daysTo(g.exam),ov=g.O!=null?+g.O:overallOf({L:g.L,R:g.R,W:bd.tw,S:bd.ts});
   el.innerHTML=`<section class="card hm" aria-labelledby="hmD">
     <div class="hm-top">
@@ -208,12 +266,11 @@ function render(target,api){
   ({today:renderToday,goals:renderGoals,prefs:renderPrefs,test:renderTest,giao:renderGiao,lich:renderLich,classroom:renderClassroom})[tab]();
   clearInterval(timer);
   timer=setInterval(()=>{const t=document.getElementById('hmT');if(!t){clearInterval(timer);return}const n=new Date();t.textContent=n.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
-    const d=document.getElementById('hmD');if(d&&d.textContent!==todayStr(n))render(el,io);else{const gg=document.getElementById('hmG');if(gg)gg.textContent=greet(n.getHours())}},20000);
+    const d=document.getElementById('hmD');if(d&&d.textContent!==todayStr(n))render(el,io);else{const gg=document.getElementById('hmG');if(gg)gg.textContent=greet(n.getHours());focusUpdateClock()}},20000);
 }
 
 function renderToday(){
-  const b=el.querySelector('#hmBody'),p=P(),L=plan();
-  const noPref=!p.prefs||!Object.keys(p.prefs).length;
+  const b=el.querySelector('#hmBody'),p=P();
   const k=streak(),t0=new Date(),strip=[];
   for(let i=13;i>=0;i--){const d=new Date(t0);d.setDate(d.getDate()-i);const key=dkey(d);strip.push(`<span title="${d.toLocaleDateString('vi-VN')}"><i class="${studied(k.days,key)?'on':''}${i===0?' td':''}"></i>${i===0?'Nay':d.getDate()}</span>`)}
   const td=k.days[dkey(t0)]||{},bits=[td.d?td.d+' câu dictation':'',td.v?td.v+' lượt từ vựng':'',td.s?td.s+' bài đã tick':'',td.sp?td.sp+' lượt chấm speaking':'',td.x?'học ngoài web':''].filter(Boolean);
@@ -229,15 +286,21 @@ function renderToday(){
   }else
   b.innerHTML=asgHTML()+`<div class="sbox"><div><b style="font-size:15px">${esc(msg)}</b><div class="strk" style="margin-top:8px" aria-label="14 ngày gần nhất">${strip.join('')}</div></div>
     <button class="btn" type="button" data-off style="height:38px">${td.x?'Bỏ đánh dấu học ngoài web':'Hôm nay tôi học ngoài web'}</button></div>
-  ${hasAsg()?'':`<ul class="todo plan">${L.map((x,i)=>`<li data-i="${i}"><span class="min">${x.m} phút</span><span class="skl">${SKL[x.a]||'Hôm nay'}</span><div><b>${esc(x.t)}</b><p>${esc(x.d)}</p></div><a href="${x.a}"${x.a==='#lrT'?' data-jump':''}>${x.l}</a></li>`).join('')}</ul>
-    ${noPref?'<p class="small" style="margin:0">Chọn sở thích học ở tab bên cạnh để gợi ý hợp gu hơn.</p>':''}`}`;
+  `;
   if(!hasAsg()&&window.MossyGarden?.demo){
     const wrap=document.createElement('details');wrap.className='sbox';wrap.style.display='block';
     wrap.innerHTML='<summary style="cursor:pointer">Chơi thử trang trí vườn · 1 xu cho mỗi ngày đủ bài</summary><div></div>';
     b.append(wrap);wrap.ontoggle=()=>{if(wrap.open&&!wrap.lastElementChild.childElementCount)window.MossyGarden.demo(wrap.lastElementChild)};
   }
-  b.onchange=e=>{const c=e.target.closest('[data-ak]');if(c)tickAsg(c.dataset.ak,c.checked)};
-  b.onclick=e=>{if(e.target.closest('[data-golich]')){tab='lich';render(el,io);return}
+  b.onchange=e=>{const c=e.target.closest('[data-ak]');if(c){tickAsg(c.dataset.ak,c.checked);return}
+ const own=e.target.closest('[data-own]');if(own){ownChange(own.dataset.date,own.dataset.own,own.checked,false);return}
+ if(e.target.id==='dfCutoff'&&timeMin(e.target.value)!=null){const p=P();p.dailyCutoff=e.target.value;put(p);renderToday()}};
+ const add=b.querySelector('#dfAdd');if(add)add.onsubmit=e=>{e.preventDefault();const task=add.elements.task.value.trim(),dur=Number(add.elements.dur.value);
+ if(!task||!Number.isFinite(dur)||dur<1||dur>240)return;
+ const p=P(),key=dkey(new Date());p.dailyFocus=p.dailyFocus||{};const day=p.dailyFocus[key]||(p.dailyFocus[key]={tasks:[]});day.tasks.push({id:uid()+'-'+Date.now().toString(36),task:task.slice(0,160),dur,done:false});put(p);renderToday()};
+  b.onclick=e=>{if(e.target.closest('[data-asg-retry]')){ASG.who=null;ASG.error=false;renderToday();return}const del=e.target.closest('[data-own-del]');if(del){ownChange(del.dataset.date,del.dataset.ownDel,false,true);return}
+ if(e.target.closest('[data-focus-next]')){const row=b.querySelector('.df .todo li.next');row?.scrollIntoView({block:'center',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});row?.querySelector('input')?.focus({preventScroll:true});return}
+ if(e.target.closest('[data-golich]')){tab='lich';render(el,io);return}
     const nt=e.target.closest('[data-note]');if(nt){noteAsg(nt.dataset.note);return}
     if(e.target.closest('[data-off]')){const p=P(),d=p.days=p.days||{},key=dkey(new Date());d[key]=d[key]||{};d[key].x=d[key].x?0:1;put(p);render(el,io);return}
     const a=e.target.closest('[data-jump]');if(!a)return;e.preventDefault();const t=document.getElementById('lrT');t&&t.scrollIntoView({behavior:'smooth',block:'start'});const m=document.querySelector('[data-lrtab=me]');m&&m.click()};
@@ -320,12 +383,12 @@ const dmy2wk=v=>{const m=/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?$/.exec(v||'');if
   const d=new Date(y,+m[2]-1,+m[1]);if(!m[3]&&d<new Date(t.getFullYear(),t.getMonth()-6,1))d.setFullYear(y+1);return isNaN(d)?'':wkOf(d)};
 const ASG={who:null,doc:null,busy:false};
 function loadAsg(){
-  const m=mail(),f=F();
-  if(!m||!f){ASG.who=null;ASG.doc=null;return}
-  if(ASG.who===m||ASG.busy)return;
-  ASG.busy=true;
-  f.getDoc(f.doc(f.db,'assignments',m)).then(s=>{ASG.doc=s.exists()?s.data():null}).catch(e=>{console.warn('assignments',e);ASG.doc=null})
-   .finally(()=>{ASG.busy=false;ASG.who=m;if(el&&(tab==='today'||tab==='lich'))render(el,io)});
+ const m=mail(),f=F();
+ if(!m||!f){ASG.who=null;ASG.doc=null;ASG.busy=false;ASG.loading=null;ASG.error=false;return}
+ if(ASG.who===m||ASG.loading===m)return;
+ ASG.doc=null;ASG.who=null;ASG.busy=true;ASG.loading=m;ASG.error=false;const badge=document.getElementById('dailyBadge');if(badge)badge.hidden=true;
+ f.getDoc(f.doc(f.db,'assignments',m)).then(s=>{if(ASG.loading===m&&mail()===m)ASG.doc=s.exists()?s.data():null}).catch(e=>{if(ASG.loading===m&&mail()===m)ASG.error=true;console.warn('assignments',e)})
+ .finally(()=>{if(ASG.loading!==m||mail()!==m)return;ASG.busy=false;ASG.loading=null;ASG.who=m;if(el&&(tab==='today'||tab==='lich')&&document.contains(el.querySelector('#hmBody')))render(el,io)});
 }
 function sortIt(a){return a.slice().sort((x,y)=>x.day-y.day||String(x.time||'').localeCompare(String(y.time||'')))}
 function itemLi(x,d,showDay){
@@ -344,25 +407,86 @@ function weekGrid(items,done,teacher){
       const inner=`<span class="k">${x.time?esc(x.time):'Cả ngày'}${a?' · '+esc(featName(a)):''}</span>${esc(x.task)}`;
       return !teacher&&a?`<a class="c${ok?' ok':''}" href="${esc(a)}"${a==='#lrT'?' data-jump':''}>${inner}</a>`:`<span class="c${ok?' ok':''}" title="${esc(x.note||'')}">${inner}</span>`}).join('')||'<span class="e">Nghỉ</span>'}</div>`}).join('')}</div>`;
 }
+
+/* Teacher assignments keep their existing completion path. Personal checklist
+   snapshots live in the same synced profile as the learner's preferences. */
+const timeMin=v=>{const m=/^(\d{1,2}):(\d{2})$/.exec(v||'');return m&&+m[1]<24&&+m[2]<60?+m[1]*60+ +m[2]:null};
+const cutoffOf=p=>timeMin(p.dailyCutoff)!=null?p.dailyCutoff:'22:00';
+const clockText=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+function estimate(x){
+ const range=/(\d{1,2}:\d{2})\s*[–—-]\s*(\d{1,2}:\d{2})/.exec(x.note||'');
+ if(range){const a=timeMin(range[1]),b=timeMin(range[2]);if(a!=null&&b!=null&&b>a)return [b-a,false]}
+ if(Number(x.dur)>0&&Number(x.dur)<=1440)return [+x.dur,false];
+ const m=/(\d{1,3})\s*(?:phút|minutes?|[’′'])/i.exec((x.task||'')+' '+(x.note||''));
+ return m&&+m[1]>0?[+m[1],false]:[15,true];
+}
+function focusState(t,create=false){
+ const D=hasAsg()?ASG.doc:null,p=P(),key=dkey(t),cutoff=cutoffOf(p);
+ const own=p.dailyFocus||{},today=[],debt=[];
+ if(create&&!D&&!own[key]){
+   own[key]={tasks:plan().map((x,i)=>({id:'suggest'+i,task:x.t,note:x.d,link:x.a,dur:x.m,done:false}))};
+   p.dailyFocus=own;put(p);
+ }
+ function row(x,d,personal){
+   const k=personal?x.id:akey(d,x.id),[mins,estimated]=estimate(x),date=dkey(d);
+   return{x,k,date,d,personal,done:personal?!!x.done:!!(D.done||{})[k],mins,estimated,time:timeMin(x.time),late:date<key};
+ }
+ if(D){sortIt(D.items.filter(x=>x.day===wd(t)&&inWk(x,t))).forEach(x=>today.push(row(x,t,false)));oldList(t).forEach(([x,d])=>debt.push(row(x,d,false)))}
+ for(const [date,day] of Object.entries(own)){
+   if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||date>key||!Array.isArray(day.tasks))continue;
+   const d=new Date(date+'T12:00:00');if(isNaN(d))continue;
+   day.tasks.forEach(x=>{const r=row(x,d,true);if(date===key)today.push(r);else if(!r.done)debt.push(r)});
+ }
+ const deadline=timeMin(cutoff),now=t.getHours()*60+t.getMinutes();
+ const todo=today.filter(r=>!r.done).sort((a,b)=>(a.time??deadline)-(b.time??deadline)||Number(a.personal)-Number(b.personal));
+ const done=today.filter(r=>r.done);debt.sort((a,b)=>a.date.localeCompare(b.date)||(a.time??1440)-(b.time??1440));
+ return{today,todo,done,debt,deadline,cutoff,now,mins:todo.reduce((s,r)=>s+r.mins,0),estimated:todo.some(r=>r.estimated),next:todo[0]||debt[0],left:todo.length+debt.length};
+}
+function focusChrome(s){
+ document.title=(s.left?'('+s.left+') ':'')+document.title.replace(/^\(\d+\)\s*/,'');
+ const badge=document.getElementById('dailyBadge');
+ if(badge){badge.hidden=false;badge.classList.toggle('clear',!s.left);badge.textContent=(s.todo.length?s.todo.length+' việc hôm nay':s.today.length?'✓ Hôm nay xong':'Nhiệm vụ hôm nay')+(s.debt.length?' · '+s.debt.length+' bài cũ':'');badge.setAttribute('aria-label','Mở bảng nhiệm vụ, '+s.left+' việc chưa xong')}
+ const hero=document.getElementById('mhStart');if(hero)hero.textContent=s.todo.length?'Còn '+s.todo.length+' việc hôm nay · Bắt đầu':s.debt.length?'Làm bù '+s.debt.length+' bài cũ':'Xem nhiệm vụ hôm nay';
+ const side=document.getElementById('sideStreak');if(side){side.classList.toggle('df-pending',!!s.left);side.querySelector('small').textContent='Nhiệm vụ hôm nay';side.querySelector('strong').textContent=s.today.length?s.done.length+'/'+s.today.length+' xong':'Chưa có bài';side.querySelector('p').textContent=s.todo.length?'Còn '+s.todo.length+' việc · trước '+s.cutoff:s.debt.length?'Còn '+s.debt.length+' bài cũ':s.today.length?'Hôm nay hoàn thành!':'Thêm một việc để bắt đầu.'}
+}
+function focusClock(s){
+ if(!s.todo.length)return ['Không còn việc hôm nay đang chờ.',false];
+ const remain=s.deadline-s.now,slack=remain-s.mins;
+ if(remain<=0)return ['Đã qua mốc '+s.cutoff+' · hoàn thành từng việc còn lại.',true];
+ if(slack<0)return ['Thiếu khoảng '+Math.ceil(-slack)+' phút so với mốc đã đặt.',true];
+ if(slack<=10)return ['Bắt đầu ngay để kịp mốc '+s.cutoff+'.',true];
+ return ['Nên bắt đầu trước '+clockText(Math.max(0,s.deadline-s.mins))+' · còn '+remain+' phút đến mốc.',false];
+}
+function focusRow(r,s){
+ const {x,k,personal,done,mins,estimated,date,time,late}=r,a=okLink(realTestLink(x))?realTestLink(x):'';
+ const L=window.MossyLog,need=!personal&&L&&L.kind(x),sm=done&&!personal&&L?L.summary((ASG.doc.done||{})[k],true):'';
+ const tags=[late?'<span class="df-tag late">Quá ngày '+r.d.getDate()+'/'+(r.d.getMonth()+1)+'</span>':'',!late&&!done&&time!=null?'<span class="df-tag '+(time<s.now?'late':'')+'">'+(time<s.now?'Qua giờ bắt đầu ':'Bắt đầu ')+esc(x.time)+'</span>':'','<span class="df-tag">'+(estimated?'~':'')+mins+' phút</span>',personal?'<span class="df-tag">Cá nhân</span>':'',need&&!done?'<span class="df-tag">Nhập điểm khi xong</span>':''].join('');
+ return '<li class="'+(done?'dn':late?'late':'')+(s.next===r?' next':'')+'"><input type="checkbox" class="ck" '+(personal?'data-own="'+esc(k)+'" data-date="'+esc(date)+'"':'data-ak="'+esc(k)+'"')+(done?' checked':'')+' aria-label="Đánh dấu đã xong: '+esc(x.task)+'"><div><b>'+esc(x.task)+'</b><div class="df-meta">'+tags+'</div>'+(x.note?'<p>'+esc(x.note)+'</p>':'')+(done&&!personal?'<p class="logl">'+(sm?esc(sm)+' ':'')+'<button type="button" class="lnk" data-note="'+esc(k)+'">'+(sm?'Sửa':'+ Ghi chú')+'</button></p>':'')+(personal?'<button type="button" class="df-del" data-own-del="'+esc(k)+'" data-date="'+esc(date)+'">Bỏ việc này</button>':'')+'</div>'+(!done&&a?'<a href="'+esc(a)+'"'+(a==='#lrT'?' data-jump':'')+extA(a)+'>'+esc(featName(a))+' →</a>':'<span></span>')+'</li>';
+}
 function asgHTML(){
-  loadAsg();
-  const D=ASG.doc;if(!D||!Array.isArray(D.items)||!D.items.length)return '';
-  const t=new Date(),w=wd(t),L=sortIt(D.items.filter(x=>x.day===w&&inWk(x,t)));
-  const mon=new Date(t);mon.setDate(t.getDate()-w);
-  const done=L.filter(x=>(D.done||{})[akey(t,x.id)]).length;
-  const pct=L.length?Math.round(done/L.length*100):0;
-  const debt=oldList(t),dn=debt[0];
-  const next=dn?dn[0]:L.find(x=>!(D.done||{})[akey(t,x.id)]),link=next&&okLink(realTestLink(next))?realTestLink(next):'';
-  const left=debt.length+L.length-done;
-  try{if(!window.__baseTitle)window.__baseTitle=document.title.replace(/^\(\d+\)\s*/,'');document.title=(left?'('+left+') ':'')+window.__baseTitle}catch(e){}
-  const action=next?'<div class="hm-next"><div><span class="hm-next-label">'+(dn?'Trả nợ trước · bài ngày '+dn[1].getDate()+'/'+(dn[1].getMonth()+1):'Bài tiếp theo')+'</span><strong>'+esc(next.task)+'</strong></div>'+(link?'<a class="btn pri" href="'+esc(link)+'"'+(link==='#lrT'?' data-jump':'')+extA(link)+'>Làm ngay →</a>':'')+'</div>':'';
-  return `<div class="asg"><h3>Bài cần làm hôm nay${L.length?` · ${done}/${L.length} xong`:''}</h3>
-    ${L.length?`<div class="asg-pg" role="progressbar" aria-valuemin="0" aria-valuemax="${L.length}" aria-valuenow="${done}" aria-label="Tiến độ hôm nay"><i style="width:${pct}%"></i></div><p class="small" style="margin:0">${done===L.length?(debt.length?'Bài hôm nay xong rồi, nhưng vẫn còn nợ bài cũ.':'Xong hết bài hôm nay.'):`Còn ${L.length-done} bài. Tick ô bên trái khi làm xong.`}</p>`:''}
-    ${debt.length?`<p class="debt">Còn nợ ${debt.length} bài của mấy ngày trước. Chừng nào trả hết nợ thì hôm nay mới tính là xong.</p>`:''}
-    ${action}
-    ${oldHTML(t)}
-    ${L.length?`<ul class="todo">${L.map(x=>itemLi(x,t,false)).join('')}</ul>`:'<p class="small" style="margin:0">Hôm nay cô không giao bài. Bạn có thể nghỉ hoặc luyện nghe theo sở thích.</p><a class="btn" href="#dictation">Luyện dictation →</a>'}
-    <div class="gb-row"><button class="btn" type="button" data-golich style="height:36px">Mở lịch học (${D.items.filter(x=>!x.wk||x.wk===wkOf(t)).length} bài tuần này)</button><span class="small">Xem theo ngày, tuần, tháng, tick bài các ngày trước và thêm vào Google Calendar.</span></div></div>`;
+ loadAsg();
+ if(mail()&&F()&&ASG.who!==mail())return '<p class="small" role="status">Đang tải nhiệm vụ hôm nay…</p>';if(ASG.error)return '<p role="status">Chưa tải được lịch giao bài. <button type="button" class="btn" data-asg-retry>Thử lại</button></p>';
+ const s=focusState(new Date(),true),{today,todo,done,debt,next,mins,cutoff}=s;
+ const finished=today.length>0&&!todo.length,clear=finished&&!debt.length,[clock,urgent]=focusClock(s);
+ focusChrome(s);const link=next&&okLink(realTestLink(next.x))?realTestLink(next.x):'';
+ const header=clear?'Hôm nay sạch việc!':todo.length?'Chưa thể đóng ngày':debt.length?'Còn bài cũ cần làm bù':'Thêm việc cho hôm nay';
+ const sub=todo.length?'Hoàn thành từng ô để chuyển cả bảng sang xanh.':debt.length?'Ưu tiên bài hôm nay, sau đó xử lý các bài cũ.':clear?'Tất cả nhiệm vụ đã hoàn thành.':'Chọn những việc quan trọng nhất cần làm.';
+ return '<section class="df asg" id="dailyFocusBoard" aria-label="Nhiệm vụ hằng ngày"><div class="df-hero '+(clear?'clear':'')+'"><div class="df-head"><div><span class="df-kicker">Bảng hoàn thành hôm nay</span><h2>'+header+'</h2><p>'+sub+'</p></div><div class="df-count"><strong>'+todo.length+'</strong><small>việc còn lại</small></div></div><div class="df-segs" role="progressbar" aria-label="Tiến độ nhiệm vụ hôm nay" aria-valuemin="0" aria-valuemax="'+Math.max(1,today.length)+'" aria-valuenow="'+done.length+'">'+Array.from({length:Math.min(today.length,100)},(_,i)=>'<i class="'+(i<Math.round(done.length/Math.max(1,today.length)*Math.min(today.length,100))?'done':'')+'"></i>').join('')+'</div><div class="df-stats"><div class="df-stat"><small>Đã hoàn thành</small><b>'+done.length+'/'+today.length+'</b></div><div class="df-stat"><small>Thời gian còn cần</small><b>'+(s.estimated?'~':'')+mins+'p</b></div><div class="df-stat '+(debt.length?'bad':'')+'"><small>Bài quá ngày</small><b>'+debt.length+'</b></div></div><div class="df-deadline"><label for="dfCutoff">Mốc hoàn thành</label><input type="time" id="dfCutoff" value="'+esc(cutoff)+'"><span id="dfClock" class="df-clock '+(urgent?'urgent':'')+'">'+esc(clock)+'</span></div>'+(s.estimated?'<p class="small">~ Ước tính 15 phút cho bài chưa có thời lượng.</p>':'')+'</div>'+
+ (next?'<div class="df-next"><div><small>'+(next.late?'Làm bù · '+next.d.getDate()+'/'+(next.d.getMonth()+1):'Việc tiếp theo · '+next.mins+' phút')+'</small><strong>'+esc(next.x.task)+'</strong></div>'+(link?'<a class="btn pri" href="'+esc(link)+'"'+(link==='#lrT'?' data-jump':'')+extA(link)+'>Làm ngay</a>':'<button class="btn pri" type="button" data-focus-next>Tập trung vào việc này</button>')+'</div>':'')+
+ '<div class="df-section"><h3>Chưa hoàn thành hôm nay</h3><span>'+todo.length+' bài</span></div>'+(todo.length?'<ul class="todo">'+todo.map(r=>focusRow(r,s)).join('')+'</ul>':'<p class="small">'+(finished?'✓ Đã hoàn thành toàn bộ bài hôm nay.':'Chưa có nhiệm vụ đang chờ.')+'</p>')+
+ (debt.length?'<div class="df-debt"><div class="df-section"><h3>Bài quá ngày</h3><span>'+debt.length+' chưa xong</span></div><p class="small">Bài cá nhân còn dang dở, bài cô giao trong 7 ngày gần đây và bài giao riêng tuần cũ.</p><ul class="todo">'+debt.map(r=>focusRow(r,s)).join('')+'</ul></div>':'')+
+ (done.length?'<details class="df-done" '+(finished?'open':'')+'><summary>✓ Đã hoàn thành · '+done.length+' bài</summary><ul class="todo">'+done.map(r=>focusRow(r,s)).join('')+'</ul></details>':'')+
+ '<details class="df-extra"><summary>＋ Thêm việc cá nhân</summary><form class="df-add" id="dfAdd"><label>Việc cần làm<input name="task" required maxlength="160" placeholder="VD: chữa 5 câu Reading"></label><label>Thời lượng (phút)<input name="dur" type="number" min="1" max="240" required value="15"></label><button class="btn pri" type="submit">Thêm việc</button></form></details>'+
+ (hasAsg()?'<div class="gb-row"><button class="btn" type="button" data-golich>Mở lịch học</button><span class="small">Bài được giao vẫn đồng bộ với lịch và vườn nho.</span></div>':'')+'</section>';
+}
+function focusUpdateClock(){
+ const e=document.getElementById('dfClock');if(!e)return;const [txt,urgent]=focusClock(focusState(new Date()));e.textContent=txt;e.classList.toggle('urgent',urgent);
+}
+function ownChange(date,id,done,remove){
+ const p=P(),d=p.dailyFocus?.[date];if(!d||!Array.isArray(d.tasks))return;
+ const row=d.tasks.find(x=>x.id===id);if(!row)return;
+ if(remove)d.tasks=d.tasks.filter(x=>x.id!==id);else{row.done=done;row.doneAt=done?Date.now():0}
+ put(p);renderToday();
 }
 /* Bài cũ còn nợ: 7 ngày gần nhất, chưa tick */
 let OLD_OPEN=false;
@@ -370,7 +494,9 @@ function oldList(t){
   const D=ASG.doc,out=[];
   for(let b=7;b>=1;b--){const d=new Date(t);d.setDate(t.getDate()-b);d.setHours(12,0,0,0);
     sortIt(D.items.filter(x=>x.day===wd(d)&&inWk(x,d))).forEach(x=>{if(!(D.done||{})[akey(d,x.id)])out.push([x,d])})}
-  return out;
+  for(const x of D.items){if(!/^\d{4}-\d{2}-\d{2}$/.test(x.wk||''))continue;const d=new Date(x.wk+'T12:00:00');d.setDate(d.getDate()+x.day);
+    if(dkey(d)<dkey(t)&&!(D.done||{})[akey(d,x.id)]&&!out.some(([y,day])=>y.id===x.id&&dkey(day)===dkey(d)))out.push([x,d])}
+  return out.sort((a,b)=>dkey(a[1]).localeCompare(dkey(b[1]))||String(a[0].time||'').localeCompare(String(b[0].time||'')));
 }
 function oldHTML(t){
   const out=oldList(t);
@@ -381,7 +507,7 @@ function oldHTML(t){
 function oldToast(){
   let el=document.getElementById('oldToast');if(el)el.remove();
   el=document.createElement('div');el.id='oldToast';el.setAttribute('role','status');
-  el.innerHTML=`<span class="cry" aria-hidden="true">😭</span><div><b>Nhớ hoàn thành đủ bài đúng ngày nhen</b><p>Chị biết, chị buồn lắm đó huhu.</p></div><button type="button" aria-label="Đóng">×</button>`;
+  el.innerHTML=`<span class="cry" aria-hidden="true">✓</span><div><b>Đã xóa thêm một bài quá ngày</b><p>Quay lại bảng nhiệm vụ để tiếp tục.</p></div><button type="button" aria-label="Đóng">×</button>`;
   document.body.appendChild(el);const x=()=>{el.classList.add('out');setTimeout(()=>el.remove(),300)};
   el.querySelector('button').onclick=x;setTimeout(x,5000);
 }
