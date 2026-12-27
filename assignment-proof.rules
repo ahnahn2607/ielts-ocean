@@ -1,0 +1,32 @@
+// Mossy: add this match block INSIDE /databases/{database}/documents.
+// Preserve all existing rules. Do not replace the entire Firebase Rules file.
+// The existing parent assignments rule governs the completion metadata.
+// Separate proof documents avoid the 1 MiB per-student document limit.
+// No public reads, no unauthenticated writes, no cross-student access.
+match /assignments/{studentEmail}/proofs/{completionKey} {
+  function proofSignedIn() {
+    return request.auth != null && request.auth.token.email_verified == true;
+  }
+  function proofEmail() {
+    return request.auth.token.email.lower();
+  }
+  function proofAssignment() {
+    return get(/databases/$(database)/documents/assignments/$(studentEmail)).data;
+  }
+  function proofStudent() {
+    return proofSignedIn() && proofEmail() == studentEmail;
+  }
+  function proofTeacher() {
+    return proofSignedIn() && proofAssignment().teacher == proofEmail();
+  }
+  allow get: if proofStudent() || proofTeacher();
+  allow create, update: if proofStudent()
+    && completionKey.matches('^[0-9]{8}_[A-Za-z0-9_-]+$')
+    && request.resource.data.keys().hasOnly(['image','at'])
+    && request.resource.data.keys().hasAll(['image','at'])
+    && request.resource.data.image is string
+    && request.resource.data.image.size() <= 300000
+    && request.resource.data.at == request.time;
+}
+// Review existing overlapping wildcard rules; Firestore grants are additive.
+// This block alone does not prevent direct client edits of the parent done map.
