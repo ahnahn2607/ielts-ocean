@@ -93,8 +93,8 @@ async function route(){
 addEventListener('hashchange',route);
 
 function grantPanel(){
-  const opts=COURSES.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
-  $('grant').innerHTML=`<div class="grant"><b>Cho học viên xem</b><input id="gE" type="email" placeholder="Email Google của học viên"><select id="gC">${opts}</select><button class="btn pri" id="gB" style="margin-top:6px">Cho xem</button><div class="msg" id="gM" aria-live="polite"></div></div>`;
+  const opts=[...COURSES].sort((a,b)=>/^Handout/.test(b.name)-/^Handout/.test(a.name)).map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
+  $('grant').innerHTML=`<details class="grant"><summary><b>Cho học viên xem</b></summary><input id="gE" type="email" placeholder="Email Google của học viên"><select id="gC">${opts}</select><button class="btn pri" id="gB" style="margin-top:6px">Cho xem</button><div class="msg" id="gM" aria-live="polite"></div></details>`;
   $('gB').onclick=async()=>{const em=$('gE').value.trim().toLowerCase(),cid=$('gC').value;if(!/^\S+@\S+\.\S+$/.test(em)){$('gM').textContent='Email chưa đúng.';return}
     try{await F.setDoc(F.doc(db,'assignments',em),{gtKeys:{[cid]:KEYS[cid]}},{merge:true});$('gM').textContent='Đã cho '+em+' xem.'}catch(e){$('gM').textContent='Chưa lưu được: '+e.code}};
 }
