@@ -670,7 +670,7 @@ function stats(){
 const NAV=[['Tất cả','Tổng quan','tong-quan'],['Listening','Listening','listening'],['Reading','Reading','reading'],['Writing','Writing','writing'],['Speaking','Speaking','speaking'],['Từ vựng','Từ vựng','tu-vung'],['Công cụ của tôi','Công cụ','cong-cu']];
 function chips(){
   const act=view==='dictation'?'Listening':view==='vocab'?'Từ vựng':view==='wtest'?'Writing':view==='speak'?'Speaking':filter;
-  $('nav').innerHTML=NAV.map(([f,l])=>`<button type="button" class="navlink" data-f="${esc(f)}"${f===act?' aria-current="page"':''}>${esc(l)}</button>`).join('');
+  $('nav').innerHTML=NAV.map(([f,l])=>`<button type="button" class="navlink" data-f="${esc(f)}"${f===act?' aria-current="page"':''}>${esc(l)}</button>`).join(''+'<a class="navlink" href="giaotrinh.html">Giáo trình</a>';
   document.body.classList.toggle('is-home',view==='sources'&&filter==='Tất cả');
   {const cb=$('crumb'),n=NAV.find(x=>x[0]===act);if(cb)cb.innerHTML='Góc học của bạn / <b>'+esc(n?n[1]:act)+'</b>'}
 }
