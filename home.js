@@ -799,7 +799,7 @@ function renderGiao(){
    <div class="gb-row"><input type="email" id="gbE" placeholder="Email học sinh" value="${esc(GB.email)}" style="flex:1 1 220px"><button class="btn" type="button" data-gload style="height:38px">Mở lịch</button></div>
    ${GB.msg?`<p class="small" style="margin:0">${esc(GB.msg)}</p>`:''}
    ${GB.email?`<div class="gb-row"><input id="gbN" placeholder="Tên hiển thị (VD: Khả Âu)" value="${esc(GB.name)}" style="flex:1 1 220px"></div>
-   <h3>Vườn nho của ${esc(GB.name||GB.email)}</h3><div id="gdT"></div>
+   <section id="mw-report" class="mw-sheet"></section><h3>Vườn nho của ${esc(GB.name||GB.email)}</h3><div id="gdT"></div>
    <div id="gbRes"></div>
    <div class="gb-row"><input id="gbM" maxlength="160" placeholder="Lời nhắn treo lên giàn cho em (tuỳ chọn)" value="${esc(GB.tmsg||'')}" style="flex:1 1 260px" aria-label="Lời nhắn cho học sinh"></div>
    <h3>Lịch của ${esc(GB.name||GB.email)}</h3><p class="small" style="margin:0">Bấm vào ô trống trên lịch để tạo bài ở đúng thứ và giờ đó, bấm vào một bài để sửa. Bài nhạt màu là ngày đã qua, có dấu ✓ và gạch ngang là em đã tick xong. Sửa xong nhớ bấm Lưu lịch.</p><div id="mcT"></div>
@@ -836,6 +836,7 @@ function renderGiao(){
        .catch(e=>{console.warn(e);GB.msg='Chưa lưu được. Kiểm tra Firestore Rules đã dán chưa.';renderGiao()})}
   };
   b.onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='gbE')gbOpen(e.target.value)};
+  if(GB.email)window.MW?.watch(b.querySelector("#mw-report"),F(),GB.email);
   if(GB.email&&window.MossyGarden)window.MossyGarden.mount(b.querySelector('#gdT'),{id:'t:'+GB.email,teacher:true,name:GB.name,items:GB.items,done:GB.done,wish:(GB.done||{})._wish||GB.wish,tmsg:GB.tmsg});
   {const rb=b.querySelector('#gbRes');if(rb)rb.innerHTML=resultsHTML(GB.items,GB.done)}
   if(GB.email)calMount(b.querySelector('#mcT'),{id:'tch:'+GB.email,mode:'teacher',items:it,done:GB.done,onChange:op=>{sync();

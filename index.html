@@ -421,7 +421,7 @@ h1,h2,h3,p,li,b,span,a,label{overflow-wrap:anywhere}
       <div id="speakView" hidden></div>
 
       <section id="inputHub" hidden></section><div id="vocabView" hidden>
-        <section id="vLib">
+        <section id="mw" hidden style="scroll-margin-top:95px"></section><section id="vLib">
           <div class="vh-top"><h2>Từ vựng theo topic</h2><span>B1–B2</span></div>
           <p class="small">Mỗi lượt tối đa 10 từ. Có thể học hoặc ôn bất kỳ chủ đề nào.</p>
           <p class="err" id="vErr" role="alert"></p>
@@ -488,8 +488,9 @@ h1,h2,h3,p,li,b,span,a,label{overflow-wrap:anywhere}
 <script src="game.js?v=3" defer></script>
 <link rel="stylesheet" href="live.css?v=2">
 <script src="live.js?v=2" defer></script>
+<link rel="stylesheet" href="study.css?v=1"><script src="courses.js?v=1"></script><script src="study.js?v=1"></script>
 <script src="classroom.js?v=4" defer></script>
-<script src="home.js?v=35" defer></script>
+<script src="home.js?v=36" defer></script>
 <script src="design-review.js?v=1" defer></script>
 <script src="wtest.js?v=7" defer></script>
 <script src="rvocab.js?v=4" defer></script>
@@ -670,7 +671,7 @@ function stats(){
 const NAV=[['Tất cả','Tổng quan','tong-quan'],['Listening','Listening','listening'],['Reading','Reading','reading'],['Writing','Writing','writing'],['Speaking','Speaking','speaking'],['Từ vựng','Từ vựng','tu-vung'],['Công cụ của tôi','Công cụ','cong-cu']];
 function chips(){
   const act=view==='dictation'?'Listening':view==='vocab'?'Từ vựng':view==='wtest'?'Writing':view==='speak'?'Speaking':filter;
-  $('nav').innerHTML=NAV.map(([f,l])=>`<button type="button" class="navlink" data-f="${esc(f)}"${f===act?' aria-current="page"':''}>${esc(l)}</button>`).join(''+'<a class="navlink" href="giaotrinh.html">Giáo trình</a>';
+  $('nav').innerHTML=NAV.map(([f,l])=>`<button type="button" class="navlink" data-f="${esc(f)}"${f===act?' aria-current="page"':''}>${esc(l)}</button>`).join('')+'<a class="navlink" href="giaotrinh.html">Giáo trình</a>';
   document.body.classList.toggle('is-home',view==='sources'&&filter==='Tất cả');
   {const cb=$('crumb'),n=NAV.find(x=>x[0]===act);if(cb)cb.innerHTML='Góc học của bạn / <b>'+esc(n?n[1]:act)+'</b>'}
 }
@@ -754,7 +755,7 @@ function toast(msg,undo){
 }
 
 /* ---------- Chuyển màn hình ---------- */
-function showAuth(){ window.MossyReview?.unmount(); $('dailyJourney').hidden=true;$('dailyJourney').replaceChildren();$('gdBox').hidden=true;$('gdBox').replaceChildren();$('roadmapPanel').hidden=true;$('roadmapPanel').open=false;$('dailyBadge').hidden=true;document.title=document.title.replace(/^\(\d+\)\s*/,'');
+function showAuth(){window.MW?.reset(); window.MossyReview?.unmount(); $('dailyJourney').hidden=true;$('dailyJourney').replaceChildren();$('gdBox').hidden=true;$('gdBox').replaceChildren();$('roadmapPanel').hidden=true;$('roadmapPanel').open=false;$('dailyBadge').hidden=true;document.title=document.title.replace(/^\(\d+\)\s*/,'');
   const roadmap=$('roadmap');if(roadmap){window.MossyRoadmap?.clear?.(roadmap);roadmap._u=null;roadmap.replaceChildren()}
   stopPlayer();cur=null;lessons=[];vprog={};vCur=null;$('inputHub').replaceChildren();
   $('app').hidden=true;$('authScreen').hidden=false;$('authLoading').hidden=true;$('authBody').hidden=false;
@@ -762,7 +763,7 @@ function showAuth(){ window.MossyReview?.unmount(); $('dailyJourney').hidden=tru
 }
 $('mhStart').onclick=()=>{const t=document.querySelector('#home [data-hm="today"]');if(t&&t.getAttribute('aria-selected')!=='true')t.click();document.getElementById('home').scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});};
 $('dailyBadge').onclick=()=>{const nav=document.querySelector('#nav [data-f="Tất cả"]');if(nav&&nav.getAttribute('aria-current')!=='page')nav.click();const t=document.querySelector('#home [data-hm="today"]');if(t&&t.getAttribute('aria-selected')!=='true')t.click();document.getElementById('dailyFocusBoard')?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});};
-function showApp(){$('authScreen').hidden=true;$('app').hidden=false;acct();render();routeFromHash();window.scrollTo(0,0);window.MossyReview?.mount({uid:mode==='cloud'?user?.uid:'',email:user?.email,load:()=>vprog.__designReview||[],save:notes=>{vprog.__designReview=notes;save()}})}
+function showApp(){window.MW?.init({fb:()=>fb,mail:()=>user?.email?.toLowerCase(),data:()=>vprog,save});$('authScreen').hidden=true;$('app').hidden=false;acct();render();routeFromHash();window.scrollTo(0,0);window.MossyReview?.mount({uid:mode==='cloud'?user?.uid:'',email:user?.email,load:()=>vprog.__designReview||[],save:notes=>{vprog.__designReview=notes;save()}})}
 function enterLocal(){
   mode='local';user=null;lsSet(MODE_KEY,'local');
   items=loadLocal()||clone(SAMPLE);lessons=loadLessons();vprog=loadVProg();showApp();
@@ -891,7 +892,7 @@ $('cancelBtn').onclick=closeEditor;
 $('form').addEventListener('submit',e=>{e.preventDefault();$('saveBtn').click()});
 ['fName','fUrl'].forEach(id=>$(id).addEventListener('input',()=>{$('fErr').textContent=''}));
 $('addBtn').onclick=()=>openEditor(null);
-$('nav').addEventListener('click',e=>{const b=e.target.closest('.navlink');if(!b)return;filter=b.dataset.f;if((view==='dictation'&&filter==='Listening')||(view==='vocab'&&filter==='Từ vựng')||(view==='wtest'&&filter==='Writing')||(view==='speak'&&filter==='Speaking')){chips();return}if(filter==='Từ vựng'){setView('vocab');return}if(filter==='Listening'){setView('dictation');b.scrollIntoView({block:'nearest',inline:'center'});return}setView('sources');render();b.scrollIntoView({block:'nearest',inline:'center'})});
+$('nav').addEventListener('click',e=>{const b=e.target.closest('.navlink');if(!b||!b.dataset.f)return;filter=b.dataset.f;if((view==='dictation'&&filter==='Listening')||(view==='vocab'&&filter==='Từ vựng')||(view==='wtest'&&filter==='Writing')||(view==='speak'&&filter==='Speaking')){chips();return}if(filter==='Từ vựng'){setView('vocab');return}if(filter==='Listening'){setView('dictation');b.scrollIntoView({block:'nearest',inline:'center'});return}setView('sources');render();b.scrollIntoView({block:'nearest',inline:'center'})});
 $('brand').addEventListener('click',e=>{e.preventDefault();filter='Tất cả';setView('sources');render();window.scrollTo({top:0,behavior:'smooth'})});
 $('q').addEventListener('input',e=>{query=e.target.value;render()});
 $('list').addEventListener('change',e=>{
@@ -948,6 +949,7 @@ $('subtabs').addEventListener('click',e=>{const b=e.target.closest('.sub');if(!b
 function routeFromHash(){
   if(location.hash==='#live'&&user&&fb){window.MossyLive.start(fb,user,null,true);return}
   const h=location.hash.slice(1);
+  if(/^bai-[gu]([1-9]|1[0-5])$/.test(h)&&window.MW){vCur=null;setView('vocab');MW.open(h.slice(4));return}
   if(h==='dictation'){setView('dictation');return}
   if(h==='writing-test'){setView('wtest');return}
   if(h==='cham-speaking'){setView('speak');return}
@@ -957,7 +959,7 @@ function routeFromHash(){
   if(h==='nguon-listening'){filter='Listening';setView('sources');return}
   const n=NAV.find(x=>x[2]===h);filter=n?n[0]:'Tất cả';if(filter==='Từ vựng'){setView('vocab');return}if(filter==='Listening'){setView('dictation');return}setView('sources');
 }
-window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h!=='live')window.MossyLive?.close();if(!['live','dictation','nguon-listening','writing-test','cham-speaking','hoc-tu-vung','tu-vung','nguon-tu-vung','reading-input','speaking-input',...NAV.map(x=>x[2])].includes(h))return;
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h!=='live')window.MossyLive?.close();if(!h.startsWith('bai-')&&!['live','dictation','nguon-listening','writing-test','cham-speaking','hoc-tu-vung','tu-vung','nguon-tu-vung','reading-input','speaking-input',...NAV.map(x=>x[2])].includes(h))return;
   routeFromHash();const b=document.querySelector('.bar');b&&b.scrollIntoView({behavior:'smooth',block:'start'})});
 
 /* ---------- Dictation ---------- */
@@ -1531,7 +1533,7 @@ async function loadSet(id,lv){
 const vKey=(tid,lv)=>tid+'_'+lv;
 function vStats(id,lv){const p=vprog[vKey(id,lv)]||{};let l=0,m=0;for(const k in p){if(p[k]>=1)l++;if(p[k]>=2)m++}return{l,m,n:40,started:Object.keys(p).length>0,done:l>=40}}
 async function showVLib(){
-  vCur=null;$('vLib').hidden=false;$('vLearn').hidden=true;$('vErr').textContent='';
+  if(!$('mw').hidden)return;vCur=null;$('vLib').hidden=false;$('vLearn').hidden=true;$('vErr').textContent='';
   if(!VIDX){$('vList').innerHTML='<p class="small">Đang tải lộ trình…</p>';await loadVocab()}
   if(!VIDX){$('vErr').textContent='Không tải được bộ từ vựng. Kiểm tra mạng rồi tải lại trang.';$('vList').innerHTML='';return}
   renderVLib();
@@ -1548,6 +1550,7 @@ function renderVLib(){
     if(!st.done&&!next)next=id;
     return o});
   const rdy=nodes.filter(x=>x.ready),soon=nodes.filter(x=>!x.ready);
+  if(window.MW)return MW.library(rdy,next);
   $('vList').innerHTML=`<div class="vmap-h"><b>⭐ ${stars}/${rdy.length*3} sao</b><span class="small">1 sao: học nửa màn · 2 sao: học đủ 40 mục · 3 sao: thuộc cả 40</span></div><ol class="vmap">${rdy.map((x,k)=>{
     if(!x.ready)return`<li class="vnode soon"><span class="vdot" aria-hidden="true">✎</span><div class="vcap"><b>${esc(x.name)}</b><span class="small">Đang soạn, mở ngay khi xong</span></div></li>`;
     const st=x.st;
@@ -1578,6 +1581,7 @@ async function startTopic(tid){
   vCur={tid,lv:vLevel,name,items,wasDone:vStats(tid,vLevel).done};
   $('vLib').hidden=true;$('vLearn').hidden=false;$('vTitle').textContent=name+' · '+LV[vLevel];
   window.scrollTo({top:$('vocabView').offsetTop-90,behavior:'smooth'});
+  $('vLearn').querySelector('.mw-art')?.remove();$('vLearn').querySelector('.segnav').insertAdjacentHTML('afterbegin',window.MW?.art(Math.min(15,VIDX.order.indexOf(tid)))||'');
   newRound();
 }
 function vExtra(it){
@@ -1649,6 +1653,7 @@ function vCheck(skip){
   try{logStudy('v')}catch(e){console.warn('Vocabulary activity unavailable',e)}
   save();
   if(correct)vReward(2);
+  const seen=Object.values(p);window.MW?.log('topic_'+vCur.tid,{title:vCur.name,count:seen.length,total:vCur.items.length,correct:seen.filter(v=>v>=1).length,finished:seen.filter(v=>v>=1).length>=vCur.items.length});
   vpicFill();
 }
 function roundDone(){
