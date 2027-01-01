@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Xem phim tiếng Anh · Mossy English</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ole&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap">
+<style>
+:root{--bg:#e9ecdf;--paper:#fbfbf4;--ink:#294032;--mute:#6b7b6b;--line:#dfe5d8;--green:#456d4d;--deep:#173b2b;--sage:#dce8d4;--gold:#f4d879}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 'Source Serif 4',Georgia,serif}
+.sheet{max-width:560px;margin:28px auto;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:26px 28px 30px}
+@media(max-width:600px){.sheet{margin:0;border-radius:0;min-height:100vh}}
+header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.logo{font-family:'Ole',cursive;font-size:28px;color:var(--green);text-decoration:none}
+a{color:var(--green)}
+h1{font-size:26px;margin:6px 0 2px;color:var(--deep)}
+.mute{color:var(--mute);font-size:15px}
+.clock{font-size:76px;font-weight:700;letter-spacing:.02em;text-align:center;color:var(--deep);margin:18px 0 6px;font-variant-numeric:tabular-nums}
+.bar{height:8px;background:var(--sage);border-radius:9px;overflow:hidden;margin-bottom:18px}.bar i{display:block;height:100%;background:var(--green);width:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.btn{font:600 16px 'Source Serif 4',serif;border:1px solid var(--green);background:#fff;color:var(--green);border-radius:999px;padding:9px 20px;cursor:pointer}
+.btn.pri{background:var(--green);color:#fff}
+.btn:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+label{display:block;font-size:15px;margin:16px 0 4px;color:var(--mute)}
+input{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.done{background:var(--sage);border-radius:12px;padding:12px 14px;margin-top:18px;text-align:center}
+.tips{font-size:15px;margin-top:20px;border-top:1px solid var(--line);padding-top:12px}
+.tips li{margin:3px 0}
+</style>
+</head>
+<body>
+<div class="sheet">
+<header><a class="logo" href="./">Mossy English</a><a class="mute" href="./">← Về lịch học</a></header>
+<h1>Xem phim tiếng Anh</h1>
+<p class="mute" id="sub">Đồng hồ chỉ chạy khi cô bấm Bắt đầu. Đủ thời gian thì mục này tự được tick trong lịch.</p>
+<div class="clock" id="clk" aria-live="polite">20:00</div>
+<div class="bar"><i id="bar"></i></div>
+<div class="row"><button class="btn pri" id="go">Bắt đầu</button><button class="btn" id="rs">Đặt lại</button><button class="btn" id="open" hidden>Mở phim</button></div>
+<label for="film">Hôm nay xem phim gì, tập mấy?</label>
+<input id="film" placeholder="Ví dụ: Harry Potter, tập 1">
+<label for="url">Link phim (chỉ lưu trên máy này)</label>
+<input id="url" type="url" placeholder="Dán link nơi cô xem phim">
+<div id="msg"></div>
+<ul class="tips"><li>Bật phụ đề tiếng Anh, không bật tiếng Việt.</li><li>Gặp câu nghe không ra thì tua lại một lần, nghe xong mới xem phụ đề.</li><li>Ghi 2–3 cụm hay vào ô bên trên sau khi xem.</li></ul>
+</div>
+<script type="module">
+const CFG={apiKey:"AIzaSyCrUQBQ9dtM8T7iy56qH9FzBKdpqmQtf7A",authDomain:"ielts-ocean.firebaseapp.com",projectId:"ielts-ocean",storageBucket:"ielts-ocean.firebasestorage.app",messagingSenderId:"830064496932",appId:"1:830064496932:web:e78765efd093d62024a3b1"};
+const FB='https://www.gstatic.com/firebasejs/10.12.2/';
+const $=id=>document.getElementById(id);
+const now=new Date(),ymd=now.getFullYear()+String(now.getMonth()+1).padStart(2,'0')+String(now.getDate()).padStart(2,'0');
+const itemId=location.hash.slice(1).replace(/[^a-z0-9]/gi,'');
+const SK='mossy-film-'+ymd+'-'+itemId;
+let st={ms:0,run:null,film:'',sent:false};try{st={...st,...JSON.parse(localStorage.getItem(SK)||'{}')}}catch(e){}
+try{$('url').value=localStorage.getItem('mossy-film-url')||''}catch(e){}
+$('film').value=st.film||'';
+let GOAL=20*60*1000,fb=null,user=null;
+const save=()=>{try{localStorage.setItem(SK,JSON.stringify(st))}catch(e){}};
+const elapsed=()=>st.ms+(st.run?Date.now()-st.run:0);
+function draw(){
+  const left=Math.max(0,GOAL-elapsed()),s=Math.ceil(left/1000);
+  $('clk').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+  $('bar').style.width=Math.min(100,elapsed()/GOAL*100)+'%';
+  $('go').textContent=st.run?'Tạm dừng':(elapsed()>0&&left>0?'Xem tiếp':'Bắt đầu');
+  $('open').hidden=!$('url').value.trim();
+  if(left===0&&st.run){st.ms=GOAL;st.run=null;save();finish()}
+}
+function beep(){try{const a=new AudioContext(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=660;g.gain.setValueAtTime(.2,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+1.2);o.start();o.stop(a.currentTime+1.2)}catch(e){}}
+async function finish(){
+  beep();
+  $('msg').innerHTML='<div class="done"><b>Xong '+Math.round(GOAL/60000)+' phút rồi.</b> <span id="tk">Đang tick trong lịch…</span></div>';
+  if(st.sent){$('tk').textContent='Đã tick trong lịch.';return}
+  if(!fb||!user||!itemId){$('tk').textContent='Chưa tick được vì chưa đăng nhập. Mở trang chính để đăng nhập rồi quay lại.';return}
+  try{
+    const key=ymd+'_'+itemId,film=$('film').value.trim();
+    await fb.F.updateDoc(fb.F.doc(fb.db,'assignments',user.email.toLowerCase()),{['done.'+key]:{v:1,at:Date.now(),n:'Xem phim '+Math.round(GOAL/60000)+'′'+(film?': '+film:''),timer:Math.round(GOAL/1000)}});
+    st.sent=true;save();$('tk').textContent='Đã tick trong lịch.';
+  }catch(e){$('tk').textContent='Chưa tick được ('+(e.code||e.message)+'). Cô tick tay trong lịch nhé.'}
+}
+$('go').onclick=()=>{if(st.run){st.ms=elapsed();st.run=null}else if(elapsed()<GOAL){st.run=Date.now()}save();draw()};
+$('rs').onclick=()=>{if(!confirm('Đặt lại đồng hồ về 0?'))return;st={ms:0,run:null,film:$('film').value,sent:st.sent};save();draw()};
+$('film').oninput=()=>{st.film=$('film').value;save()};
+$('url').oninput=()=>{try{localStorage.setItem('mossy-film-url',$('url').value.trim())}catch(e){}draw()};
+$('open').onclick=()=>window.open($('url').value.trim(),'_blank','noopener');
+setInterval(draw,500);draw();
+try{
+  const [A,U,F]=await Promise.all([import(FB+'firebase-app.js'),import(FB+'firebase-auth.js'),import(FB+'firebase-firestore.js')]);
+  const app=A.initializeApp(CFG);fb={F,db:F.getFirestore(app)};
+  U.onAuthStateChanged(U.getAuth(app),async u=>{user=u;if(!u||!itemId)return;
+    try{const s=await F.getDoc(F.doc(fb.db,'assignments',u.email.toLowerCase()));const d=s.exists()?s.data():{};const it=(d.items||[]).find(i=>i.id===itemId);
+      if(it){if(it.dur)GOAL=it.dur*60*1000;$('sub').textContent=it.task+'. Đồng hồ chỉ chạy khi cô bấm Bắt đầu, đủ '+Math.round(GOAL/60000)+' phút thì mục này tự được tick.';}
+      if(d.done&&d.done[ymd+'_'+itemId]){st.sent=true;save()}
+      draw();if(elapsed()>=GOAL)finish();
+    }catch(e){}});
+}catch(e){}
+</script>
+</body>
+</html>

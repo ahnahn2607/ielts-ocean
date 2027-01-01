@@ -39,6 +39,7 @@ function catOf(x){
   if(/dolenglish.*-listening|realieltsexams\.com\/san-pham\/listening\//.test(l))return CATS[0];
   if(/luyennoi\.com/.test(l))return CATS[3];
   if(/youpass\.vn\/(practice|thi-thu)\/listening/.test(l))return CATS[0];
+  if(/^xemphim/.test(l))return CATS[0];
   if(/^rvocab/.test(l))return CATS[1];
   if(/^matxich/.test(l))return CATS[2];
   const t=(x.task||'')+' '+(x.note||'');
